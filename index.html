@@ -3460,8 +3460,37 @@ body.dark #page-home .hm-hero, body:not(.dark) #page-home .hm-hero {
 #ra-step-1.active { display:grid !important; grid-template-columns:minmax(0,1fr); gap:14px; align-items:start; }
 #ra-step-1.active:has(#ra-mini-stats:not([style*="none"])) { grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr); }
 #ra-step-1 > .card { margin:0 !important; }
+/* Mode Multiple Station: kolom input lebar penuh, Ringkasan Cepat turun ke bawah tabel hasil (lebar penuh) */
+#ra-step-1.ra-ms-on.active, #ra-step-1.ra-ms-on.active:has(#ra-mini-stats:not([style*="none"])) { grid-template-columns:minmax(0,1fr); }
+#ra-step-1.ra-ms-on #ra-mini-content { grid-template-columns:repeat(6,minmax(0,1fr)) !important; }
+#ra-step-1.ra-ms-on #ra-mini-extra > div { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px !important; }
+#ra-step-1.ra-ms-on #ra-mini-extra > div > div:nth-child(n+3) { grid-column:1 / -1; }
+@media (max-width:900px){ #ra-step-1.ra-ms-on #ra-mini-content { grid-template-columns:repeat(3,minmax(0,1fr)) !important; } #ra-step-1.ra-ms-on #ra-mini-extra > div { grid-template-columns:minmax(0,1fr); } }
 #ra-step-1 > .eva-wiz-nav { grid-column:1 / -1; margin:6px 0 0 !important; }
 #ra-step-1 #ra-input { min-height:320px; }
+.ra-seg{display:inline-flex;border:1px solid var(--border);border-radius:9px;overflow:hidden;background:var(--card)}
+.ra-seg button{border:0;background:transparent;color:var(--muted);padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+.ra-seg button+button{border-left:1px solid var(--border)}
+.ra-seg button.active{background:var(--blue);color:#fff}
+.ra-ms-grid{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--card)}
+.ra-ms-hd,.ra-ms-r{display:grid;align-items:center;gap:8px;padding:6px 10px}
+.ra-ms-hd{background:var(--bg-secondary);font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.ra-ms-r{border-top:1px solid var(--border)}
+.ra-ms-r input[type=text]{width:100%;box-sizing:border-box;font-size:12.5px;padding:5px 8px;margin:0}
+.ra-ms-r select{font-size:12px;padding:5px 6px;margin:0}
+.ra-ms-n{width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.ra-ms-data{padding:0 10px 8px 40px}
+.ra-ms-data textarea{width:100%;box-sizing:border-box;font-size:11.5px;font-family:var(--mono);height:96px;min-height:60px;resize:vertical;margin:0}
+.ra-ms-info{font-size:11px;color:var(--muted)}
+.ra-ms-coef{font-size:11.5px;font-weight:700;color:var(--blue);white-space:nowrap}
+.ra-ms-tw{overflow:auto;max-height:420px;border:1px solid var(--border);border-radius:8px}
+.ra-ms-t{border-collapse:collapse;width:100%;font-size:11.5px}
+.ra-ms-t th{position:sticky;top:0;z-index:1;background:#1f4e79;color:#fff;padding:7px 8px;text-align:center;font-weight:700;line-height:1.3;border:1px solid #163a5c}
+.ra-ms-t tr.wi th{top:auto;position:static;background:#2b6199;font-weight:600;font-size:10.5px;padding:3px 6px}
+.ra-ms-t td{padding:3px 8px;border:1px solid var(--border);text-align:right;font-family:var(--mono);color:var(--text)}
+.ra-ms-t td:first-child{text-align:left;font-family:inherit;color:var(--green,#14a59a)}
+.ra-ms-t td.res{font-weight:800}
+.ra-ms-t tbody tr:nth-child(even) td{background:var(--bg-secondary)}
 /* Evaporation › Input: dua kolom (input | hasil langsung) */
 #eva-step-1.active { display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:14px; align-items:stretch; }
 #eva-step-1 > .card { margin:0 !important; }
@@ -4305,6 +4334,14 @@ window.hmDocxHeaderRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 
     <div class="card" style="max-width:620px;margin:0 auto 14px">
       <div class="section-title"><div class="dot"></div>Input Data Curah Hujan</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+        <span style="font-size:11.5px;font-weight:700;color:var(--muted)">Sumber data:</span>
+        <div class="ra-seg" role="group">
+          <button type="button" id="ra-im-single" class="active" onclick="raSetInputMode('single')">Single Station</button>
+          <button type="button" id="ra-im-multi" onclick="raSetInputMode('multi')">Multiple Station</button>
+        </div>
+      </div>
+      <div id="ra-single-wrap">
       <div class="input-hint" style="font-size:11.5px;line-height:1.6;margin-bottom:8px">
         <strong>📋 Paste dari Excel</strong> — 2 kolom: Tanggal &amp; CH (mm), dipisah TAB.
         <div class="fmt-tags" style="margin-top:6px">
@@ -4315,6 +4352,30 @@ window.hmDocxHeaderRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
         <div style="margin-top:5px;font-size:10.5px;color:var(--muted)">Hari hujan = CH &gt; 0,5 mm</div>
       </div>
       <textarea id="ra-input" rows="10" placeholder="01/01/1990&#9;0&#10;02/01/1990&#9;5,2&#10;03/01/1990&#9;22,8&#10;..." style="font-size:12px;font-family:var(--mono)"></textarea>
+      </div>
+      <div id="ra-multi-wrap" style="display:none">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+          <span style="font-size:11.5px;font-weight:700;color:var(--muted)">Metode:</span>
+          <div class="ra-seg" role="group">
+            <button type="button" id="ra-mm-alg" class="active" onclick="raMsSetMethod('alg')">Aljabar</button>
+            <button type="button" id="ra-mm-thi" onclick="raMsSetMethod('thi')">Thiessen</button>
+          </div>
+          <span id="ra-ms-method-hint" class="input-hint" style="font-size:11px;margin:0"></span>
+        </div>
+        <div id="ra-ms-list"></div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 4px">
+          <button type="button" class="btn-secondary" onclick="raMsAdd()" style="padding:5px 12px;font-size:12px">＋ Tambah Stasiun</button>
+          <span id="ra-ms-total" class="ra-ms-info"></span>
+          <span style="flex:1"></span>
+          <label style="font-size:11px;color:var(--muted)">Tanggal tidak ada di semua stasiun:
+            <select onchange="raMsSetMissing(this.value)" id="ra-ms-missing" style="font-size:11.5px;padding:4px 6px">
+              <option value="renorm">pakai stasiun yang ada</option>
+              <option value="strict">lewati tanggal itu</option>
+            </select>
+          </label>
+        </div>
+        <div id="ra-ms-preview"></div>
+      </div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-primary" onclick="raAnalyze(); raWizAfterAnalyze();">⚡ Analisis</button>
         <button class="btn-secondary" onclick="raSample()">📥 Contoh</button>
@@ -4324,7 +4385,7 @@ window.hmDocxHeaderRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
         <span class="status-pill" id="ra-status"></span>
         <span class="error-pill" id="ra-error"></span>
       </div>
-      <div class="ra-ai-box" style="margin-top:12px;padding:12px;border:1px dashed var(--border);border-radius:10px;background:var(--bg-secondary)">
+      <div class="ra-ai-box" id="ra-ai-box" style="margin-top:12px;padding:12px;border:1px dashed var(--border);border-radius:10px;background:var(--bg-secondary)">
         <div style="font-weight:700;font-size:12.5px">🤖 Data mentah / berantakan? Rapikan dengan AI</div>
         <div class="input-hint" style="font-size:11px;line-height:1.6;margin:4px 0 8px">
           <b>1.</b> Tekan <b>Salin Prompt AI</b> &nbsp;·&nbsp; <b>2.</b> Tempel di AI lain (ChatGPT, Gemini, dll.) <u>sambil melampirkan file data hujan</u> &nbsp;·&nbsp; <b>3.</b> Jika AI memberi <b>file</b> (.txt/.csv), tekan <b>📂 Buka file hasil AI</b>; jika memberi teks, salin lalu tempel di kotak data di atas (boleh bertahap: hasil tiap balasan digabung otomatis, tanggal ganda dihapus). Lalu tekan <b>Analisis</b>.
@@ -10674,13 +10735,261 @@ function raRenderFreqStepDetail(T, stats, amaxVals, dist, clr) {
 }
 
 
+/* ═══════════════════════════════════════════════════════════
+   MULTIPLE STATION — gabungan Aljabar / Thiessen
+   Hasil gabungan (deret harian) menggantikan data tunggal pada raAnalyze()
+═══════════════════════════════════════════════════════════ */
+let raInputMode = 'single';          // 'single' | 'multi'
+let raMsMethod  = 'alg';             // 'alg' (Aljabar) | 'thi' (Thiessen)
+let raMsMissing = 'renorm';          // 'renorm' | 'strict'
+let raStations  = [
+  { name: 'Stasiun A', text: '', area: '', unit: 'km2', _open: true },
+  { name: 'Stasiun B', text: '', area: '', unit: 'km2', _open: true }
+];
+const RA_AREA_UNITS = { m2: { l: 'm²', f: 1e-6 }, ha: { l: 'Ha', f: 0.01 }, km2: { l: 'km²', f: 1 }, mi2: { l: 'mi²', f: 2.589988 } };  // f = faktor ke km²
+const RA_BLN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+function _raEsc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function _raNum(v) { const x = parseFloat(String(v == null ? '' : v).replace(/\./g, m => m).replace(',', '.')); return isNaN(x) ? NaN : x; }
+function _raAreaKm2(st) { const a = _raNum(st.area); const u = RA_AREA_UNITS[st.unit] || RA_AREA_UNITS.km2; return (isNaN(a) || a <= 0) ? 0 : a * u.f; }
+
+function raSetInputMode(m) {
+  raInputMode = m === 'multi' ? 'multi' : 'single';
+  const sw = document.getElementById('ra-single-wrap'), mw = document.getElementById('ra-multi-wrap'), ai = document.getElementById('ra-ai-box');
+  if (sw) sw.style.display = raInputMode === 'single' ? '' : 'none';
+  if (mw) mw.style.display = raInputMode === 'multi' ? '' : 'none';
+  if (ai) ai.style.display = raInputMode === 'single' ? '' : 'none';
+  const a = document.getElementById('ra-im-single'), b = document.getElementById('ra-im-multi');
+  if (a) a.classList.toggle('active', raInputMode === 'single');
+  if (b) b.classList.toggle('active', raInputMode === 'multi');
+  { const st1 = document.getElementById('ra-step-1'); if (st1) st1.classList.toggle('ra-ms-on', raInputMode === 'multi'); }
+  if (raInputMode === 'multi') raMsRender();
+}
+function raMsSetMethod(m) { raMsMethod = m === 'thi' ? 'thi' : 'alg'; raMsRender(); }
+function raMsSetMissing(v) { raMsMissing = v === 'strict' ? 'strict' : 'renorm'; }
+function raMsAdd() {
+  const n = raStations.length;
+  raStations.push({ name: 'Stasiun ' + (n < 26 ? String.fromCharCode(65 + n) : (n + 1)), text: '', area: '', unit: (raStations[n - 1] && raStations[n - 1].unit) || 'km2', _open: true });
+  raMsRender();
+}
+function raMsRemove(i) {
+  if (raStations.length <= 2) { if (typeof showToast === 'function') showToast('Minimal 2 stasiun untuk mode Multiple Station', 'warn'); return; }
+  raStations.splice(i, 1); raMsRender();
+}
+function raMsSet(i, k, v) {
+  const st = raStations[i]; if (!st) return; st[k] = v;
+  if (k === 'text') { clearTimeout(st._t); st._t = setTimeout(raMsRefreshInfo, 350); } else raMsRefreshInfo();
+}
+function raMsToggle(i) {
+  const st = raStations[i]; if (!st) return; st._open = !st._open;
+  const box = document.querySelector('[data-ta="' + i + '"]'), btn = document.querySelector('[data-tb="' + i + '"]');
+  if (box) box.style.display = st._open ? '' : 'none';
+  if (btn) btn.textContent = st._open ? '▴ Tutup' : '✎ Data';
+}
+function raMsRender() {
+  const box = document.getElementById('ra-ms-list'); if (!box) return;
+  const thi = raMsMethod === 'thi';
+  const a = document.getElementById('ra-mm-alg'), b = document.getElementById('ra-mm-thi');
+  if (a) a.classList.toggle('active', !thi); if (b) b.classList.toggle('active', thi);
+  const ms = document.getElementById('ra-ms-missing'); if (ms) ms.value = raMsMissing;
+  const hint = document.getElementById('ra-ms-method-hint');
+  if (hint) hint.innerHTML = thi
+    ? '<b>Thiessen</b>: CH = Σ (CH stasiun × koefisien); koefisien = luas pengaruh ÷ luas total.'
+    : '<b>Aljabar</b>: CH = (CH Sta A + Sta B + … + Sta n) ÷ jumlah stasiun.';
+  const cols = thi ? '22px minmax(110px,1fr) 96px 78px minmax(110px,150px) minmax(150px,1.3fr) 56px' : '22px minmax(110px,1fr) minmax(150px,1.6fr) 56px';
+  let h = `<div class="ra-ms-grid"><div class="ra-ms-hd" style="grid-template-columns:${cols}"><span>#</span><span>Nama stasiun</span>${thi ? '<span>Luas pengaruh</span><span>Satuan</span><span>Koefisien</span>' : ''}<span>Data</span><span></span></div>`;
+  h += raStations.map((st, i) => `
+    <div class="ra-ms-r" style="grid-template-columns:${cols}">
+      <span class="ra-ms-n">${i + 1}</span>
+      <input type="text" value="${_raEsc(st.name)}" oninput="raMsSet(${i},'name',this.value)" placeholder="Nama stasiun" style="font-weight:700">
+      ${thi ? `<input type="text" inputmode="decimal" value="${_raEsc(st.area)}" oninput="raMsSet(${i},'area',this.value)" placeholder="mis. 150">
+      <select onchange="raMsSet(${i},'unit',this.value)">${Object.keys(RA_AREA_UNITS).map(u => `<option value="${u}"${st.unit === u ? ' selected' : ''}>${RA_AREA_UNITS[u].l}</option>`).join('')}</select>
+      <span class="ra-ms-coef" data-coef="${i}"></span>` : ''}
+      <span class="ra-ms-info" data-info="${i}"></span>
+      <span style="display:flex;gap:4px;justify-content:flex-end">
+        <button type="button" class="btn-ghost" data-tb="${i}" onclick="raMsToggle(${i})" title="Tempel / ubah data hujan" style="padding:3px 8px;font-size:11px;white-space:nowrap">${st._open ? '▴ Tutup' : '✎ Data'}</button>
+        <button type="button" class="btn-ghost" onclick="raMsRemove(${i})" title="Hapus stasiun" style="padding:3px 8px;font-size:11px">✕</button>
+      </span>
+    </div>
+    <div class="ra-ms-data" data-ta="${i}" style="${st._open ? '' : 'display:none'}"><textarea placeholder="Tempel dari Excel: Tanggal ⇥ CH (mm)&#10;01/11/2026&#9;8,6&#10;02/11/2026&#9;0" oninput="raMsSet(${i},'text',this.value)">${_raEsc(st.text)}</textarea></div>`).join('');
+  h += '</div>';
+  box.innerHTML = h;
+  raMsRefreshInfo();
+}
+function raMsRefreshInfo() {
+  const thi = raMsMethod === 'thi';
+  const tot = raStations.reduce((a, st) => a + _raAreaKm2(st), 0);
+  raStations.forEach((st, i) => {
+    const el = document.querySelector('[data-info="' + i + '"]');
+    if (el) {
+      const p = parseInput(st.text);
+      if (!p.results.length) el.textContent = st.text.trim() ? '⚠ Tidak ada data valid' : 'Belum ada data — klik ✎ Data';
+      else {
+        const ds = p.results.map(r => r.date.getTime()), mn = new Date(Math.min.apply(null, ds)), mx = new Date(Math.max.apply(null, ds));
+        const f = d => RA_BLN[d.getMonth()].slice(0, 3) + ' ' + d.getFullYear();
+        el.textContent = '✓ ' + p.results.length.toLocaleString('id-ID') + ' baris · ' + f(mn) + ' – ' + f(mx) + (p.skipped.length ? ' · ' + p.skipped.length + ' dilewati' : '');
+      }
+    }
+    const c = document.querySelector('[data-coef="' + i + '"]');
+    if (c) { const a = _raAreaKm2(st); c.textContent = (thi && tot > 0 && a > 0) ? 'Koef. = ' + fN(a / tot, 4) + '  (' + fN(a, 2) + ' km²)' : ''; }
+  });
+  const te = document.getElementById('ra-ms-total');
+  if (te) te.innerHTML = thi ? (tot > 0 ? '<b>Luas total = ' + fN(tot, 2) + ' km²</b> · Σ koefisien = ' + fN(raStations.reduce((a, st) => a + _raAreaKm2(st) / tot, 0), 4) : 'Luas total belum diisi') : '';
+}
+
+/* Hitung deret harian gabungan. Return { results, skipped, ignored, info } atau { error } */
+function raMultiBuild() {
+  const thi = raMsMethod === 'thi';
+  const key = d => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  const used = [];
+  let skipped = [], ignored = 0;
+  raStations.forEach((st, i) => {
+    if (!String(st.text || '').trim()) return;
+    const p = parseInput(st.text); skipped = skipped.concat(p.skipped); ignored += p.ignored;
+    if (!p.results.length) return;
+    const map = new Map(); p.results.forEach(r => map.set(key(r.date), r));   // tanggal ganda → nilai terakhir
+    used.push({ st, i, map, name: String(st.name || '').trim() || ('Stasiun ' + (i + 1)) });
+  });
+  if (used.length < 2) return { error: 'Mode Multiple Station butuh data valid minimal di 2 stasiun.' };
+  const w = used.map(u => 1);
+  if (thi) {
+    for (let k = 0; k < used.length; k++) {
+      const a = _raAreaKm2(used[k].st);
+      if (!(a > 0)) return { error: 'Isi luas pengaruh (> 0) untuk "' + used[k].name + '" — dibutuhkan metode Thiessen.' };
+      w[k] = a;
+    }
+  }
+  const dates = new Map();
+  used.forEach(u => u.map.forEach((r, k) => { if (!dates.has(k)) dates.set(k, r.date); }));
+  const keys = Array.from(dates.keys()).sort((a, b) => a - b);
+  const results = [], detail = []; let partial = 0, dropped = 0;
+  keys.forEach(k => {
+    let sw = 0, sv = 0, n = 0;
+    used.forEach((u, j) => { const r = u.map.get(k); if (r) { sw += w[j]; sv += w[j] * r.value; n++; } });
+    if (n < used.length) { if (raMsMissing === 'strict') { dropped++; return; } partial++; }
+    const v = Math.round(sv / sw * 100) / 100;
+    results.push({ date: dates.get(k), value: v });
+    const pv = used.map(u => { const r = u.map.get(k); return r ? r.value : null; });
+    detail.push({ date: dates.get(k), p: pv, c: pv.map((x, j) => x == null ? null : x * w[j] / sw), v, partial: n < used.length });
+  });
+  if (!results.length) return { error: 'Tidak ada tanggal yang cocok antar stasiun. Periksa periode data tiap stasiun.' };
+  const sumW = w.reduce((a, b) => a + b, 0);
+  const info = 'gabungan ' + used.length + ' stasiun (' + (thi ? 'Thiessen' : 'Aljabar') + ')' + (partial ? ' · ' + partial + ' tanggal tak lengkap (bobot disesuaikan)' : '') + (dropped ? ' · ' + dropped + ' tanggal dilewati' : '');
+  return { results, skipped, ignored, info, used, detail, weights: w.map(x => x / sumW), thi };
+}
+
+/* Tabel hasil per tanggal (Pi × Wi → CH wilayah) + rekap bulanan */
+let _raMsRes = null, _raMsYear = 'all';
+const RA_BLN3 = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+function _raDt(d) { return String(d.getDate()).padStart(2, '0') + '-' + RA_BLN3[d.getMonth()] + '-' + d.getFullYear(); }
+function raMsSetYear(v) { _raMsYear = v; raMsDrawTable(); }
+function raMsDrawTable() {
+  const el = document.getElementById('ra-ms-tbl'); const mb = _raMsRes; if (!el || !mb) return;
+  const thi = mb.thi, names = mb.used.map(u => _raEsc(u.name));
+  const rows = mb.detail.filter(d => _raMsYear === 'all' || String(d.date.getFullYear()) === String(_raMsYear));
+  const f = v => v == null ? '–' : fN(v, 2);
+  let h = `<table class="ra-ms-t"><thead><tr><th style="min-width:92px">Tanggal</th>${names.map(n => `<th>${thi ? 'Kontribusi ' + n + '<br>(Pi × Wi) mm' : n + '<br>(Pi) mm'}</th>`).join('')}<th>${thi ? 'CH Wilayah<br>Thiessen (mm)' : 'CH Rata-rata<br>Aljabar (mm)'}</th></tr>`;
+  h += `<tr class="wi"><th>${thi ? 'Wi (koefisien)' : 'Wi = 1 ÷ n'}</th>${mb.weights.map(x => `<th>${fN(x, 4)}</th>`).join('')}<th>Σ = ${fN(mb.weights.reduce((a, b) => a + b, 0), 4)}</th></tr></thead><tbody>`;
+  h += rows.map(d => `<tr><td>${_raDt(d.date)}</td>${(thi ? d.c : d.p).map(x => `<td>${f(x)}</td>`).join('')}<td class="res">${fN(d.v, 2)}</td></tr>`).join('');
+  h += '</tbody></table>';
+  el.innerHTML = h;
+  const cn = document.getElementById('ra-ms-cnt'); if (cn) cn.textContent = rows.length.toLocaleString('id-ID') + ' baris' + (mb.detail.some(d => d.partial) ? ' · "–" = stasiun tidak punya data pada tanggal itu' : '');
+}
+function raMsDownloadCSV() {
+  const mb = _raMsRes; if (!mb) return;
+  const thi = mb.thi, q = v => String(v).replace(/;/g, ',');
+  const f = v => v == null ? '' : String(Math.round(v * 10000) / 10000).replace('.', ',');
+  const lines = [['Tanggal'].concat(mb.used.map(u => q(u.name) + (thi ? ' (Pi x Wi) mm' : ' (Pi) mm')), [thi ? 'CH Wilayah Thiessen (mm)' : 'CH Rata-rata Aljabar (mm)']).join(';')];
+  lines.push(['Wi'].concat(mb.weights.map(x => f(x)), ['']).join(';'));
+  mb.detail.forEach(d => lines.push([_raDt(d.date)].concat((thi ? d.c : d.p).map(f), [f(d.v)]).join(';')));
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'CH_Gabungan_' + (thi ? 'Thiessen' : 'Aljabar') + '.csv';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function raMsRenderPreview(mb) {
+  const el = document.getElementById('ra-ms-preview'); if (!el) return;
+  if (raInputMode !== 'multi' || !mb || !mb.results) { _raMsRes = null; el.innerHTML = ''; return; }
+  _raMsRes = mb;
+  const yrs = {}, years = new Set();
+  mb.results.forEach(r => { const y = r.date.getFullYear(), m = r.date.getMonth(); years.add(y); (yrs[y] = yrs[y] || Array(12).fill(null)); yrs[y][m] = (yrs[y][m] || 0) + r.value; });
+  const Y = Array.from(years).sort((a, b) => a - b);
+  if (_raMsYear !== 'all' && !years.has(+_raMsYear)) _raMsYear = 'all';
+  if (_raMsYear === 'all' && mb.detail.length > 800) _raMsYear = String(Y[0]);
+  const th = 'style="padding:4px 6px;border:1px solid var(--border);background:var(--bg-secondary);font-size:11px;text-align:center"', td = 'style="padding:3px 6px;border:1px solid var(--border);font-size:11px;text-align:right;font-family:var(--mono)"';
+  const mrows = Y.map(y => `<tr><td ${th}>${y}</td>${yrs[y].map(v => `<td ${td}>${v == null ? '–' : fN(v, 2)}</td>`).join('')}</tr>`).join('');
+  let ex = '';
+  const mon = u => { const o = {}; u.map.forEach((r, k) => { const ym = Math.floor(k / 100); o[ym] = (o[ym] || 0) + r.value; }); return o; };
+  const mons = mb.used.map(mon);
+  const common = Object.keys(mons[0]).filter(k => mons.every(o => o[k] != null)).sort()[0];
+  if (common) {
+    const yy = +common.slice(0, 4), mm = +common.slice(4) - 1, vals = mons.map(o => o[common]), f2 = v => fN(v, 2);
+    ex = mb.thi
+      ? `${RA_BLN[mm]} ${yy} = ${vals.map((v, j) => `(${f2(v)} × ${fN(mb.weights[j], 2)})`).join(' + ')} = <b>${f2(vals.reduce((a, v, j) => a + v * mb.weights[j], 0))}</b>`
+      : `${RA_BLN[mm]} ${yy} = (${vals.map(f2).join(' + ')}) ÷ ${vals.length} = <b>${f2(vals.reduce((a, v) => a + v, 0) / vals.length)}</b>`;
+  }
+  el.innerHTML = `<div style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span style="font-size:12.5px;font-weight:800">📊 Tabel Hasil — ${mb.thi ? 'CH Wilayah Thiessen' : 'CH Rata-rata Aljabar'}</span>
+      <span style="flex:1"></span>
+      <label style="font-size:11.5px;color:var(--muted)">Tahun <select onchange="raMsSetYear(this.value)" style="font-size:12px;padding:4px 6px"><option value="all"${_raMsYear === 'all' ? ' selected' : ''}>Semua</option>${Y.map(y => `<option value="${y}"${String(_raMsYear) === String(y) ? ' selected' : ''}>${y}</option>`).join('')}</select></label>
+      <button type="button" class="btn-secondary" onclick="raMsDownloadCSV()" style="padding:4px 10px;font-size:11.5px">⬇ CSV</button>
+    </div>
+    <div id="ra-ms-cnt" class="ra-ms-info" style="margin:4px 0"></div>
+    <div class="ra-ms-tw" id="ra-ms-tbl"></div>
+    <details style="margin-top:8px"><summary style="cursor:pointer;font-size:12px;font-weight:700">Rekap total CH bulanan hasil gabungan (mm)</summary>
+      ${ex ? `<div class="ra-ms-info" style="margin:6px 0;color:var(--text)">Contoh hitungan: ${ex}</div>` : ''}
+      <div class="ra-ms-tw" style="max-height:260px"><table style="border-collapse:collapse;width:100%"><thead><tr><th ${th}>Tahun</th>${RA_BLN.map(b => `<th ${th}>${b.slice(0, 3)}</th>`).join('')}</tr></thead><tbody>${mrows}</tbody></table></div></details>`;
+  raMsDrawTable();
+}
+
+/* Contoh: 3 stasiun (luas pengaruh 150/55/45 km² seperti contoh Excel) */
+function raMsSample() {
+  const mk = (scale, seed) => {
+    const lines = []; const d = new Date(2016, 5, 1), end = new Date(2025, 11, 31);
+    let x = seed;
+    const rnd = () => { x = (x * 16807) % 2147483647; return x / 2147483647; };
+    while (d <= end) {
+      const mo = d.getMonth(), wet = [10, 11, 0, 1, 2, 3].includes(mo);
+      let rain = 0; if (rnd() < (wet ? 0.55 : 0.25)) rain = parseFloat(((rnd() * (wet ? 88 : 35) + 0.6) * scale).toFixed(1));
+      lines.push(String(d.getDate()).padStart(2, '0') + '/' + String(mo + 1).padStart(2, '0') + '/' + d.getFullYear() + '\t' + rain);
+      d.setDate(d.getDate() + 1);
+    }
+    return lines.join('\n');
+  };
+  raStations = [
+    { name: 'Stasiun A', text: mk(1.0, 12345), area: '150', unit: 'km2' },
+    { name: 'Stasiun B', text: mk(1.15, 67890), area: '55', unit: 'km2' },
+    { name: 'Stasiun C', text: mk(0.85, 24680), area: '45', unit: 'km2' }
+  ];
+  raStations.forEach(st => { st._open = false; });
+  raMsRender();
+}
+function raMsClearAll() {
+  raStations = [{ name: 'Stasiun A', text: '', area: '', unit: 'km2', _open: true }, { name: 'Stasiun B', text: '', area: '', unit: 'km2', _open: true }];
+  raMsRender(); raMsRenderPreview(null);
+}
+function raMsExport() {
+  return { mode: raInputMode, method: raMsMethod, missing: raMsMissing, stations: raStations.map(st => ({ name: st.name, text: st.text, area: st.area, unit: st.unit })) };
+}
+function raMsImport(o) {
+  if (!o || typeof o !== 'object') return;
+  if (Array.isArray(o.stations) && o.stations.length) raStations = o.stations.map((st, i) => ({ name: st.name || ('Stasiun ' + (i + 1)), text: st.text || '', area: st.area || '', unit: RA_AREA_UNITS[st.unit] ? st.unit : 'km2', _open: !String(st.text || '').trim() }));
+  raMsMethod = o.method === 'thi' ? 'thi' : 'alg'; raMsMissing = o.missing === 'strict' ? 'strict' : 'renorm';
+  raSetInputMode(o.mode === 'multi' ? 'multi' : 'single'); raMsRender();
+}
+document.addEventListener('DOMContentLoaded', () => { try { raMsRender(); } catch (e) {} });
+
 function raAnalyze() {
   const raw = document.getElementById('ra-input').value;
   const sp  = document.getElementById('ra-status');
   const ep  = document.getElementById('ra-error');
   sp.style.display = ep.style.display = 'none';
 
-  const { results, skipped, ignored } = parseInput(raw);
+  let parsedIn, msInfo = '', msb = null;
+  if (raInputMode === 'multi') {
+    msb = raMultiBuild();
+    if (msb.error) { ep.textContent = '⚠ ' + msb.error; ep.style.display = 'inline-flex'; raMsRenderPreview(null); return; }
+    parsedIn = msb; msInfo = msb.info;
+  } else parsedIn = parseInput(raw);
+  const { results, skipped, ignored } = parsedIn;
   if (!results.length) {
     ep.textContent = '⚠ Tidak ada data valid. Periksa format.';
     ep.style.display = 'inline-flex'; return;
@@ -10721,8 +11030,11 @@ function raAnalyze() {
   });
 
   const nYears = Object.keys(maxByYear).length;
-  sp.textContent = `✓ ${results.length.toLocaleString('id-ID')} baris · ${nYears} tahun` + (dupDays ? `  ·  ${dupDays} tanggal ganda (dipakai nilai terakhir)` : '') + (skipped.length ? `  ·  ${skipped.length} dilewati` : '') + (ignored ? `  ·  ${ignored} baris teks diabaikan` : '');
+  sp.textContent = `✓ ${results.length.toLocaleString('id-ID')} baris · ${nYears} tahun` + (dupDays ? `  ·  ${dupDays} tanggal ganda (dipakai nilai terakhir)` : '') + (skipped.length ? `  ·  ${skipped.length} dilewati` : '') + (ignored ? `  ·  ${ignored} baris teks diabaikan` : '') + (msInfo ? '  ·  ' + msInfo : '');
   sp.style.display = 'inline-flex';
+  raMsRenderPreview(msb);
+  // Setelah dianalisis, lipat kotak data stasiun supaya tabel hasil & ringkasan langsung terlihat
+  if (msb) { let ch = false; raStations.forEach(st => { if (st._open && String(st.text || '').trim()) { st._open = false; ch = true; } }); if (ch) raMsRender(); }
 
   raRender();
 }
@@ -11904,6 +12216,7 @@ function raRenderExtraCharts() {
 }
 
 function raSample() {
+  if (raInputMode === 'multi') { raMsSample(); raAnalyze(); raWizAfterAnalyze(); return; }
   const lines = [];
   const d = new Date(1990,0,1), end = new Date(2024,11,31);
   while (d <= end) {
@@ -12028,6 +12341,7 @@ function raLoadAIFiles(files) {
 document.addEventListener('DOMContentLoaded', raInitPasteClean); raInitPasteClean();
 
 function raClear() {
+  if (raInputMode === 'multi') raMsClearAll(); else
   document.getElementById('ra-input').value = '';
   document.getElementById('ra-results').style.display = 'none';
   const ms = document.getElementById('ra-mini-stats');
@@ -22235,6 +22549,7 @@ function collectState() {
     dark: isDark,
     rainfall: {
       rawInput:  getV('ra-input'),
+      multi:     (typeof raMsExport === 'function') ? raMsExport() : null,
       fdDetDist: getV('ra-fd-detdist'),
       ihKala:    getV('ra-ih-kala'),
       ihDist:    getV('ra-ih-dist'),
@@ -22368,6 +22683,11 @@ function restoreState(state) {
   if (state.dark && !isDark) toggleDarkMode();
 
   // Rainfall
+  if (state.rainfall && state.rainfall.multi) { try { raMsImport(state.rainfall.multi); } catch (e) { console.warn(e); } }
+  if (state.rainfall && state.rainfall.multi && state.rainfall.multi.mode === 'multi') {
+    if (state.rainfall.rawInput) document.getElementById('ra-input').value = state.rainfall.rawInput;
+    try { raAnalyze(); } catch (e) { console.warn(e); }
+  } else
   if (state.rainfall && state.rainfall.rawInput) {
     document.getElementById('ra-input').value = state.rainfall.rawInput;
     raExclSuspect = !!state.rainfall.exclSuspect; raExclIncomplete = !!state.rainfall.exclIncomplete;
