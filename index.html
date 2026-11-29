@@ -24056,7 +24056,10 @@ function buildRekap() {
   // ── Mode debit: pakai rekapDebitMode (pilihan user di toggle), bukan roCalcMode aktif ──
   const roMode  = (typeof rekapDebitMode !== 'undefined') ? rekapDebitMode : ((typeof roCalcMode !== 'undefined') ? roCalcMode : 'ch');
   // isSep hanya aktif jika mode I DAN user memilih mode I di toggle
-  const isSep   = roMode === 'i' && (typeof roIsSepMode === 'function') ? roIsSepMode() : false;
+  // isSepTc: Tc per area (Separasi) aktif — TIDAK bergantung metode debit (CH/I), dipakai untuk I(Tc) & Qp
+  const isSepTc = (typeof roDurSource !== 'undefined' && roDurSource === 'tc') &&
+                  (typeof raTcAreaMode !== 'undefined' && raTcAreaMode === 'sep');
+  const isSep   = roMode === 'i' && isSepTc;
 
   // ── CH global — selalu ambil dari input CH (bukan getCH() yang bisa return I×Tc) ──
   const chGlobal = parseFloat(
@@ -24077,7 +24080,8 @@ function buildRekap() {
 
   // Ambil iCalc HANYA jika mode I non-sep (untuk info panel)
   let iCalcGlobal = { I: NaN, tHour: NaN, chEquivalent: NaN };
-  if (roMode === 'i' && !isSep && typeof roGetIntensityCalc === 'function') {
+  // I(Tc) & Qp harus tetap tampil walau metode debit = CH, jadi selalu dihitung bila bukan mode separasi
+  if (!isSepTc && typeof roGetIntensityCalc === 'function') {
     iCalcGlobal = roGetIntensityCalc();
   }
 
@@ -24118,8 +24122,8 @@ function buildRekap() {
     totalEva  += eva;
     totalArea += a;
     let iRow = NaN;
-    if (isSep) { iRow = (typeof roCalcIFromTc === 'function' && typeof roCalcTcForRow === 'function') ? roCalcIFromTc(roCalcTcForRow(r)) : NaN; }
-    else if (roMode === 'i') { iRow = iCalcGlobal.I; }
+    if (isSepTc) { iRow = (typeof roCalcIFromTc === 'function' && typeof roCalcTcForRow === 'function') ? roCalcIFromTc(roCalcTcForRow(r)) : NaN; }
+    else { iRow = iCalcGlobal.I; }
     const qp = (!isNaN(iRow) && iRow > 0) ? c * iRow * a / 360 : NaN;
     return { name: r.name || 'Area ' + r.id, c, a, q, eva, neto, gw, akhir, wtpName, groupName, iRow, qp };
   });
