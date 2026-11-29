@@ -6386,6 +6386,11 @@ window.hmDocxHeaderRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
     <button class="btn-primary" onclick="buildFlow()">↻ Perbarui Diagram</button>
     <button class="btn-secondary" onclick="flowOpenCfg()" style="margin-left:8px">⚙ Kapasitas &amp; Sungai</button>
     <button class="btn-secondary" onclick="downloadDrawIO()" style="margin-left:8px">⬇ Export draw.io</button>
+    <label style="margin-left:8px;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap" title="Jumlah angka di belakang koma pada diagram dan export draw.io">Desimal diagram
+      <select id="flow-dec-sel" onchange="flowSetDec(this.value)" style="padding:6px 8px;border-radius:7px;border:1px solid var(--border);background:var(--bg-secondary,var(--card));color:var(--text);font-size:12px;font-weight:700">
+        <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+      </select>
+    </label>
   </div>
 
   <!-- Empty state -->
@@ -13051,6 +13056,7 @@ function flowSetFilter(val) {
 }
 
 function buildFlow() {
+  try { const _ds = document.getElementById('flow-dec-sel'); if (_ds) _ds.value = String(_flowDec()); } catch (e) {}
   const emptyEl   = document.getElementById('flow-empty');
   const contentEl = document.getElementById('flow-content');
 
@@ -13216,8 +13222,9 @@ function drawFlowSVG(catchData, wtpGroups, grandQ, grandEva, grandNeto, ch, aktu
   const INK  = dark ? '#e2e8f0' : '#000000';
   const FILL = dark ? '#1a2b3e' : '#ffffff';
   const hx = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const num2 = v => (v == null || isNaN(v)) ? '-' : fN(v, 2);
-  const kapTxt = v => { const x = parseID(v); if (isNaN(x) || x <= 0) return '-'; return Number.isInteger(x) ? fN(x, 0) : fN(x, 2); };
+  const DEC = _flowDec();
+  const num2 = v => (v == null || isNaN(v)) ? '-' : fN(v, DEC);
+  const kapTxt = v => { const x = parseID(v); if (isNaN(x) || x <= 0) return '-'; return fN(x, DEC); };
   const cfg = _drawioLoadCfg();
 
   const aktualEva = (typeof aktual === 'number' && !isNaN(aktual)) ? aktual : (evaCurrAktual() || 0);
@@ -13237,7 +13244,7 @@ function drawFlowSVG(catchData, wtpGroups, grandQ, grandEva, grandNeto, ch, aktu
   const gwOf = d => (gwData[d.r.id] && gwData[d.r.id].active) ? (parseID(gwData[d.r.id].q) || 0) : 0;
 
   // Geometri (identik dengan export draw.io)
-  const RAIN_X = 40, RAIN_W = 200, RAIN_H = 80;
+  const RAIN_X = 140, RAIN_W = 200, RAIN_H = 80;
   const CA_X = 290, CA_W = 205, CA_H = 90, PITCH = 100;
   const BUS_X = CA_X + CA_W + 175;
   const SUMP_X = BUS_X + 45, SUMP_W = 200, SUMP_H = 80;
@@ -13257,7 +13264,7 @@ function drawFlowSVG(catchData, wtpGroups, grandQ, grandEva, grandNeto, ch, aktu
     return `<text x="${x}" y="${y}" text-anchor="${an}" ${FF} font-size="${fs}" font-weight="${fw}" font-style="${fst}" fill="${fl}">` +
       lines.map((l, i) => {
         const b = (typeof l === 'object'), t = b ? l.t : l;
-        return `<tspan x="${x}" dy="${i === 0 ? 0 : (o.lh || fs * 1.25)}"${b && l.b ? ' font-weight="700"' : ''}${b && l.i ? ' font-style="italic"' : ''}>${hx(t)}</tspan>`;
+        return `<tspan x="${x}" dy="${i === 0 ? 0 : (o.lh || fs * 1.25)}"${b && l.b ? ' font-weight="700"' : ''}${b && l.i ? ' font-style="italic"' : ''}${b && l.fs ? ` font-size="${l.fs}"` : ''}${b && l.fill ? ` fill="${l.fill}"` : ''}>${hx(t)}</tspan>`;
       }).join('') + `</text>`;
   };
   const RECT = (x, y, w, h, fill, stroke, sw) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
@@ -13292,8 +13299,8 @@ function drawFlowSVG(catchData, wtpGroups, grandQ, grandEva, grandNeto, ch, aktu
       body += `<line x1="${CA_X}" y1="${cy + 24}" x2="${CA_X + CA_W}" y2="${cy + 24}" stroke="${INK}" stroke-width="1.5"/>`;
       body += TX(CA_X + CA_W / 2, cy + 17, [d.name.length > 26 ? d.name.slice(0, 25) + '…' : d.name], { bold: true, fs: 13 });
       const iv = iOf(d);
-      const l2 = (!isNaN(iv) && iv > 0) ? `I(tc) : ${fN(iv, 2)} mm/jam` : `CH : ${fN(parseFloat(ch) || 0, 2)} mm/hari`;
-      body += TX(CA_X + 10, cy + 45, [`C     : ${d.r.c || '-'}`, l2, `A     : ${fN(d.aHa, 2)} ha`], { anchor: 'start', fs: 12.5, lh: 18 });
+      const l2 = (!isNaN(iv) && iv > 0) ? `I(tc) : ${fN(iv, DEC)} mm/jam` : `CH : ${fN(parseFloat(ch) || 0, DEC)} mm/hari`;
+      body += TX(CA_X + 10, cy + 45, [`C     : ${d.r.c || '-'}`, l2, `A     : ${fN(d.aHa, DEC)} ha`], { anchor: 'start', fs: 12.5, lh: 18 });
       body += PL([[trunkX, oy + RAIN_H], [trunkX, mid], [CA_X, mid]], C_RAIN, false, 1.2);
       body += PL([[CA_X + CA_W, mid], [BUS_X, mid], [BUS_X, sumpMid], [SUMP_X, sumpMid]], C_ACID, false, 1.2);
       body += TX((CA_X + CA_W + BUS_X) / 2, mid - 22, [num2(d.qLimpas), 'm³/hari'], { fs: 13, lh: 16 });
@@ -13303,7 +13310,7 @@ function drawFlowSVG(catchData, wtpGroups, grandQ, grandEva, grandNeto, ch, aktu
     const sCx = SUMP_X + SUMP_W / 2;
     body += RECT(SUMP_X, sumpY, SUMP_W, SUMP_H, FILL, INK, 2);
     const sumpInf = _flowSumpInfo(g, gc, kapTxt);
-    body += TX(sCx, sumpY + 34, [{ t: sumpInf.title.length > 26 ? sumpInf.title.slice(0, 25) + '…' : sumpInf.title, b: 1 }, `Kap : ${sumpInf.kap}`], { lh: 20 });
+    body += TX(sCx, sumpY + 32, [{ t: sumpInf.title.length > 26 ? sumpInf.title.slice(0, 25) + '…' : sumpInf.title, b: 1 }, `Kap : ${sumpInf.kap}`].concat(sumpInf.note ? [{ t: sumpInf.note, fs: 10.5, fill: dark ? '#94a3b8' : '#475569' }] : []), { lh: 18 });
     if (sumEva > 0) {
       const ey = sumpY - EVA_GAP - EVA_H;
       body += RECT(SUMP_X, ey, SUMP_W, EVA_H, FILL, INK, 2);
@@ -13320,7 +13327,8 @@ function drawFlowSVG(catchData, wtpGroups, grandQ, grandEva, grandNeto, ch, aktu
     // Sediment Pond
     const pondY = sumpMid - POND_IN_Y, pCx = POND_X + POND_W / 2;
     body += RECT(POND_X, pondY, POND_W, POND_H, FILL, INK, 2);
-    body += TX(pCx, pondY + 26, [{ t: 'SEDIMENT POND', b: 1 }, { t: g.name, b: 1 }, `Kap : ${_flowPondInfo(g, gc, kapTxt).kap}`], { lh: 19 });
+    const pondInf = _flowPondInfo(g, gc, kapTxt);
+    body += TX(pCx, pondY + 24, [{ t: 'SEDIMENT POND', b: 1 }, { t: g.name, b: 1 }, `Kap : ${pondInf.kap}`].concat(pondInf.note ? [{ t: pondInf.note, fs: 10.5, fill: dark ? '#94a3b8' : '#475569' }] : []), { lh: 18 });
     body += PL([[SUMP_X + SUMP_W, sumpMid], [POND_X, sumpMid]], C_ACID, false, 1.2);
     body += TX((SUMP_X + SUMP_W + POND_X) / 2, sumpMid - 22, [num2(sumpOut), 'm³/hari'], { fs: 13, lh: 16 });
     if (pEva > 0) {
@@ -13333,8 +13341,8 @@ function drawFlowSVG(catchData, wtpGroups, grandQ, grandEva, grandNeto, ch, aktu
     // Badan air penerima
     const rn = (gc.river || '').trim() || 'Badan Air Penerima';
     const ry = sumpMid - RIV_H / 2, rb = ry + RIV_H - 10;
-    body += `<path d="M${RIV_X},${ry} H${RIV_X + RIV_W} V${rb} Q${RIV_X + RIV_W * 0.75},${rb + 16} ${RIV_X + RIV_W / 2},${rb} T${RIV_X},${rb} Z" fill="#0066FF" stroke="#0066FF"/>`;
-    body += TX(RIV_X + RIV_W / 2, sumpMid - 2, rn.length > 14 ? [rn.slice(0, rn.lastIndexOf(' ', 14) > 0 ? rn.lastIndexOf(' ', 14) : 14), rn.slice(rn.lastIndexOf(' ', 14) > 0 ? rn.lastIndexOf(' ', 14) + 1 : 14)] : [rn], { bold: true, fs: 14, fill: '#fff', lh: 17 });
+    body += `<path d="M${RIV_X},${ry} H${RIV_X + RIV_W} V${rb} Q${RIV_X + RIV_W * 0.75},${rb + 16} ${RIV_X + RIV_W / 2},${rb} T${RIV_X},${rb} Z" fill="#0B4EA2" stroke="#06326B" stroke-width="1.5"/>`;
+    body += `<g data-noac="1">` + TX(RIV_X + RIV_W / 2, sumpMid - 2, rn.length > 14 ? [rn.slice(0, rn.lastIndexOf(' ', 14) > 0 ? rn.lastIndexOf(' ', 14) : 14), rn.slice(rn.lastIndexOf(' ', 14) > 0 ? rn.lastIndexOf(' ', 14) + 1 : 14)] : [rn], { bold: true, fs: 14, fill: '#FFFFFF', lh: 17 }).replace('<text ', '<text stroke="#06326B" stroke-width="0.6" paint-order="stroke" ') + `</g>`;
     body += PL([[POND_X + POND_W, sumpMid], [RIV_X, sumpMid]], C_TREAT, true, 1.5);
     body += TX((POND_X + POND_W + RIV_X) / 2, sumpMid - 22, [num2(pondOut), 'm³/hari'], { fs: 13, lh: 16 });
 
@@ -13397,8 +13405,36 @@ function spreadPositions(xs, minGap, minX, maxX) {
 //  Satu blok diagram per Lokasi Pengolahan.
 // ═══════════════════════════════════════════════════════════════
 const DRAWIO_CFG_KEY = 'hydrosan_drawio_cfg_v1';
-function _drawioLoadCfg() { try { return JSON.parse(localStorage.getItem(DRAWIO_CFG_KEY) || '{}') || {}; } catch (e) { return {}; } }
-function _drawioSaveCfg(c) { try { localStorage.setItem(DRAWIO_CFG_KEY, JSON.stringify(c)); } catch (e) {} }
+// ── Jumlah desimal angka pada diagram (0–4), tersimpan di perangkat ──
+const FLOW_DEC_KEY = 'hydrosan_flow_dec';
+let _flowDecMem = null;
+function _flowDec() {
+  if (_flowDecMem != null) return _flowDecMem;
+  try { const v = parseInt(localStorage.getItem(FLOW_DEC_KEY)); if (!isNaN(v) && v >= 0 && v <= 4) return v; } catch (e) {}
+  return 2;
+}
+function flowSetDec(v) {
+  const n = Math.min(4, Math.max(0, parseInt(v) || 0));
+  _flowDecMem = n;
+  try { localStorage.setItem(FLOW_DEC_KEY, String(n)); } catch (e) {}
+  try { if (typeof scheduleAutoSave === 'function') scheduleAutoSave(); } catch (e) {}
+  try { _renderFlowSVG(); } catch (e) {}
+}
+// Sumber utama = cache memori (ikut tersimpan di file .hydromine lewat collectState);
+// localStorage hanya cadangan (bisa penuh / tidak persisten di file://).
+let _drawioCfgMem = null;
+function _drawioLoadCfg() {
+  if (_drawioCfgMem) return JSON.parse(JSON.stringify(_drawioCfgMem));
+  try { return JSON.parse(localStorage.getItem(DRAWIO_CFG_KEY) || '{}') || {}; } catch (e) { return {}; }
+}
+function _drawioSaveCfg(c) {
+  _drawioCfgMem = JSON.parse(JSON.stringify(c || {}));
+  try { localStorage.setItem(DRAWIO_CFG_KEY, JSON.stringify(_drawioCfgMem)); }
+  catch (e) {
+    if (typeof showToast === 'function') showToast('⚠ Pengaturan diagram dipakai untuk sesi ini, tetapi penyimpanan browser penuh — klik Simpan (.hydromine) agar tidak hilang', 'error');
+  }
+  try { if (typeof scheduleAutoSave === 'function') scheduleAutoSave(); } catch (e) {}
+}
 
 function buildDrawIO(catchData, wtpGroups, grandQ, grandEva, grandNeto, ch) {
   // Hanya simpan data; XML dibuat saat tombol Export ditekan (setelah user mengisi kapasitas & badan air)
@@ -13423,14 +13459,48 @@ function _flowSpVol(it) {
   try { if (typeof spUnitGetVolArea === 'function') { const v = spUnitGetVolArea(it.u.id); if (v && v.vol > 0) return v.vol; } } catch (e) {}
   try { return spUnitGetTotalVol(it.u).vol || 0; } catch (e) { return 0; }
 }
-function _flowJoin(items, volFn) {
+// vol = volume NETTO (setelah freeboard & SF kapasitas); gross = volume sampai puncak tanggul
+function _flowJoin(items, volFn, grossFn) {
   if (!items.length) return null;
-  return { name: items.map(it => String(it.u.name || '').trim() || 'Kolam').join(' + '), vol: items.reduce((a, it) => a + volFn(it), 0) };
+  return { items, volFn, grossFn,
+           name: items.map(it => String(it.u.name || '').trim() || 'Kolam').join(' + '),
+           vol: items.reduce((a, it) => a + volFn(it), 0),
+           gross: items.reduce((a, it) => a + (grossFn ? grossFn(it) : volFn(it)), 0) };
+}
+function _flowRpGross(it) { try { const g = rpGetTotalVol(it.u); return (g.volGross != null ? g.volGross : g.vol) || 0; } catch (e) { return 0; } }
+function _flowSpGross(it) {
+  // volGross dari spUnitGetVolArea ikut ter-net (fungsi dasarnya memanggil getter yang sudah dibungkus), jadi hitung sendiri
+  try {
+    const g = spUnitGetTotalVol(it.u);
+    const vc = (g.volGross != null ? g.volGross : g.vol) || 0;
+    const vd = (typeof spDxfEnsureArray === 'function') ? spDxfEnsureArray(it.u).reduce((a, r) => a + (r.totalVol || 0), 0) : 0;
+    return vc + vd;
+  } catch (e) { return 0; }
+}
+// Rincian per unit kolam (gross → freeboard → SF → netto) untuk dialog pengaturan
+function _flowUnitInfoHtml(res) {
+  if (!res || !res.items || !res.items.length) return '<span style="color:var(--muted)">Tidak ada unit kolam terhubung — isi kapasitas cadangan di bawah.</span>';
+  const d = _flowDec();
+  const nm = it => String(it.u.name || 'Kolam').replace(/</g, '&lt;');
+  const head = res.items.length > 1 ? `<div style="color:var(--muted)">${res.items.map(nm).join(' + ')}</div>` : '';
+  return head + `<div>Kapasitas di diagram (netto): <b style="color:#14a59a">${fN(res.vol, d)} m³</b></div>` +
+    (res.gross > res.vol + 1e-6 ? `<div style="color:var(--muted);font-size:10.5px">gross ${fN(res.gross, d)} m³ (setelah freeboard &amp; SF)</div>` : '');
+}
+function _flowDlgInfoRefresh(i) {
+  const A = window._drawioArgs; if (!A) return; const g = A.wtpGroups[i]; if (!g) return;
+  const rpEl = document.getElementById('dd-rpsel-' + i), spEl = document.getElementById('dd-spsel-' + i);
+  const a = document.getElementById('dd-rpinfo-' + i), b = document.getElementById('dd-spinfo-' + i);
+  try { if (a && rpEl) a.innerHTML = _flowUnitInfoHtml(_flowRpFor(g, rpEl.value)); } catch (e) {}
+  try { if (b && spEl) b.innerHTML = _flowUnitInfoHtml(_flowSpFor(g, spEl.value)); } catch (e) {}
+}
+// Catatan kecil di bawah kapasitas: menjelaskan bahwa angka = netto & dari mana selisihnya
+function _flowKapNote(x) {
+  return ''; // diagram hanya menampilkan kapasitas (volume netto), tanpa keterangan tambahan
 }
 function _flowRpFor(g, sel) {
   const all = _flowRpList();
   if (sel === 'none') return null;
-  if (sel && sel !== 'auto') { const it = all.find(x => x.key === sel); return it ? _flowJoin([it], _flowRpVol) : null; }
+  if (sel && sel !== 'auto') { const it = all.find(x => x.key === sel); return it ? _flowJoin([it], _flowRpVol, _flowRpGross) : null; }
   const ids = new Set((g.rows || []).map(d => d.r.id)), names = new Set((g.rows || []).map(d => _flowNz(d.name)));
   // 1) RP yang menampung catchment lokasi ini (by rowId / nama catchment)
   let hits = all.filter(it => !it.manual && (it.u.catchments || []).some(c => (c.type === 'runoff' && ids.has(c.rowId)) || names.has(_flowNz(c.name))));
@@ -13438,25 +13508,25 @@ function _flowRpFor(g, sel) {
   if (!hits.length) { const gn = _flowNz(g.name); hits = all.filter(it => { const n = _flowNz(it.u.name); return n && gn && (n === gn || n.includes(gn) || gn.includes(n)); }); }
   // 3) hanya ada satu RP & satu lokasi
   if (!hits.length && all.length === 1 && (typeof _flowGroupCache !== 'undefined' ? _flowGroupCache.length : 1) === 1) hits = all;
-  return _flowJoin(hits, _flowRpVol);
+  return _flowJoin(hits, _flowRpVol, _flowRpGross);
 }
 function _flowSpFor(g, sel) {
   const all = _flowSpList();
   if (sel === 'none') return null;
-  if (sel && sel !== 'auto') { const it = all.find(x => x.key === sel); return it ? _flowJoin([it], _flowSpVol) : null; }
+  if (sel && sel !== 'auto') { const it = all.find(x => x.key === sel); return it ? _flowJoin([it], _flowSpVol, _flowSpGross) : null; }
   let hits = all.filter(it => it.u.wtpId === g.id);
   if (!hits.length) hits = all.filter(it => _flowNz(it.u.name) === _flowNz(g.name));
-  return _flowJoin(hits, _flowSpVol);
+  return _flowJoin(hits, _flowSpVol, _flowSpGross);
 }
 function _flowSumpInfo(g, gc, kapTxt) {
   const rp = _flowRpFor(g, gc.rpSel);
-  if (rp) return { title: rp.name, kap: rp.vol > 0 ? `${fN(rp.vol, 2)} m³` : `${kapTxt(gc.sump)} m³/hari` };
-  return { title: 'SUMP PIT', kap: `${kapTxt(gc.sump)} m³/hari` };
+  if (rp) return { title: rp.name, kap: rp.vol > 0 ? `${fN(rp.vol, _flowDec())} m³` : `${kapTxt(gc.sump)} m³/hari`, note: _flowKapNote(rp) };
+  return { title: 'SUMP PIT', kap: `${kapTxt(gc.sump)} m³/hari`, note: '' };
 }
 function _flowPondInfo(g, gc, kapTxt) {
   const sp = _flowSpFor(g, gc.spSel);
-  if (sp && sp.vol > 0) return { kap: `${fN(sp.vol, 2)} m³` };
-  return { kap: `${kapTxt(gc.pond)} m³/hari` };
+  if (sp && sp.vol > 0) return { kap: `${fN(sp.vol, _flowDec())} m³`, note: _flowKapNote(sp) };
+  return { kap: `${kapTxt(gc.pond)} m³/hari`, note: '' };
 }
 
 function _drawioGenXML(cfg) {
@@ -13466,8 +13536,9 @@ function _drawioGenXML(cfg) {
 
   const attr = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const hx   = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const num2 = v => (v == null || isNaN(v)) ? '-' : fN(v, 2);
-  const kapTxt = v => { const x = parseID(v); if (isNaN(x) || x <= 0) return '-'; return Number.isInteger(x) ? fN(x, 0) : fN(x, 2); };
+  const DEC = _flowDec();
+  const num2 = v => (v == null || isNaN(v)) ? '-' : fN(v, DEC);
+  const kapTxt = v => { const x = parseID(v); if (isNaN(x) || x <= 0) return '-'; return fN(x, DEC); };
 
   let uid = 10;
   const nid = () => String(++uid);
@@ -13503,7 +13574,7 @@ function _drawioGenXML(cfg) {
   const S_BOX   = 'rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;fontSize=14;align=center;verticalAlign=middle;';
   const S_POND  = 'rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;fontSize=14;align=center;verticalAlign=middle;';
   const S_COMP  = 'rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontSize=12;align=center;verticalAlign=middle;';
-  const S_RIVER = 'shape=document;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#0066FF;strokeColor=#0066FF;fontColor=#FFFFFF;fontSize=15;fontStyle=1;';
+  const S_RIVER = 'shape=document;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#0B4EA2;strokeColor=#06326B;fontColor=#FFFFFF;fontSize=15;fontStyle=1;';
   const S_LBL   = 'text;html=1;whiteSpace=wrap;align=center;verticalAlign=bottom;fontSize=14;strokeColor=none;fillColor=none;';
 
   const C_RAIN='#0000FF', C_ACID='#FF0000', C_TREAT='#2E9E2E', C_GW='#B8A100', C_EVA='#000000';
@@ -13519,7 +13590,7 @@ function _drawioGenXML(cfg) {
     `<mxCell id="${nid()}" value="" style="${style}" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="${x1}" y="${y1}" as="sourcePoint"/><mxPoint x="${x2}" y="${y2}" as="targetPoint"/></mxGeometry></mxCell>`;
 
   // ── Dimensi layout ──
-  const RAIN_X = 40,  RAIN_W = 200, RAIN_H = 80;
+  const RAIN_X = 140, RAIN_W = 200, RAIN_H = 80;
   const CA_X = 290,   CA_W = 205,   CA_H = 90, PITCH = 100;
   const BUS_X = CA_X + CA_W + 175;
   const SUMP_X = BUS_X + 45, SUMP_W = 200, SUMP_H = 80;
@@ -13557,7 +13628,7 @@ function _drawioGenXML(cfg) {
     // ── Sump Pit (dibuat dulu agar id tersedia) ──
     const sumpId = nid();
     const sumpInf = _flowSumpInfo(g, gc, kapTxt);
-    cells += cell(sumpId, `<b>${hx(sumpInf.title)}</b><br>Kap : ${sumpInf.kap}`, S_BOX, SUMP_X, sumpY, SUMP_W, SUMP_H);
+    cells += cell(sumpId, `<b>${hx(sumpInf.title)}</b><br>Kap : ${sumpInf.kap}${sumpInf.note ? `<br><font style="font-size:10px;color:#475569">${hx(sumpInf.note)}</font>` : ''}`, S_BOX, SUMP_X, sumpY, SUMP_W, SUMP_H);
 
     // ── Catchment ──
     rows.forEach((d, i) => {
@@ -13566,8 +13637,8 @@ function _drawioGenXML(cfg) {
       const caId = nid();
       cells += cell(caId, d.name, S_CA, CA_X, cy, CA_W, CA_H);
       const iv = iOf(d);
-      const line2 = (!isNaN(iv) && iv > 0) ? `I(tc) : ${fN(iv, 2)} mm/jam` : `CH : ${fN(parseFloat(ch) || 0, 2)} mm/hari`;
-      const body = `C &nbsp;&nbsp;&nbsp;&nbsp;: ${hx(d.r.c || '-')}<br>${line2}<br>A &nbsp;&nbsp;&nbsp;&nbsp;: ${fN(d.aHa, 2)} ha`;
+      const line2 = (!isNaN(iv) && iv > 0) ? `I(tc) : ${fN(iv, DEC)} mm/jam` : `CH : ${fN(parseFloat(ch) || 0, DEC)} mm/hari`;
+      const body = `C &nbsp;&nbsp;&nbsp;&nbsp;: ${hx(d.r.c || '-')}<br>${line2}<br>A &nbsp;&nbsp;&nbsp;&nbsp;: ${fN(d.aHa, DEC)} ha`;
       cells += cell(nid(), body, S_CAB, 0, 24, CA_W, CA_H - 24, caId);
 
       // Hujan → CA (biru)
@@ -13595,7 +13666,7 @@ function _drawioGenXML(cfg) {
     // ── Sediment Pond ──
     const pondY = sumpMid - POND_IN_Y;
     const pondId = nid();
-    cells += cell(pondId, `<b>SEDIMENT POND<br>${hx(g.name)}</b><br>Kap : ${_flowPondInfo(g, gc, kapTxt).kap}`, S_POND, POND_X, pondY, POND_W, POND_H);
+    cells += cell(pondId, (() => { const pi = _flowPondInfo(g, gc, kapTxt); return `<b>SEDIMENT POND<br>${hx(g.name)}</b><br>Kap : ${pi.kap}${pi.note ? `<br><font style="font-size:10px;color:#475569">${hx(pi.note)}</font>` : ''}`; })(), S_POND, POND_X, pondY, POND_W, POND_H);
     const inFrac = (POND_IN_Y / POND_H).toFixed(4);
     // Sump → Pond (merah)
     cells += edge(sumpId, pondId, eStyle(C_ACID, `exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=${inFrac};entryDx=0;entryDy=0;strokeWidth=1;`));
@@ -13673,32 +13744,38 @@ function _drawioOpenDialog(A, renderOnly) {
   const spOpts = sel => opt('auto', 'Otomatis (sesuai lokasi)', sel || 'auto') + _flowSpList().map(it => opt(it.key, `${it.u.name || 'Sediment Pond'} — ${fN(_flowSpVol(it), 0)} m³`, sel)).join('') + opt('none', 'Isi manual (tanpa data kolam)', sel);
   const blocks = A.wtpGroups.map((g, i) => {
     const c = cfg[String(g.id)] || {};
-    return `<div style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px">
-      <div style="font-size:12.5px;font-weight:800;color:var(--text);margin-bottom:8px">📍 ${esc(g.name)}</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
-        <div><label style="${lbl}">Sump Pit ← Retention Pond (menu Kolam)</label><select id="dd-rpsel-${i}" style="${inp}">${rpOpts(c.rpSel)}</select></div>
-        <div><label style="${lbl}">Sediment Pond ← menu Kolam → Sediment Pond</label><select id="dd-spsel-${i}" style="${inp}">${spOpts(c.spSel)}</select></div>
+    const col = (label, body) => `<div style="display:flex;flex-direction:column;gap:5px;min-width:0">${label}${body}</div>`;
+    const infoBox = id => `<div id="${id}" style="font-size:11px;line-height:1.5;color:var(--text);padding:6px 8px;border-radius:6px;background:rgba(20,165,154,.08);min-height:34px"></div>`;
+    return `<div style="border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px">
+      <div style="font-size:13px;font-weight:800;color:var(--text);margin-bottom:12px">📍 ${esc(g.name)}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;align-items:start">
+        ${col(`<label style="${lbl}margin:0">Sump Pit ← Retention Pond</label>`, `<select id="dd-rpsel-${i}" style="${inp}">${rpOpts(c.rpSel)}</select>` + infoBox('dd-rpinfo-' + i))}
+        ${col(`<label style="${lbl}margin:0">Sediment Pond ← Menu Kolam</label>`, `<select id="dd-spsel-${i}" style="${inp}">${spOpts(c.spSel)}</select>` + infoBox('dd-spinfo-' + i))}
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-        <div><label style="${lbl}">Kapasitas Sump Pit (m³/hari) — cadangan, dipakai bila tak ada Retention Pond</label><input id="dd-sump-${i}" style="${inp}" inputmode="decimal" placeholder="mis. 2.360.000" value="${esc(c.sump)}"></div>
-        <div><label style="${lbl}">Kapasitas Sediment Pond (m³/hari) — cadangan, dipakai bila tak ada data kolam</label><input id="dd-pond-${i}" style="${inp}" inputmode="decimal" placeholder="mis. 99.000" value="${esc(c.pond)}"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;align-items:start">
+        ${col(`<label style="${lbl}margin:0">Kapasitas cadangan Sump Pit (m³/hari)</label>`, `<input id="dd-sump-${i}" style="${inp}" inputmode="decimal" placeholder="mis. 2.360.000" value="${esc(c.sump)}">`)}
+        ${col(`<label style="${lbl}margin:0">Kapasitas cadangan Sediment Pond (m³/hari)</label>`, `<input id="dd-pond-${i}" style="${inp}" inputmode="decimal" placeholder="mis. 99.000" value="${esc(c.pond)}">`)}
       </div>
-      <div style="margin-top:8px"><label style="${lbl}">Badan Air Penerima</label><input id="dd-river-${i}" style="${inp}" placeholder="mis. Sungai Taluduyunu" value="${esc(c.river)}"></div>
+      ${col(`<label style="${lbl}margin:0">Badan Air Penerima</label>`, `<input id="dd-river-${i}" style="${inp}" placeholder="mis. Sungai Taluduyunu" value="${esc(c.river)}">`)}
     </div>`;
   }).join('');
 
   const ov = document.createElement('div');
   ov.id = 'drawio-dlg';
   ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
-  ov.innerHTML = `<div style="background:var(--card,#fff);color:var(--text);border-radius:14px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)">
+  ov.innerHTML = `<div style="background:var(--card,#fff);color:var(--text);border-radius:14px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)">
     <div style="font-size:15px;font-weight:800;margin-bottom:4px">Export draw.io</div>
-    <div style="font-size:11.5px;color:var(--muted);margin-bottom:14px;line-height:1.5">Isi data pelengkap untuk template diagram (boleh dikosongkan — akan tampil “-” / “Badan Air Penerima” dan bisa diedit di draw.io).</div>
+    <div style="font-size:11.5px;color:var(--muted);margin-bottom:14px;line-height:1.5">Kapasitas diambil otomatis dari menu Kolam (volume netto). Kapasitas cadangan hanya dipakai bila tidak ada data kolam. Nama badan air boleh dikosongkan.</div>
     ${blocks}
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
       <button class="btn-secondary" id="dd-cancel">Batal</button>
       <button id="dd-ok" style="padding:8px 18px;border:none;border-radius:8px;background:#1F8CB4;color:#fff;font-weight:700;font-size:12.5px;cursor:pointer">${renderOnly ? '💾 Simpan' : '⬇ Export .drawio'}</button>
     </div></div>`;
   document.body.appendChild(ov);
+  A.wtpGroups.forEach((g, i) => {
+    _flowDlgInfoRefresh(i);
+    ['dd-rpsel-', 'dd-spsel-'].forEach(pf => { const el = document.getElementById(pf + i); if (el) el.addEventListener('change', () => _flowDlgInfoRefresh(i)); });
+  });
 
   const close = () => ov.remove();
   ov.addEventListener('mousedown', e => { if (e.target === ov) close(); });
@@ -22260,6 +22337,7 @@ function collectState() {
     },
     raTcLastResult: (typeof raTcLastResult !== 'undefined' && raTcLastResult)
       ? { tcMin: raTcLastResult.tcMin, tcHour: raTcLastResult.tcHour } : null,
+    flowCfg: { drawio: _drawioLoadCfg(), dec: _flowDec() },
     ch84: {
       src:      _raCH84src   || 'obs',
       m2mode:   _raCH84m2mode || 'avg',
@@ -22279,6 +22357,12 @@ function collectState() {
 // ── Pulihkan semua state dari objek tersimpan ──
 function restoreState(state) {
   if (!state || ![1,2,3,4].includes(state.version)) { showToast('❌ Format file tidak dikenali', 'error'); return; }
+
+  // Pengaturan Flow Diagram (nama badan air, kapasitas, pilihan kolam, desimal)
+  if (state.flowCfg) {
+    try { if (state.flowCfg.drawio && typeof state.flowCfg.drawio === 'object') { _drawioCfgMem = state.flowCfg.drawio; try { localStorage.setItem(DRAWIO_CFG_KEY, JSON.stringify(_drawioCfgMem)); } catch (e) {} } } catch (e) {}
+    try { const dv = parseInt(state.flowCfg.dec); if (!isNaN(dv) && dv >= 0 && dv <= 4) { _flowDecMem = dv; try { localStorage.setItem(FLOW_DEC_KEY, String(dv)); } catch (e) {} } } catch (e) {}
+  }
 
   // Dark mode
   if (state.dark && !isDark) toggleDarkMode();
