@@ -32645,7 +32645,7 @@ function dxfLoadText(text, fileName) {
     if (!r.intervals.length) return;
     r.fileName = A.ponds.length > 1 ? `${fileName} — Kolam ${ci + 1}/${A.ponds.length}` : fileName;
     r.contours = p.contours;
-    r.srcId = srcId; r.srcFile = fileName; r.name = 'Kolam ' + (ci + 1);
+    r.srcId = srcId; r.srcFile = fileName; r.name = 'Kolam ' + (ci + 1); r.srcN = A.ponds.length;
     if (rawPk && ci === 0) r.rawGeo = rawPk;
     if (typeof dxfEnrich === 'function') dxfEnrich(r);
     const notes = (p.notes || []).slice();
@@ -33466,6 +33466,54 @@ function dxfNiceStep(rng) { const raw = rng / 6, p = Math.pow(10, Math.floor(Mat
 function dxfFmt0(v) { return Number(v).toLocaleString('id-ID', { maximumFractionDigits: 0 }); }
 function dxfEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
+/* Saring geometri mentah peta: hanya garis di sekitar kolam yang MASIH ada (kolam yang dihapus ikut hilang dari peta) */
+function dxfFilterRawFor(raw, ponds) {
+  try {
+    if (!raw || !raw.flat || !ponds || !ponds.length) return raw;
+    const rings = [];
+    ponds.forEach(pd => {
+      const L = pd.dd && pd.dd.polys && pd.dd.polys[pd.dd.nE - 1]; if (!L || !L.length) return;
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      L.forEach(pts => pts.forEach(q => { if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; }));
+      const D = Math.max(10, 0.12 * Math.max(x1 - x0, y1 - y0));
+      rings.push({ L, D, x0: x0 - D, x1: x1 + D, y0: y0 - D, y1: y1 + D });
+    });
+    if (!rings.length) return raw;
+    const dseg = (px, py, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy; let t = l2 ? ((px - a[0]) * dx + (py - a[1]) * dy) / l2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t; const ex = a[0] + t * dx - px, ey = a[1] + t * dy - py; return ex * ex + ey * ey; };
+    const near = q => {
+      const x = q[0], y = q[1];
+      for (let k = 0; k < rings.length; k++) {
+        const R = rings[k]; if (x < R.x0 || x > R.x1 || y < R.y0 || y > R.y1) continue;
+        let inside = false, dm = Infinity; const D2 = R.D * R.D;
+        for (let a = 0; a < R.L.length; a++) {
+          const pts = R.L[a], n = pts.length;
+          for (let i = 0, j = n - 1; i < n; j = i++) {
+            const pi = pts[i], pj = pts[j];
+            if (((pi[1] > y) !== (pj[1] > y)) && (x < (pj[0] - pi[0]) * (y - pi[1]) / (pj[1] - pi[1]) + pi[0])) inside = !inside;
+            if (dm > D2) { const d = dseg(x, y, pj, pi); if (d < dm) dm = d; }
+          }
+        }
+        if (inside || dm <= D2) return true;
+      }
+      return false;
+    };
+    const clip = (pts, cl) => {   // potong menjadi bagian-bagian yang berada di sekitar kolam
+      const keep = pts.map(near); let all = true, any = false; keep.forEach(v => { if (v) any = true; else all = false; });
+      if (all) return [{ pts, cl }]; if (!any) return [];
+      const out = []; let cur = [];
+      keep.forEach((v, i) => { if (v) cur.push(pts[i]); else { if (cur.length > 1) out.push({ pts: cur, cl: false }); cur = []; } });
+      if (cur.length > 1) out.push({ pts: cur, cl: false });
+      return out;
+    };
+    const flat = [], slope = []; let day = null;
+    raw.flat.forEach(c => clip(c.pts, c.cl).forEach(o => flat.push({ z: c.z, cl: o.cl, pts: o.pts })));
+    raw.slope.forEach(c => clip(c.pts, c.cl).forEach(o => slope.push({ cl: o.cl, pts: o.pts })));
+    if (raw.day) { const o = clip(raw.day.pts, raw.day.cl); if (o.length) { day = { pts: o[0].pts, cl: o[0].cl, extra: o.slice(1) }; } }
+    if (!flat.length) return raw;
+    return { flat, slope, day };
+  } catch (e) { return raw; }
+}
+
 /* group: [{r, i}] (r.meta, r.contours, r.elevs, r.name) · pal: warna per indeks · cardId(i): id kartu rincian */
 function dxfSiteBuild(group, pal, cardId, raw) {
   const W = 700, H = 470, PL = 62, PR = 14, PT = 14, PB = 34;
@@ -33483,6 +33531,7 @@ function dxfSiteBuild(group, pal, cardId, raw) {
     ponds.push({ i: g.i, name: r.name || ('Kolam ' + (g.i + 1)), col, hsl: dxfHexHsl(col), dd, cx: r.meta.cx, cy: r.meta.cy, zt: r.meta.zt, zb: r.meta.zb, id: cardId(g.i) });
   });
   if (!ponds.length) return null;
+  if (raw && raw.flat && raw.flat.length && group.some(g => g.r && (g.r.srcRemoved || g.r.srcN == null))) raw = dxfFilterRawFor(raw, ponds);
   if (raw && raw.flat && raw.flat.length) {   // batas & elevasi dari garis asli DXF (sama dengan CAD)
     let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity, c0 = Infinity, c1 = -Infinity;
     const eat = pts => pts.forEach(q => { if (q[0] < a0) a0 = q[0]; if (q[0] > a1) a1 = q[0]; if (q[1] < b0) b0 = q[1]; if (q[1] > b1) b1 = q[1]; });
@@ -33504,6 +33553,7 @@ function dxfSiteBuild(group, pal, cardId, raw) {
   };
 }
 
+function dxfMarkFill(pd) { const h = pd.hsl || [210, 60, 40]; return `hsl(${h[0].toFixed(0)},${Math.min(85, Math.max(45, h[1])).toFixed(0)}%,${Math.min(h[2], 34).toFixed(0)}%)`; }
 function dxfSiteScene(v, fast) {
   const d = v.d, W = d.W, H = d.H, PL = d.PL, PR = d.PR, PT = d.PT, PB = d.PB, plotW = W - PL - PR, plotH = H - PT - PB;
   const a = v.az * Math.PI / 180, p = v.ph * Math.PI / 180;
@@ -33538,7 +33588,8 @@ function dxfSiteScene(v, fast) {
   if (d.raw) {
     const R = d.raw, zr = (d.zmax - d.zmin) || 1;
     const path = (pts, cl) => { let t = ''; const stp = fast ? Math.max(1, Math.ceil(pts.length / 500)) : 1; for (let j = 0; j < pts.length; j += stp) { const q = P(pts[j][0], pts[j][1], pts[j][2]); t += (j ? 'L' : 'M') + f(q[0]) + ',' + f(q[1]); } return t + (cl ? 'Z' : ''); };
-    if (R.day) lines += `<path d="${path(R.day.pts, true)}" fill="none" stroke="#d98a14" stroke-width="1.1" stroke-dasharray="5 3" opacity="0.9"/>`;
+    if (R.day) lines += `<path d="${path(R.day.pts, R.day.cl !== false)}" fill="none" stroke="#d98a14" stroke-width="1.1" stroke-dasharray="5 3" opacity="0.9"/>`;
+    if (R.day && R.day.extra) R.day.extra.forEach(e => { lines += `<path d="${path(e.pts, false)}" fill="none" stroke="#d98a14" stroke-width="1.1" stroke-dasharray="5 3" opacity="0.9"/>`; });
     R.flat.slice().sort((m, n) => m.z - n.z).forEach(c => {
       const tt = (c.z - d.zmin) / zr;
       lines += `<path d="${path(c.pts, c.cl)}" fill="none" stroke="hsl(${(205 - 95 * tt).toFixed(0)},68%,${(36 + 18 * tt).toFixed(0)}%)" stroke-width="${fast ? 0.8 : 1}" stroke-linejoin="round"/>`;
@@ -33549,8 +33600,8 @@ function dxfSiteScene(v, fast) {
     const dd = pd.dd, nE = dd.nE, goto = ` data-goto="${pd.id}"`;
     if (d.raw) {
       const c = P(pd.cx, pd.cy, pd.zt);
-      marks += `<g${goto} style="cursor:pointer"><circle cx="${f(c[0])}" cy="${f(c[1])}" r="9" fill="${pd.col}" stroke="#fff" stroke-width="2"/>`
-        + `<text x="${f(c[0])}" y="${f(c[1] + 3.5)}" font-size="10" font-weight="700" fill="#fff" text-anchor="middle" font-family="sans-serif">${pd.i + 1}</text></g>`;
+      marks += `<g${goto} style="cursor:pointer"><circle cx="${f(c[0])}" cy="${f(c[1])}" r="14" fill="#fff" stroke="#0A2E4D" stroke-width="1.4"/><circle cx="${f(c[0])}" cy="${f(c[1])}" r="11.5" fill="${dxfMarkFill(pd)}"/>`
+        + `<text x="${f(c[0])}" y="${f(c[1] + 5)}" font-size="14" font-weight="800" fill="#fff" text-anchor="middle" font-family="Arial,Helvetica,sans-serif">${pd.i + 1}</text></g>`;
       return;
     }
     (dd.polys[0] || []).forEach(pts => { floors += `<path d="${ring(pts, dd.en[0], dd._pd || (dd._pd = dxfPolysDiag(dd.polys)))}" fill="${pd.col}" fill-opacity="0.18" stroke="none"${goto} style="cursor:pointer"/>`; });
@@ -33568,8 +33619,8 @@ function dxfSiteScene(v, fast) {
     (dd.polys[nE - 1] || []).forEach(pts => { lines += `<path d="${ring(pts, dd.en[nE - 1], dd._pd || (dd._pd = dxfPolysDiag(dd.polys)))}" fill="none" stroke="${pd.col}" stroke-width="2" stroke-linejoin="round"/>`; });
     (dd.polys[0] || []).forEach(pts => { lines += `<path d="${ring(pts, dd.en[0], dd._pd || (dd._pd = dxfPolysDiag(dd.polys)))}" fill="none" stroke="${pd.col}" stroke-width="1.2" stroke-dasharray="4 3"/>`; });
     const c = P(pd.cx, pd.cy, pd.zt);
-    marks += `<g${goto} style="cursor:pointer"><circle cx="${f(c[0])}" cy="${f(c[1])}" r="11" fill="${pd.col}" stroke="#fff" stroke-width="2"/>`
-      + `<text x="${f(c[0])}" y="${f(c[1] + 4)}" font-size="11" font-weight="700" fill="#fff" text-anchor="middle" font-family="sans-serif">${pd.i + 1}</text>`
+    marks += `<g${goto} style="cursor:pointer"><circle cx="${f(c[0])}" cy="${f(c[1])}" r="14" fill="#fff" stroke="#0A2E4D" stroke-width="1.4"/><circle cx="${f(c[0])}" cy="${f(c[1])}" r="11.5" fill="${dxfMarkFill(pd)}"/>`
+      + `<text x="${f(c[0])}" y="${f(c[1] + 5)}" font-size="14" font-weight="800" fill="#fff" text-anchor="middle" font-family="Arial,Helvetica,sans-serif">${pd.i + 1}</text>`
       + `<text x="${f(c[0])}" y="${f(c[1] + 24)}" font-size="10.5" font-weight="700" fill="${pd.col}" stroke="var(--bg-secondary,#fff)" stroke-width="3.5" paint-order="stroke" text-anchor="middle" font-family="sans-serif">${dxfEsc(pd.name)}</text></g>`;
   });
   quads.sort((m, n) => m[0] - n[0]);
@@ -34038,7 +34089,11 @@ function rpDxfRemoveOne(uid, idx) {
   const u = rpUnits.find(x=>x.id===uid);
   if(!u) return;
   const list = rpDxfEnsureArray(u);
+  const _gone = list[idx];
   list.splice(idx, 1);
+  if (_gone && _gone.srcId) {   // kolam lain dari file yang sama: tandai "ada yang dihapus" & warisi geometri mentah bila perlu
+    list.forEach(q => { if (q && q.srcId === _gone.srcId) { q.srcRemoved = true; if (_gone.rawGeo && !q.rawGeo) { q.rawGeo = _gone.rawGeo; _gone.rawGeo = null; } } });
+  }
   rpDxfRenderResult(uid);
 }
 
@@ -34340,7 +34395,11 @@ function spDxfRemoveOne(uid, idx) {
   const u = spUnits.find(x=>x.id===uid);
   if(!u) return;
   const list = spDxfEnsureArray(u);
+  const _gone = list[idx];
   list.splice(idx, 1);
+  if (_gone && _gone.srcId) {   // kolam lain dari file yang sama: tandai "ada yang dihapus" & warisi geometri mentah bila perlu
+    list.forEach(q => { if (q && q.srcId === _gone.srcId) { q.srcRemoved = true; if (_gone.rawGeo && !q.rawGeo) { q.rawGeo = _gone.rawGeo; _gone.rawGeo = null; } } });
+  }
   spDxfRenderResult(uid);
 }
 
@@ -34909,7 +34968,7 @@ if(typeof _origRestoreSpDxf === 'function') {
     return order.map(function(k){
       var g=groups[k]; if(g.length<1) return '';
       var rows=g.map(function(x){var r=x.r,m=r.meta,col=PAL[x.i%PAL.length],_pa=_u?dxfPondAdj(_u,r):{fb:fb,sf:sfd,ovFb:false,ovSf:false};
-        return '<tr><td style="padding:4px 6px"><span style="display:inline-flex;width:20px;height:20px;border-radius:50%;background:'+col+';color:#fff;font-size:11px;font-weight:700;align-items:center;justify-content:center">'+(x.i+1)+'</span></td>'+
+        return '<tr><td style="padding:4px 6px"><span style="display:inline-flex;width:20px;height:20px;border-radius:50%;background:'+col+';color:#fff;text-shadow:0 0 2px rgba(10,46,77,.9),0 0 1px rgba(10,46,77,.9);box-shadow:0 0 0 1.5px var(--bg-primary,#fff),0 0 0 2.5px rgba(10,46,77,.55);font-size:11.5px;font-weight:800;align-items:center;justify-content:center">'+(x.i+1)+'</span></td>'+
           '<td style="padding:4px 6px;font-weight:700">'+esc(r.name||('Kolam '+(x.i+1)))+'</td>'+
           '<td style="padding:4px 6px;white-space:nowrap">'+splitBtn(kind,uid,x.i,r)+'</td>'+
           '<td style="padding:4px 6px;text-align:right;font-family:var(--mono)">'+fmt(m.zb,2)+' – '+fmt(m.zt,2)+'</td>'+
