@@ -4005,6 +4005,156 @@ body.dark #page-home .hv-btn-primary, body.dark #page-home .hv-btn-primary:hover
 };
 window.hmDocxHeaderRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdLogo" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/logo_hydrosan.png"/></Relationships>';
 </script>
+<style id="hm-mobile-opt">
+/* ═══════════════════════════════════════════════════════════
+   OPTIMASI MOBILE & TABLET (HP / tablet portrait & landscape)
+   Diletakkan paling akhir agar menimpa aturan sebelumnya.
+═══════════════════════════════════════════════════════════ */
+.main,.page,.card,.eva-wiz-step{min-width:0}
+.card img,.card canvas,.card svg{max-width:100%}
+.hm-tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.ra-seg button{white-space:nowrap}
+
+/* ── Tablet & HP (≤ 900px): input & ringkasan jadi 1 kolom ── */
+@media (max-width:900px){
+  #ra-step-1.active,
+  #ra-step-1.active:has(#ra-mini-stats:not([style*="none"])){grid-template-columns:minmax(0,1fr) !important}
+  #ra-step-1 > .card,#ra-step-1 #ra-mini-stats{width:100%;max-width:none !important;box-sizing:border-box}
+  #ra-step-1 #ra-input{min-height:200px}
+  #ra-mini-content{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+  #ra-mini-content > div > div:last-child{white-space:normal !important;overflow-wrap:anywhere;line-height:1.25}
+  #ra-mini-content > div:first-child{grid-column:1 / -1}
+  .stat-strip.cols-4,.stat-strip.cols-3{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+  .page-header.has-stepper .eva-wiz-tabs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .page-header.has-stepper .eva-wiz-tabs::-webkit-scrollbar{display:none}
+  .page-header.has-stepper .eva-wiz-tab{flex-shrink:0}
+  .main{padding-left:14px;padding-right:14px}
+  .eva-wiz-nav{flex-wrap:wrap;gap:10px}
+  .eva-wiz-nav > button{flex:1 1 150px}
+  .chart-controls{width:100%}
+  .chart-controls select{flex:1 1 120px;min-width:0}
+}
+
+/* ── HP (≤ 600px) ── */
+@media (max-width:600px){
+  html body .page{padding:12px 10px 88px !important}
+  .page-header{margin-bottom:14px;padding-bottom:12px}
+  .page-header .page-title{font-size:18px}
+  .page-subtitle{font-size:11.5px;line-height:1.45}
+  .card{padding:14px 12px;border-radius:12px}
+  .card:hover{box-shadow:var(--shadow)}
+  .section-title{margin-bottom:10px}
+  /* pilihan Single / Multiple Station selebar kartu */
+  .ra-seg{display:flex;width:100%}
+  .ra-seg button{flex:1 1 0;padding:9px 6px;font-size:12.5px}
+  /* tombol aksi: Analisis penuh, Contoh & Hapus berdampingan */
+  #ra-step-1 .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #ra-step-1 .btn-row > .btn-primary{grid-column:1 / -1}
+  #ra-step-1 .btn-row > button{width:100%;min-height:42px;justify-content:center}
+  #ra-step-1 .fmt-tags{display:flex;flex-wrap:wrap;gap:5px}
+  #ra-step-1 .fmt-tag{white-space:nowrap}
+  /* Ringkasan cepat: 2 kolom, nilai tidak saling menimpa */
+  #ra-mini-content{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:6px !important}
+  #ra-mini-content > div{padding:8px 10px !important}
+  #ra-mini-content > div > div:first-child{white-space:normal !important;font-size:9px !important}
+  #ra-mini-content > div > div:last-child{font-size:13.5px !important}
+  #ra-mini-extra [style*="height:96px"]{height:84px !important}
+  #ra-mini-extra [style*="flex-wrap:wrap"] > span{font-size:10px !important}
+  .stat-strip.cols-4,.stat-strip.cols-3,.stat-strip.cols-2{gap:8px}
+  .stat-val{font-size:15px !important;flex-wrap:wrap}
+  #ra-s1-viz .card{min-height:0 !important}
+  #ra-s1-viz .card > div > canvas,#ra-chart{max-height:62vh}
+  .ra-ms-hd,.ra-ms-r{gap:6px;padding:6px 8px}
+  .ra-ms-data{padding:0 8px 8px 8px}
+  .g2,.g3,.g12,.g21{grid-template-columns:minmax(0,1fr) !important}
+  .ero-summary{grid-template-columns:minmax(0,1fr)}
+  table{font-size:11px}
+  th,td{padding-left:6px;padding-right:6px}
+  .btn-row{gap:8px}
+  .eva-wiz-nav > button{flex:1 1 100%}
+  .toast{left:10px;right:10px;max-width:none}
+}
+
+/* ── HP kecil (≤ 380px) ── */
+@media (max-width:380px){
+  #ra-mini-content > div > div:last-child{font-size:12.5px !important}
+  .page-header .page-title{font-size:17px}
+}
+
+/* ── Tablet landscape (901–1180px): tetap 2 kolom tapi proporsional ── */
+@media (min-width:901px) and (max-width:1180px){
+  #ra-step-1.active:has(#ra-mini-stats:not([style*="none"])){grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+  #ra-mini-content{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+  #ra-mini-content > div > div:last-child{white-space:normal !important}
+}
+
+/* area sentuh nyaman */
+@media (pointer:coarse){
+  .main .btn-primary,.main .btn-secondary,.main .btn-ghost,.main select{min-height:38px}
+  .eva-wiz-tab{padding-top:2px;padding-bottom:2px}
+}
+
+/* ═════ Perbaikan lanjutan: layout multi-kolom, tabel, catchment, grafik ═════ */
+@media (max-width:900px){
+  /* grid inline yang berisi kartu → 1 kolom (Runoff, Evaporation, Rekap, dll.) */
+  .page [style*="grid-template-columns"]:has(> .card),
+  .page [style*="grid-template-columns"]:has(> div > .card),
+  .page [style*="grid-template-columns:1fr 1.4fr 1.6fr"],
+  .page [style*="grid-template-columns:300px 1fr"],
+  .page [style*="grid-template-columns: 300px 1fr"]{grid-template-columns:minmax(0,1fr) !important}
+  /* anak grid boleh menyusut (penyebab kartu melebar keluar layar) */
+  .page [style*="display:grid"] > *,.page [style*="display: grid"] > *,
+  .page [style*="display:flex"] > .card,.card > *{min-width:0}
+  .page input,.page select,.page textarea{max-width:100%;min-width:0;box-sizing:border-box}
+  .page select{text-overflow:ellipsis}
+  .page .form-group{min-width:0}
+  /* tabel: kata tidak dipecah per huruf, lebar tabel menyesuaikan lalu bisa digeser */
+  table,table th,table td{word-break:normal;overflow-wrap:normal;hyphens:none}
+  .psy-table{word-break:normal}
+  .psy-table th,.psy-table td{white-space:nowrap}
+  .psy-table td:first-child,.psy-table th:first-child{white-space:normal;min-width:96px}
+  .hm-tscroll > table{min-width:100%;width:max-content}
+  .card:has(> table),.card:has(> .hm-tscroll){overflow:hidden}
+  /* grafik: jangan gepeng saat dikecilkan */
+  .psy-chart-wrap,.card [style*="overflow"]:has(> canvas){overflow-x:auto}
+  .eva-wiz-tabs{scroll-behavior:smooth}
+}
+
+@media (max-width:700px){
+  /* baris Catchment → kartu per area */
+  #cr-header{display:none !important}
+  .catchment-row{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 36px !important;gap:8px !important;padding:10px !important}
+  .catchment-row > :nth-child(1){grid-column:1;grid-row:1}
+  .catchment-row > :nth-child(2){grid-column:2 / 4;grid-row:1}
+  .catchment-row > :nth-child(9){grid-column:4;grid-row:1;justify-self:end;min-width:34px;min-height:34px}
+  .catchment-row > :nth-child(3){grid-column:1 / 3}
+  .catchment-row > :nth-child(4){grid-column:3 / 5}
+  .catchment-row > :nth-child(5),.catchment-row > :nth-child(6),.catchment-row > :nth-child(7){grid-column:1 / -1}
+  .catchment-row > :nth-child(8){grid-column:1 / -1;text-align:left;padding:6px 10px;background:var(--blue-soft);border-radius:6px}
+  .catchment-row > :nth-child(8)::before{content:"Q (m³/hari):  ";font-family:var(--sans);font-weight:500;color:var(--muted);font-size:11px}
+  .catchment-row > .cr-tc-panel{grid-column:1 / -1}
+}
+
+@media (max-width:600px){
+  /* grid 3/4/5 kolom polos → 2 kolom */
+  .page [style*="grid-template-columns:1fr 1fr 1fr"],
+  .page [style*="grid-template-columns:repeat(3,1fr)"],
+  .page [style*="grid-template-columns:repeat(4,1fr)"],
+  .page [style*="grid-template-columns:repeat(5,1fr)"]{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+  .page [style*="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))"],
+  .page [style*="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))"],
+  .page [style*="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))"],
+  .page [style*="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))"]{grid-template-columns:minmax(0,1fr) !important}
+  .formula-box{padding:16px 14px}
+  .formula-eq{font-size:22px !important;flex-wrap:wrap;gap:2px 6px}
+  .formula-vars{gap:6px}
+  .fv{font-size:12px;line-height:1.4}
+  #ro-calc-mode-toggle{flex-wrap:wrap;width:100%}
+  #ro-calc-mode-toggle .grpby-btn{flex:1 1 auto}
+  .psy-chart-wrap{min-height:0}
+  .eva-wiz-tab{scroll-margin:0 24px}
+}
+</style>
 </head>
 <body>
 <div id="hm-boot" aria-hidden="true">
@@ -11132,7 +11282,7 @@ function raMiniExtra(data, s) {
 
   // grafik batang mini berbasis HTML (tinggi tetap, lebar mengikuti kartu, tanpa distorsi)
   const bars = (vals, labels, unit) => {
-    const mx = Math.max(...vals, 1e-9), hi = vals.indexOf(Math.max(...vals)), step = Math.ceil(vals.length / 12);
+    const mx = Math.max(...vals, 1e-9), hi = vals.indexOf(Math.max(...vals)), step = Math.ceil(vals.length / (window.innerWidth < 700 ? 6 : 12));
     return `<div style="display:flex;align-items:flex-end;gap:3px;height:96px;padding-top:14px">${vals.map((v, i) => `
       <div title="${labels[i]}: ${f0n(v)} ${unit}" style="flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center">
         ${i === hi ? `<span style="font-size:9.5px;font-weight:700;font-family:var(--mono);color:var(--blue);line-height:12px">${f0n(v)}</span>` : ''}
@@ -21926,8 +22076,9 @@ function psyDrawChart(Tc, RH, Patm, Pv, Pp, x100_gkg, xAkt_gkg) {
   let rawW = 0;
   let el = container;
   while (el && rawW < 100) { rawW = el.clientWidth; el = el.parentElement; }
-  const CSS_W = Math.max(480, rawW > 24 ? rawW - 24 : 600);
-  const CSS_H = Math.round(CSS_W * 0.65);   // ~16:10.4 ratio — taller chart
+  const _psyNarrow = rawW > 24 && rawW < 600;
+  const CSS_W = _psyNarrow ? Math.max(300, rawW - 24) : Math.max(480, rawW > 24 ? rawW - 24 : 600);
+  const CSS_H = Math.round(CSS_W * (_psyNarrow ? 1.0 : 0.65));   // ~16:10.4 ratio — taller chart
   canvas.style.width  = CSS_W + 'px';
   canvas.style.height = CSS_H + 'px';
   canvas.width  = CSS_W * DPR;
@@ -21954,7 +22105,7 @@ function psyDrawChart(Tc, RH, Patm, Pv, Pp, x100_gkg, xAkt_gkg) {
 
   // ── Layout: generous margins so labels never overlap ───────
   // Left margin: enthalpy labels, right: W labels + axis title
-  const ml = 66, mr = 68, mt = 42, mb = 62;
+  const ml = _psyNarrow ? 46 : 66, mr = _psyNarrow ? 50 : 68, mt = 42, mb = 62;
   const cw = W - ml - mr;
   const ch = H - mt - mb;
   const Tmin = -10, Tmax = 50, Wmin = 0, Wmax = 30;
@@ -35944,5 +36095,104 @@ if(typeof _origRestoreSpDxf === 'function') {
   if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
     window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(e){console.warn('SW gagal',e);});});
   }
+})();
+</script>
+<script id="hm-mobile-opt-js">
+(function(){
+  var mq=window.matchMedia('(max-width:900px)');
+  /* bungkus tabel lebar dengan scroll horizontal (hanya di layar sempit) */
+  function wrapTables(){
+    if(!mq.matches) return;
+    var ts=document.querySelectorAll('.main table:not(.hm-wrapped)');
+    for(var i=0;i<ts.length;i++){
+      var t=ts[i],p=t.parentElement;
+      if(!p||p.classList.contains('hm-tscroll')){t.classList.add('hm-wrapped');continue;}
+      var ox=getComputedStyle(p).overflowX;
+      t.classList.add('hm-wrapped');
+      if(ox!=='visible'&&ox!=='clip') continue;
+      var w=document.createElement('div');w.className='hm-tscroll';
+      p.insertBefore(w,t);w.appendChild(t);
+    }
+  }
+  function centerTabs(){
+    var ts=document.querySelectorAll('.eva-wiz-tabs');
+    for(var i=0;i<ts.length;i++){
+      var t=ts[i],a=t.querySelector('.eva-wiz-tab.active');
+      if(!a||!t.offsetParent||t.scrollWidth<=t.clientWidth+2) continue;
+      t.scrollLeft=Math.max(0,a.offsetLeft-(t.clientWidth-a.offsetWidth)/2);
+    }
+  }
+  var tm;function sched(){clearTimeout(tm);tm=setTimeout(function(){wrapTables();centerTabs();},250);}
+  function init(){
+    wrapTables();
+    var m=document.querySelector('main.main');
+    if(m&&window.MutationObserver) new MutationObserver(sched).observe(m,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+    /* render ulang grafik mini saat rotasi / ganti ukuran layar */
+    var lastW=window.innerWidth,rt;
+    window.addEventListener('resize',function(){
+      clearTimeout(rt);
+      rt=setTimeout(function(){
+        if(Math.abs(window.innerWidth-lastW)<40) return;
+        lastW=window.innerWidth;
+        try{ if(typeof raData!=='undefined'&&raData&&raData.length&&typeof raStats!=='undefined'&&typeof raMiniExtra==='function'){
+          var s=(raCalcMode==='wet'&&raStatsW)?raStatsW:(raCalcMode==='annual_max'&&raStatsAmax)?raStatsAmax:raStats;
+          raMiniExtra(raData,s);} }catch(e){}
+        try{ var pe=document.getElementById('page-evaporation');
+          if(pe&&pe.classList.contains('active')&&typeof evaCalc==='function') evaCalc(); }catch(e){}
+        wrapTables();centerTabs();
+      },300);
+    });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
+</script>
+<script id="hm-open-with">
+/* Buka file .hydromine dari luar app:
+   1) Android/Chrome: menu Bagikan (Share) → Hydrosan  (Web Share Target, file diterima service worker)
+   2) Desktop/ChromeOS: klik dua kali file .hydromine → Hydrosan (File Handling API / launchQueue) */
+(function(){
+  var CACHE='hydrosan-shared-v1';
+  function toast(m,t){ try{ showToast(m,t); }catch(e){ console.warn(m); } }
+  function whenReady(fn,n){
+    n=n||0;
+    if(typeof loadProjectFile==='function'&&typeof restoreState==='function') return fn();
+    if(n>100) return toast('❌ Aplikasi belum siap, coba lagi','error');
+    setTimeout(function(){ whenReady(fn,n+1); },100);
+  }
+  window.hmOpenProjectFile=function(file){
+    if(!file) return;
+    whenReady(function(){
+      try{
+        var ada=(typeof raData!=='undefined'&&raData&&raData.length);
+        if(ada&&!confirm('Buka "'+file.name+'"?\nData proyek yang sedang terbuka akan diganti.')) return;
+      }catch(e){}
+      loadProjectFile({files:[file],value:''});
+    });
+  };
+  /* Desktop / ChromeOS */
+  if('launchQueue' in window){
+    launchQueue.setConsumer(async function(p){
+      if(!p||!p.files||!p.files.length) return;
+      try{ var f=await p.files[0].getFile(); window.hmOpenProjectFile(f); }
+      catch(e){ toast('❌ Gagal membuka file: '+e.message,'error'); }
+    });
+  }
+  /* Android: file yang dikirim lewat menu Bagikan, disimpan sementara oleh service worker */
+  async function takeShared(){
+    var q=new URLSearchParams(location.search);
+    if(!q.has('shared')) return;
+    history.replaceState(null,'',location.pathname+location.hash);
+    if(q.get('shared')!=='1') return toast('❌ File tidak dapat diterima. Pastikan formatnya .hydromine','error');
+    try{
+      var c=await caches.open(CACHE), keys=await c.keys();
+      if(!keys.length) return toast('❌ File kiriman tidak ditemukan','error');
+      var r=await c.match(keys[0]); var blob=await r.blob();
+      var nm='proyek.hydromine';
+      try{ nm=decodeURIComponent(r.headers.get('X-Filename')||nm); }catch(e){}
+      await c.delete(keys[0]);
+      window.hmOpenProjectFile(new File([blob],nm,{type:'application/json'}));
+    }catch(e){ toast('❌ Gagal membuka file kiriman: '+e.message,'error'); }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',takeShared); else takeShared();
 })();
 </script>
