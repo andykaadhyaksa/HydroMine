@@ -40,15 +40,18 @@
     "method": "POST",
     "enctype": "multipart/form-data",
     "params": {
+      "title": "title",
+      "text": "text",
       "files": [
         {
-          "name": "project",
+          "name": "file",
           "accept": [
-            ".hydromine",
-            ".json",
             "application/json",
             "application/octet-stream",
-            "text/plain"
+            "text/plain",
+            ".hydromine",
+            ".json",
+            "*/*"
           ]
         }
       ]
@@ -56,10 +59,11 @@
   },
   "file_handlers": [
     {
-      "action": "./",
+      "action": "./index.html",
       "accept": {
         "application/json": [
-          ".hydromine"
+          ".hydromine",
+          ".json"
         ],
         "application/octet-stream": [
           ".hydromine"

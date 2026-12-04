@@ -33946,32 +33946,34 @@ function dxfToolbarHTML(v, big) {
   const b = (cmd, label, title, extra) => `<button type="button" class="dxf3d-btn" title="${title}" onclick="dxfCmd('${id}','${cmd}'${extra || ''})">${label}</button>`;
   const mb = (m, label, title) => `<button type="button" class="dxf3d-btn${v.mode === m ? ' on' : ''}" data-mode="${m}" title="${title}" onclick="dxfCmd('${id}','mode','${m}')">${label}</button>`;
   return `<div class="dxf3d-tb" data-vtb="${id}">
-    ${b('zin', '＋', 'Zoom in')}${b('zout', '－', 'Zoom out')}${b('reset', '⟲ Reset', 'Kembali ke tampilan awal (tampak atas)')}
+    ${b('zin', dxfaIc('plus', 14), 'Zoom in')}${b('zout', dxfaIc('minus', 14), 'Zoom out')}${b('reset', dxfaIc('reset', 14) + '<span>Reset</span>', 'Kembali ke tampilan awal (tampak atas)')}
     <span class="dxf3d-sep"></span>
     ${b('top', 'Atas', 'Tampak atas (plan)')}${b('iso', 'Isometrik', 'Tampilan isometrik')}${b('side', 'Samping', 'Tampak samping')}
     <span class="dxf3d-sep"></span>
-    ${mb('rot', '⟳ Putar', 'Seret untuk memutar & memiringkan')}${mb('pan', '✥ Geser', 'Seret untuk menggeser')}
+    ${mb('rot', dxfaIc('rot', 14) + '<span>Putar</span>', 'Seret untuk memutar & memiringkan')}${mb('pan', dxfaIc('move', 14) + '<span>Geser</span>', 'Seret untuk menggeser')}
     <span class="dxf3d-sep"></span>
     <span title="Pembesaran skala vertikal (kolam yang dangkal tampak lebih jelas)">Z <span data-zlab>×${(+v.zex).toFixed(1).replace(/\.0$/, '')}</span></span>
     <input type="range" min="1" max="15" step="0.5" value="${v.zex}" oninput="dxfCmd('${id}','zex',this.value)" style="width:${big ? 110 : 70}px;vertical-align:middle">
-    ${big ? '' : `<span class="dxf3d-sep"></span><button type="button" class="dxf3d-btn" title="Perbesar (layar penuh)" onclick="dxfOpenPreview('${id}')">⛶</button>`}
+    ${v.ctx ? `<span class="dxf3d-sep"></span><button type="button" class="dxf3d-btn${v.anim && v.anim.on ? ' on' : ''}" data-abtn0 title="Animasi aliran masuk &amp; pengendapan (gaya FLOW-3D)" onclick="dxfAnimToggle('${id}')">${dxfaIc('drop', 14)}<span>Animasi</span></button>` : ''}
+    ${big ? '' : `<span class="dxf3d-sep"></span><button type="button" class="dxf3d-btn" title="Perbesar (layar penuh)" onclick="dxfOpenPreview('${id}')">${dxfaIc('expand', 14)}</button>`}
   </div>`;
 }
 
 function dxfViewerHTML(v, big) {
   return `<div class="dxf-prev-wrap" style="position:relative;width:100%">
     ${dxfToolbarHTML(v, big)}
-    <svg class="dxf-prev-svg dxf3d" data-vid="${v.id}" tabindex="0" viewBox="0 0 ${v.d.W} ${v.d.H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;${big ? 'max-height:80vh;' : ''}display:block;cursor:grab;border:1px solid var(--border);border-radius:8px;background:var(--bg-secondary);touch-action:none;user-select:none;-webkit-user-select:none;outline:none">${dxfScene(v, false)}</svg>
+    <div style="position:relative"><svg class="dxf-prev-svg dxf3d" data-vid="${v.id}" tabindex="0" viewBox="0 0 ${v.d.W} ${v.d.H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;${big ? 'max-height:80vh;' : ''}display:block;cursor:grab;border:1px solid var(--border);border-radius:8px;background:var(--bg-secondary);touch-action:none;user-select:none;-webkit-user-select:none;outline:none">${dxfScene(v, false)}</svg>${v.ctx ? `<canvas data-acv="${v.id}" style="position:absolute;left:0;top:0;pointer-events:none;display:none"></canvas>` : ''}</div>
+    ${v.ctx ? dxfaPanelHTML(v, big) : ''}
     <div style="font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.4">${v.d.hint || ''}Seret = putar &amp; miringkan · Shift/klik kanan + seret = geser · Ctrl+scroll (atau klik dulu lalu scroll) = zoom · klik 2× = reset</div>
   </div>`;
 }
 
-function dxfPreviewSVG(contours, elevs, areas) {
+function dxfPreviewSVG(contours, elevs, areas, ctx) {
   if (!elevs || elevs.length === 0) return '';
   dxfEnsureCSS();
   const d = dxfBuildData(contours, elevs);
   if (!d) return '';
-  return dxfViewerHTML(dxfNewView(d), false);
+  return dxfViewerHTML(dxfNewView(d, ctx ? { ctx } : null), false);
 }
 function dxfEnsureCSS() {
   if (!document.getElementById('dxf3d-css')) {
@@ -33994,7 +33996,7 @@ function dxfOpenPreview(arg) {
   ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:3vmin';
   const box = document.createElement('div');
   box.style.cssText = 'position:relative;background:var(--bg,#fff);border-radius:10px;padding:10px;width:min(96vw,1000px);max-height:96vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.5)';
-  const v = dxfNewView(src.d, { az: src.az, ph: src.ph, zex: src.zex, mode: src.mode });
+  const v = dxfNewView(src.d, { az: src.az, ph: src.ph, zex: src.zex, mode: src.mode, ctx: src.ctx });
   box.innerHTML = dxfViewerHTML(v, true);
   const close = document.createElement('button');
   close.textContent = '✕ Tutup (Esc)';
@@ -34286,6 +34288,1039 @@ function dxfSiteScene(v, fast) {
   document.addEventListener('dblclick', e => { clearTimeout(window._dxfGt); const f = find(e.target); if (f && f.v) dxfCmd(f.v.id, 'reset'); });
   document.addEventListener('contextmenu', e => { if (find(e.target)) e.preventDefault(); });
 })();
+
+/* ══════════════════════════════════════════════════════════════════════════
+   5b. ANIMASI ALIRAN MASUK & PENGENDAPAN KOLAM (gaya FLOW-3D)
+   Dipakai di viewer 3D kolam DXF (Sediment Pond & Retention Pond) — tombol "💧 Animasi".
+   Model:
+   · Dasar kolam diinterpolasi dari kontur (grid plan), muka air = kontur teratas − freeboard.
+   · Medan aliran = aliran potensial rata-kedalaman (∇·(h∇φ) = sumber Q di inlet, sink di outlet; u = −∇φ),
+     sehingga air masuk persis sebesar Q dan mengikuti bentuk kolam (termasuk serpentin / berkelok).
+   · Partikel sedimen terbawa aliran dan tenggelam dengan kecepatan Stokes Vt = g·D²·(ρp−ρa)/(18·μ)
+     (parameter dari Uji Kriteria Stokes). Partikel yang mencapai dasar = mengendap (endapan tampak di dasar);
+     yang mencapai outlet = lolos. Efisiensi simulasi dibandingkan dengan η teoritis = min(1, Vt·A/Q).
+   · Waktu animasi dipercepat: lamanya air melintas kolam (td = V/Q) ditampilkan ≈ 40 detik.
+   · Tampilan ala FLOW-3D: permukaan berwarna menurut kecepatan (citra bilinear halus), partikel pelacak dengan jejak aliran,
+     profil kecepatan vertikal, eddy + turbulensi berkorelasi, serta partikel endapan yang tampak menumpuk di dasar.
+   ══════════════════════════════════════════════════════════════════════════ */
+const DXFA = { CELLS: 5000, THROUGH: 40, NSED: 2600, NTR: 1300, TL: 22, TRDT: 0.12, SETMAX: 16000, FILLT: 26, SEEDN: 650 };
+const DXFA_DP = [['Pasir kasar (1 mm)', 1e-3], ['Pasir halus (0,3 mm)', 3e-4], ['Lanau / silt (30 µm)', 3e-5], ['Lempung / clay (3 µm)', 3e-6], ['Lempung halus (1 µm)', 1e-6]];
+let dxfaPX = 0, dxfaPY = 0;
+
+function dxfaCap(pts, m) { if (pts.length <= m) return pts; const st = Math.ceil(pts.length / m); return pts.filter((_, j) => j % st === 0); }
+
+/* topeng sel di dalam kumpulan cincin (even-odd, scanline) */
+function dxfaMask(rings, x0, y0, cs, nx, ny) {
+  const m = new Uint8Array(nx * ny);
+  for (let iy = 0; iy < ny; iy++) {
+    const y = y0 + (iy + 0.5) * cs, xs = [];
+    for (let r = 0; r < rings.length; r++) {
+      const pts = rings[r], n = pts.length;
+      for (let i = 0, j = n - 1; i < n; j = i++) {
+        const a = pts[i], b = pts[j];
+        if ((a[1] > y) !== (b[1] > y)) xs.push(a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1]));
+      }
+    }
+    xs.sort((p, q) => p - q);
+    for (let k = 0; k + 1 < xs.length; k += 2) {
+      const ia = Math.max(0, Math.ceil((xs[k] - x0) / cs - 0.5)), ib = Math.min(nx - 1, Math.floor((xs[k + 1] - x0) / cs - 0.5));
+      for (let ix = ia; ix <= ib; ix++) m[iy * nx + ix] = 1;
+    }
+  }
+  return m;
+}
+function dxfaDist(rings, x, y) {
+  let best = Infinity;
+  for (let r = 0; r < rings.length; r++) {
+    const pts = rings[r], n = pts.length;
+    for (let i = 0, j = n - 1; i < n; j = i++) {
+      const a = pts[j], b = pts[i], dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+      let t = l2 > 0 ? ((x - a[0]) * dx + (y - a[1]) * dy) / l2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const ex = a[0] + t * dx - x, ey = a[1] + t * dy - y, dd = ex * ex + ey * ey;
+      if (dd < best) best = dd;
+    }
+  }
+  return Math.sqrt(best);
+}
+
+/* Bangun model: grid, dasar, medan kecepatan. prm = {Qs (m³/dtk), fb (m), io: {in:[x,y], out:[x,y]} | null} */
+function dxfaBuild(d, prm) {
+  const nE = d.nE, en = d.en, Qs = prm.Qs;
+  const lv = []; for (let i = 0; i < nE; i++) if (d.polys[i] && d.polys[i].length) lv.push(i);
+  if (lv.length < 2) return { err: 'Kontur kolam kurang dari 2 elevasi.' };
+  if (!(Qs > 0)) return { err: 'Debit (Q) belum terisi — isi catchment atau ketik Q manual di kotak Q.' };
+  const L = lv.length, top = d.polys[lv[L - 1]];
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, ta = 0;
+  top.forEach(r => { r.forEach(q => { if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; }); ta += dxfPolyAbsArea(r); });
+  const bw = x1 - x0, bh = y1 - y0;
+  if (!(bw > 0 && bh > 0)) return { err: 'Bentuk kolam tidak valid.' };
+  let cs = Math.sqrt(Math.max(ta, 1) / DXFA.CELLS);
+  cs = Math.max(cs, Math.max(bw, bh) / 320, Math.sqrt(bw * bh / 90000));
+  const nx = Math.ceil(bw / cs) + 4, ny = Math.ceil(bh / cs) + 4; x0 -= cs * 2; y0 -= cs * 2;
+  const N = nx * ny;
+  const masks = lv.map(i => dxfaMask(d.polys[i], x0, y0, cs, nx, ny));
+  const caps = lv.map(i => d.polys[i].map(r => dxfaCap(r, 260)));
+  const zTop = en[lv[L - 1]], zBot = en[lv[0]], zw = zTop - Math.max(0, prm.fb || 0);
+  if (zw <= zBot + 0.05) return { err: 'Freeboard ≥ kedalaman kolam — tidak ada air untuk dianimasikan.' };
+  const floor = new Float32Array(N), wet = new Uint8Array(N), h = new Float32Array(N), inTop = masks[L - 1];
+  for (let iy = 0; iy < ny; iy++) {
+    const y = y0 + (iy + 0.5) * cs;
+    for (let ix = 0; ix < nx; ix++) {
+      const i = iy * nx + ix; if (!inTop[i]) continue;
+      const x = x0 + (ix + 0.5) * cs; let k = 0; while (k < L - 1 && !masks[k][i]) k++;
+      let f;
+      if (k === 0) f = en[lv[0]];
+      else { const a = dxfaDist(caps[k - 1], x, y), b = dxfaDist(caps[k], x, y), t = a / (a + b + 1e-9); f = en[lv[k - 1]] + t * (en[lv[k]] - en[lv[k - 1]]); }
+      floor[i] = f; const hh = zw - f; if (hh > 0.03) { wet[i] = 1; h[i] = hh; }
+    }
+  }
+  const wetIdx = []; for (let i = 0; i < N; i++) if (wet[i]) wetIdx.push(i);
+  if (wetIdx.length < 12) return { err: 'Bagian berair terlalu kecil untuk dianimasikan.' };
+  const qbuf = new Int32Array(N);
+  const bfs = src => {
+    const dist = new Int32Array(N).fill(-1); let qh = 0, qt = 0;
+    src.forEach(s => { if (wet[s] && dist[s] < 0) { dist[s] = 0; qbuf[qt++] = s; } });
+    while (qh < qt) {
+      const c = qbuf[qh++], dc = dist[c] + 1;
+      if (wet[c - 1] && dist[c - 1] < 0) { dist[c - 1] = dc; qbuf[qt++] = c - 1; }
+      if (wet[c + 1] && dist[c + 1] < 0) { dist[c + 1] = dc; qbuf[qt++] = c + 1; }
+      if (wet[c - nx] && dist[c - nx] < 0) { dist[c - nx] = dc; qbuf[qt++] = c - nx; }
+      if (wet[c + nx] && dist[c + nx] < 0) { dist[c + nx] = dc; qbuf[qt++] = c + nx; }
+    }
+    return dist;
+  };
+  const argmax = dist => { let b = -1, bi = -1; for (let i = 0; i < N; i++) if (dist[i] > b) { b = dist[i]; bi = i; } return bi; };
+  const cx = i => x0 + ((i % nx) + 0.5) * cs, cy = i => y0 + (((i / nx) | 0) + 0.5) * cs;
+  const nearest = (px, py) => { let bd = Infinity, bi = -1; for (let k = 0; k < wetIdx.length; k++) { const i = wetIdx[k], dd = (cx(i) - px) * (cx(i) - px) + (cy(i) - py) * (cy(i) - py); if (dd < bd) { bd = dd; bi = i; } } return bi; };
+  // ujung terjauh (jarak aliran) = inlet & outlet bawaan; bila pengguna sudah memilih titik, pakai itu
+  let iI, iO;
+  if (prm.io && prm.io.in && prm.io.out) { iI = nearest(prm.io.in[0], prm.io.in[1]); iO = nearest(prm.io.out[0], prm.io.out[1]); }
+  if (iI == null || iO == null || iI < 0 || iO < 0 || iI === iO) {
+    const seed = wetIdx[wetIdx.length - 1];
+    iO = argmax(bfs([seed])); iI = argmax(bfs([iO]));
+  }
+  const diag = Math.hypot(bw, bh), pr = Math.max(1.6 * cs, 0.012 * diag);
+  const dOut0 = bfs([iO]); let maxd0 = 1; for (let i = 0; i < N; i++) if (dOut0[i] > maxd0) maxd0 = dOut0[i];
+  const wMean0 = wetIdx.length * cs / maxd0;
+  const grow = (c0, rad, accept) => {   // sel terhubung dalam radius rad dari c0 yang memenuhi accept(j)
+    const list = [c0], vis = new Uint8Array(N); vis[c0] = 1; const px = cx(c0), py = cy(c0);
+    for (let q = 0; q < list.length; q++) {
+      const c = list[q];
+      [c - 1, c + 1, c - nx, c + nx].forEach(j => { if (wet[j] && !vis[j] && Math.hypot(cx(j) - px, cy(j) - py) <= rad && (!accept || accept(j))) { vis[j] = 1; list.push(j); } });
+    }
+    return list;
+  };
+  const patch = c0 => grow(c0, pr);
+  // zona melintang: irisan tipis tegak lurus sumbu kolam di ujung → aliran masuk/keluar merata di seluruh lebar (asumsi Stokes)
+  const zone = c0 => {
+    const rho = Math.max(3 * wMean0, 8 * cs), px = cx(c0), py = cy(c0), reg = grow(c0, rho);
+    let mx = 0, my = 0; reg.forEach(i => { mx += cx(i); my += cy(i); }); mx /= reg.length; my /= reg.length;
+    let sxx = 0, syy = 0, sxy = 0; reg.forEach(i => { const a = cx(i) - mx, b = cy(i) - my; sxx += a * a; syy += b * b; sxy += a * b; });
+    const th = 0.5 * Math.atan2(2 * sxy, sxx - syy); let u0 = Math.cos(th), u1 = Math.sin(th);
+    if ((mx - px) * u0 + (my - py) * u1 < 0) { u0 = -u0; u1 = -u1; }
+    const tt = i => (cx(i) - px) * u0 + (cy(i) - py) * u1, mi = i => -(cx(i) - px) * u1 + (cy(i) - py) * u0;
+    let mn = Infinity, mxm = -Infinity; reg.forEach(i => { const q = mi(i); if (q < mn) mn = q; if (q > mxm) mxm = q; });
+    const hs = reg.map(i => h[i]).sort((a, b) => a - b), hRef = hs[Math.floor(0.9 * (hs.length - 1))], mid = (mn + mxm) / 2;
+    let first = null;
+    for (let ofs = 0; ofs <= 14; ofs++) {          // geser irisan ke penampang berkedalaman penuh (kaki talud)
+      let sl = null;
+      for (let up = 2; up <= 7; up++) {
+        const lo = (ofs - 1) * cs, hi = (ofs + up) * cs; let sd = -1, sq = Infinity;
+        reg.forEach(i => { const t = tt(i); if (t < lo || t > hi) return; const q = Math.abs(mi(i) - mid) + 0.01 * Math.abs(t - (lo + hi) / 2); if (q < sq) { sq = q; sd = i; } });
+        if (sd < 0) continue;
+        sl = grow(sd, rho, j => { const t = tt(j); return t >= lo && t <= hi; });
+        let a = Infinity, b = -Infinity; sl.forEach(i => { const q = mi(i); if (q < a) a = q; if (q > b) b = q; });
+        if (b - a >= 0.9 * (mxm - mn)) break;
+      }
+      if (!sl) continue;
+      if (!first) first = sl;
+      let sh = 0; sl.forEach(i => { sh += h[i]; });
+      if (sh / sl.length >= 0.85 * hRef) return sl;
+    }
+    return first || [c0];
+  };
+  const useZone = prm.mode !== 'point';
+  const inList = useZone ? zone(iI) : patch(iI), outList = useZone ? zone(iO) : patch(iO);
+  const isOut = new Uint8Array(N); outList.forEach(i => { isOut[i] = 1; });
+  if (inList.some(i => isOut[i])) return { err: 'Inlet dan outlet terlalu berdekatan.' };
+  const dIn = bfs(inList);
+  if (dIn[outList[0]] < 0) return { err: 'Inlet dan outlet tidak terhubung oleh badan air — pilih ulang titiknya.' };
+  for (let i = 0; i < N; i++) if (wet[i] && dIn[i] < 0) { wet[i] = 0; h[i] = 0; }   // bagian kolam yang terpisah diabaikan
+  const dOut = bfs(outList);
+  let nW = 0, maxd = 1, V = 0; for (let i = 0; i < N; i++) if (wet[i]) { nW++; V += h[i] * cs * cs; if (dOut[i] > maxd) maxd = dOut[i]; }
+  const Aw = nW * cs * cs, hMean = V / Aw, wMean = Aw / (maxd * cs);
+  const dsn = new Float32Array(N); { let mxd = 1; for (let i = 0; i < N; i++) if (wet[i] && dIn[i] > mxd) mxd = dIn[i]; for (let i = 0; i < N; i++) dsn[i] = wet[i] ? dIn[i] / mxd : 2; }   // jarak aliran dari inlet (0 = inlet, 1 = ujung terjauh)
+  // kurva level–volume (untuk animasi pengisian: debit tetap → muka air naik mengikuti bentuk kolam)
+  const NLV = 48, lvZ = new Float32Array(NLV + 1), lvV = new Float32Array(NLV + 1);
+  { const fl2 = []; for (let i = 0; i < N; i++) if (wet[i]) fl2.push(floor[i]); fl2.sort((a, b) => a - b);
+    for (let q = 0; q <= NLV; q++) { const z = zBot + (zw - zBot) * q / NLV; let sm = 0; for (let k = 0; k < fl2.length && fl2[k] < z; k++) sm += z - fl2[k]; lvZ[q] = z; lvV[q] = sm * cs * cs; } }
+  // ── aliran potensial rata-kedalaman: Σ c_ij (φi − φj) = Q_i ; outlet φ = 0 ; u = −∇φ ──
+  const cE = new Float32Array(N), cN = new Float32Array(N), src = new Float32Array(N), phi = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    if (!wet[i]) continue;
+    if (wet[i + 1]) cE[i] = 2 * h[i] * h[i + 1] / (h[i] + h[i + 1]);
+    if (wet[i + nx]) cN[i] = 2 * h[i] * h[i + nx] / (h[i] + h[i + nx]);
+  }
+  inList.forEach(i => { src[i] = Qs / inList.length; });
+  const sp0 = Qs / (hMean * wMean) * cs;
+  const act = []; for (let i = 0; i < N; i++) if (wet[i]) { phi[i] = isOut[i] ? 0 : sp0 * dOut[i]; if (!isOut[i]) act.push(i); }
+  const om = Math.min(1.97, 2 / (1 + Math.sin(Math.PI / (maxd + 2)))), tol = 2e-6 * (sp0 * maxd + 1e-12);
+  let it = 0;
+  for (; it < 12000; it++) {
+    let md = 0;
+    for (let k = 0; k < act.length; k++) {
+      const i = act[k], cw = cE[i - 1], ce = cE[i], cso = cN[i - nx], cn = cN[i], den = cw + ce + cso + cn;
+      if (den <= 0) continue;
+      const dv = (cw * phi[i - 1] + ce * phi[i + 1] + cso * phi[i - nx] + cn * phi[i + nx] + src[i]) / den - phi[i];
+      phi[i] += om * dv; const ad = dv < 0 ? -dv : dv; if (ad > md) md = ad;
+    }
+    if (md < tol) break;
+  }
+  let Fout = 0;
+  outList.forEach(i => { [[i - 1, cE[i - 1]], [i + 1, cE[i]], [i - nx, cN[i - nx]], [i + nx, cN[i]]].forEach(p => { if (p[1] > 0 && !isOut[p[0]]) Fout += p[1] * (phi[p[0]] - phi[i]); }); });
+  const ux = new Float32Array(N), uy = new Float32Array(N), spd = [];
+  for (let k = 0; k < wetIdx.length; k++) {
+    const i = wetIdx[k]; if (!wet[i]) continue;
+    const e = wet[i + 1], w = wet[i - 1], n = wet[i + nx], s = wet[i - nx];
+    const gx = (e && w) ? (phi[i + 1] - phi[i - 1]) / (2 * cs) : e ? (phi[i + 1] - phi[i]) / cs : w ? (phi[i] - phi[i - 1]) / cs : 0;
+    const gy = (n && s) ? (phi[i + nx] - phi[i - nx]) / (2 * cs) : n ? (phi[i + nx] - phi[i]) / cs : s ? (phi[i] - phi[i - nx]) / cs : 0;
+    ux[i] = -gx; uy[i] = -gy; if (!isOut[i]) spd.push(Math.hypot(gx, gy));
+  }
+  spd.sort((a, b) => a - b);
+  const umax = Math.max(spd[Math.floor(0.97 * (spd.length - 1))] || 0, 1e-9);
+  const td = V / Qs, ts = td / DXFA.THROUGH;
+  // jarak sel ke dinding/tepi (dalam sel) → meredam turbulensi di tepi kolam
+  const dW = new Float32Array(N);
+  { const dd = new Int32Array(N).fill(-1); let a = 0, b = 0;
+    for (let k = 0; k < wetIdx.length; k++) { const i = wetIdx[k]; if (wet[i] && (!wet[i - 1] || !wet[i + 1] || !wet[i - nx] || !wet[i + nx])) { dd[i] = 0; qbuf[b++] = i; } }
+    while (a < b) { const c = qbuf[a++], dc = dd[c] + 1; const nb = [c - 1, c + 1, c - nx, c + nx]; for (let q = 0; q < 4; q++) { const j = nb[q]; if (j >= 0 && j < N && wet[j] && dd[j] < 0) { dd[j] = dc; qbuf[b++] = j; } } }
+    for (let i = 0; i < N; i++) dW[i] = wet[i] ? (dd[i] < 0 ? 99 : dd[i]) : 0; }
+  // waktu tempuh dari inlet (τ): riak air bergerak mengikuti τ → merambat searah & secepat aliran lokal
+  const tau = new Float32Array(N);
+  { const ord = wetIdx.filter(i => wet[i]).sort((a, b) => dIn[a] - dIn[b]), um0 = Math.max(umax, 1e-9);
+    const spd = i => Math.max(Math.hypot(ux[i], uy[i]), 0.05 * um0);
+    for (let k = 0; k < ord.length; k++) {
+      const i = ord[k]; if (dIn[i] <= 0) continue;
+      let best = Infinity; const nb = [i - 1, i + 1, i - nx, i + nx];
+      for (let q = 0; q < 4; q++) { const j = nb[q]; if (wet[j] && dIn[j] >= 0 && dIn[j] < dIn[i]) { const c = tau[j] + cs * 0.5 * (1 / spd(i) + 1 / spd(j)); if (c < best) best = c; } }
+      tau[i] = isFinite(best) ? best : 0;
+    } }
+  // eddy besar (stream-function berdivergensi nol): pusaran yang ikut hanyut, memberi kesan aliran alami (berkelok, bergolak)
+  const eddy = { kx: [], ky: [], dx: [], dy: [], a: [], ph: [], w: [] };
+  { const Lw = Math.max(10 * cs, 0.14 * diag), k0 = 2 * Math.PI / Lw; let sa = 0;
+    for (let q = 0; q < 3; q++) { const ang = 0.7 + q * 2.1, kk = k0 * (1 + 0.6 * q), a = 1 / (1 + 0.7 * q);
+      eddy.kx.push(Math.cos(ang) * kk); eddy.ky.push(Math.sin(ang) * kk); eddy.dx.push(Math.sin(ang)); eddy.dy.push(-Math.cos(ang));
+      eddy.a.push(a); sa += a; eddy.ph.push(0.4 + q * 1.9); eddy.w.push((q % 2 ? -1 : 1) * 0.3 * umax * kk); }
+    for (let q = 0; q < 3; q++) eddy.a[q] /= sa; }
+  // titik & arah masuk/keluar (untuk gambar)
+  const cen = (list) => { let sx = 0, sy = 0; list.forEach(i => { sx += cx(i); sy += cy(i); }); return [sx / list.length, sy / list.length]; };
+  const ring = (dist, a, b) => { const l = []; for (let i = 0; i < N; i++) if (wet[i] && dist[i] >= a && dist[i] <= b) l.push(i); return l; };
+  const cI = cen(inList), cO = cen(outList);
+  let nI = ring(dIn, 4, 7), nO = ring(dOut, 4, 7); if (!nI.length) nI = ring(dIn, 1, 99); if (!nO.length) nO = ring(dOut, 1, 99);
+  const dirOf = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+  const inDir = dirOf(cI, cen(nI)), outDir = dirOf(cen(nO), cO);
+  const ref = new Float32Array(N); for (let i = 0; i < N; i++) if (wet[i]) ref[i] = DXFA.NSED * cs * cs * h[i] / V;
+  return {
+    x0, y0, cs, nx, ny, N, floor, h, wet, ux, uy, zw, zBot, zTop, V, Aw, hMean, td, ts, umax, it, Qs, dW, tau, eddy, vmax: 1.35 * umax,
+    inList, outP: isOut, outList, cI, cO, inDir, outDir, diag, nW,
+    Fout, dep: new Float32Array(N), conc: new Float32Array(N), acc: new Float32Array(N), ref, maxDep: 0, nAcc: 0,
+    wetList: Int32Array.from(wetIdx.filter(i => wet[i])),
+    lvZ, lvV, fill: 0, zl: zBot, front: 0, wl: new Uint8Array(N), lvKey: 0, dsn
+  };
+}
+
+/* pengisian kolam: muka air naik dari dasar (debit tetap → V(z) = Q·t), tepi air menjalar ke talud */
+function dxfaLevel(m, f) {
+  const n = m.lvV.length - 1, Vt = f * m.lvV[n]; let q = 1;
+  while (q < n && m.lvV[q] < Vt) q++;
+  const v0 = m.lvV[q - 1], v1 = m.lvV[q], u = v1 > v0 ? (Vt - v0) / (v1 - v0) : 0;
+  return m.lvZ[q - 1] + (m.lvZ[q] - m.lvZ[q - 1]) * Math.max(0, Math.min(1, u));
+}
+const DXFA_FA = 0.55;   // porsi waktu pengisian saat tepi air menjalar dari inlet ke outlet (selebihnya muka air naik merata)
+function dxfaVolFrac(m, z) {
+  const n = m.lvZ.length - 1; if (z <= m.lvZ[0]) return 0; let q = 1; while (q < n && m.lvZ[q] < z) q++;
+  const z0 = m.lvZ[q - 1], z1 = m.lvZ[q], u = z1 > z0 ? (z - z0) / (z1 - z0) : 0;
+  return (m.lvV[q - 1] + (m.lvV[q] - m.lvV[q - 1]) * Math.max(0, Math.min(1, u))) / m.lvV[n];
+}
+function dxfaSetFill(m, f) {
+  m.fill = f;
+  const H = m.zw - m.zBot, dmin = Math.min(0.14 * H, 0.5), FA = DXFA_FA;
+  if (f >= 1) { m.zl = m.zw; m.front = 2; }
+  else if (f < FA) { m.zl = m.zBot + dmin * (0.35 + 0.65 * f / FA); m.front = Math.pow(f / FA, 0.9) * 1.06; }   // lapisan tipis menjalar menyusuri dasar
+  else { const vA = dxfaVolFrac(m, m.zBot + dmin), u = (f - FA) / (1 - FA); m.zl = dxfaLevel(m, vA + (1 - vA) * u); m.front = 2; }
+  const wl = m.wetList, fl = m.floor, W = m.wl, lim = m.zl - 0.02, dsn = m.dsn; W.fill(0);
+  for (let k = 0; k < wl.length; k++) { const i = wl[k]; if (f >= 1 || (fl[i] < lim && dsn[i] <= m.front)) W[i] = 1; }
+  m.lvKey++;
+}
+/* tabur partikel pelacak di badan air yang sudah terisi agar pola aliran tampak */
+function dxfaSeed(m, S, n) {
+  const TL = DXFA.TL, wl = m.wetList;
+  for (let q = 0; q < n && S.n < S.cap; q++) {
+    let c = -1; for (let t = 0; t < 10; t++) { const cc = wl[(Math.random() * wl.length) | 0]; if (m.wl[cc] && !m.outP[cc]) { c = cc; break; } }
+    if (c < 0) continue;
+    const ix = c % m.nx, iy = (c / m.nx) | 0, x = (ix + Math.random()) * m.cs, y = (iy + Math.random()) * m.cs, i = S.n++, d = Math.min(m.h[c], m.zl - m.floor[c]);
+    S.X[i] = x; S.Y[i] = y; S.K[i] = 1; S.TU[i] = 0; S.TV[i] = 0; S.TW[i] = 0; S.SP[i] = 0.3; S.RV[i] = Math.random();
+    S.Z[i] = m.floor[c] + (0.05 + 0.9 * Math.random()) * Math.max(0.03, d);
+    for (let t = 0; t < TL; t++) { const o = (i * TL + t) * 3; S.TRL[o] = x; S.TRL[o + 1] = y; S.TRL[o + 2] = S.Z[i]; }
+  }
+}
+/* partikel — koordinat disimpan RELATIF terhadap (x0,y0) grid agar presisi Float32 tetap halus pada koordinat UTM */
+function dxfaNewSim(m) {
+  const cap = DXFA.NSED + DXFA.NTR + 400, TL = DXFA.TL;
+  return { X: new Float32Array(cap), Y: new Float32Array(cap), Z: new Float32Array(cap), K: new Uint8Array(cap),
+    TU: new Float32Array(cap), TV: new Float32Array(cap), TW: new Float32Array(cap), SP: new Float32Array(cap), RV: new Float32Array(cap), TRL: new Float32Array(cap * TL * 3), th: 0, tick: 0, vt: 0, t0: 0,
+    SX: new Float32Array(DXFA.SETMAX), SY: new Float32Array(DXFA.SETMAX), SZ: new Float32Array(DXFA.SETMAX), nSp: 0, sh: 0,
+    n: 0, cap, spAcc: 0, trAcc: 0, tReal: 0, nIn: 0, nSet: 0, nOut: 0, eSet: 0, eOut: 0, reset: false, frame: 0 };
+}
+function dxfaRn() { return (Math.random() + Math.random() + Math.random() - 1.5) * 2; }   // ≈ N(0,1)
+function dxfaTrailPush(S) {
+  const TL = DXFA.TL; S.th = (S.th + 1) % TL;
+  for (let i = 0; i < S.n; i++) { const o = (i * TL + S.th) * 3; S.TRL[o] = S.X[i]; S.TRL[o + 1] = S.Y[i]; S.TRL[o + 2] = S.Z[i]; }
+}
+function dxfaSpawn(m, S, kind) {
+  if (S.n >= S.cap) return;
+  const c = m.inList[(Math.random() * m.inList.length) | 0], ix = c % m.nx, iy = (c / m.nx) | 0, TL = DXFA.TL;
+  if (!m.wl[c]) return;
+  const dd = Math.max(0.03, Math.min(m.h[c], m.zl - m.floor[c]));
+  const x = (ix + Math.random()) * m.cs, y = (iy + Math.random()) * m.cs, i = S.n++;
+  S.X[i] = x; S.Y[i] = y; S.K[i] = kind; S.TU[i] = 0; S.TV[i] = 0; S.TW[i] = 0; S.SP[i] = 0.3; S.RV[i] = Math.random();
+  S.Z[i] = kind ? m.floor[c] + (0.04 + 0.92 * Math.random()) * dd : m.floor[c] + Math.random() * dd;
+  for (let q = 0; q < TL; q++) { const o = (i * TL + q) * 3; S.TRL[o] = x; S.TRL[o + 1] = y; S.TRL[o + 2] = S.Z[i]; }
+  if (!kind) S.nIn++;
+}
+function dxfaMove(S, to, from) {
+  const TL3 = DXFA.TL * 3;
+  S.X[to] = S.X[from]; S.Y[to] = S.Y[from]; S.Z[to] = S.Z[from]; S.K[to] = S.K[from]; S.TU[to] = S.TU[from]; S.TV[to] = S.TV[from]; S.TW[to] = S.TW[from]; S.SP[to] = S.SP[from]; S.RV[to] = S.RV[from];
+  S.TRL.copyWithin(to * TL3, from * TL3, (from + 1) * TL3);
+}
+/* maju dtA detik animasi (Vt dalam m/dtk nyata).
+   Gerak partikel = aliran rata-kedalaman × profil vertikal (hukum pangkat 1/7: dekat dasar lebih lambat)
+   + eddy besar (divergensi nol) + fluktuasi turbulen berkorelasi (proses Ornstein–Uhlenbeck) — bukan lompatan acak per langkah.
+   Partikel pelacak juga bergolak vertikal (difusi turbulen Kz ≈ 0,004·U·h). Sedimen: tenggelam dengan Vt Stokes. */
+function dxfaStep(m, S, Vt, dtA) {
+  const dtR = dtA * m.ts; S.tReal += dtR;
+  S.spAcc += DXFA.NSED / DXFA.THROUGH * dtA; S.trAcc += DXFA.NTR / DXFA.THROUGH * dtA;
+  while (S.spAcc >= 1) { S.spAcc -= 1; dxfaSpawn(m, S, 0); }
+  while (S.trAcc >= 1) { S.trAcc -= 1; dxfaSpawn(m, S, 1); }
+  S.tick += dtA; { let tk = 0; while (S.tick >= DXFA.TRDT && tk < 4) { S.tick -= DXFA.TRDT; dxfaTrailPush(S); tk++; } if (S.tick > DXFA.TRDT) S.tick = 0; }
+  if (!S.reset && S.tReal >= m.td) { S.reset = true; S.eSet = 0; S.eOut = 0; }
+  const cs = m.cs, nx = m.nx, ny = m.ny, wet = m.wet, W = m.wl, ux = m.ux, uy = m.uy, fl = m.floor, hh = m.h, dW = m.dW, E = m.eddy, zw = m.zl, um = Math.max(m.umax, 1e-9);
+  const ns = Math.min(30, Math.max(1, Math.ceil(um * dtR / (0.45 * cs)))), dt = dtR / ns, lim = 0.9 * cs;
+  const aT = Math.exp(-dt / (4 * cs / um)), bT = Math.sqrt(1 - aT * aT);
+  const eph = [E.w[0] * S.tReal + E.ph[0], E.w[1] * S.tReal + E.ph[1], E.w[2] * S.tReal + E.ph[2]];
+  for (let s = 0; s < ns; s++) {
+    let i = 0;
+    while (i < S.n) {
+      const x = S.X[i], y = S.Y[i], fx = x / cs - 0.5, fy = y / cs - 0.5, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx - ix, ty = fy - iy;
+      let vx = 0, vy = 0, sw = 0;
+      for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) {
+        const jx = ix + a, jy = iy + b; if (jx < 0 || jy < 0 || jx >= nx || jy >= ny) continue;
+        const j = jy * nx + jx; if (!wet[j]) continue;
+        const w = (a ? tx : 1 - tx) * (b ? ty : 1 - ty); vx += ux[j] * w; vy += uy[j] * w; sw += w;
+      }
+      if (sw > 1e-6) { vx /= sw; vy /= sw; }
+      const kind = S.K[i], c0 = Math.floor(y / cs) * nx + Math.floor(x / cs);
+      let z = S.Z[i];
+      // profil vertikal kecepatan (rata-rata kedalaman = 1)
+      const hc = hh[c0] > 0.05 ? hh[c0] : 0.05; let zt = (z - fl[c0]) / hc; zt = zt < 0.03 ? 0.03 : zt > 1 ? 1 : zt;
+      const pf = 1.1429 * Math.pow(zt, 0.14286); vx *= pf; vy *= pf;
+      const sp0 = Math.hypot(vx, vy); S.SP[i] = sp0 / um;
+      // eddy
+      let ex = 0, ey = 0; const wf = Math.min(1, dW[c0] / 3);
+      if (wf > 0) {
+        for (let q = 0; q < 3; q++) { const cq = E.a[q] * Math.cos(E.kx[q] * x + E.ky[q] * y + eph[q]); ex += cq * E.dx[q]; ey += cq * E.dy[q]; }
+        const Ae = 0.3 * (sp0 + 0.15 * um) * wf; ex *= Ae; ey *= Ae;
+      }
+      // fluktuasi turbulen berkorelasi
+      const sg = 0.1 * sp0 + 0.01 * um;
+      let tu = aT * S.TU[i] + bT * sg * dxfaRn(), tv = aT * S.TV[i] + bT * sg * dxfaRn();
+      let dx = (vx + ex + tu) * dt, dy = (vy + ey + tv) * dt;
+      const dl = Math.hypot(dx, dy); if (dl > lim) { dx *= lim / dl; dy *= lim / dl; }
+      let nxp = x + dx, nyp = y + dy;
+      const cellOf = (px, py) => { const a = Math.floor(px / cs), b = Math.floor(py / cs); return (a < 0 || b < 0 || a >= nx || b >= ny) ? -1 : b * nx + a; };
+      let j = cellOf(nxp, nyp);
+      if (j < 0 || !W[j]) {
+        tu *= -0.5; tv *= -0.5;
+        j = cellOf(nxp, y);
+        if (j >= 0 && W[j]) nyp = y;
+        else { j = cellOf(x, nyp); if (j >= 0 && W[j]) nxp = x; else { nxp = x; nyp = y; j = cellOf(x, y); } }
+      }
+      let gone = false, tw = S.TW[i];
+      if (j < 0 || !W[j]) gone = true;
+      else if (m.outP[j]) { gone = true; if (!kind) { S.nOut++; S.eOut++; } }
+      else if (!kind) {
+        z -= Vt * dt; if (z > zw) z = zw;
+        if (z <= fl[j]) {
+          gone = true; m.dep[j]++; if (m.dep[j] > m.maxDep) m.maxDep = m.dep[j]; S.nSet++; S.eSet++;
+          const q = S.sh; S.SX[q] = Math.min(Math.max(nxp + (Math.random() - 0.5) * 0.7 * cs, 0), nx * cs); S.SY[q] = Math.min(Math.max(nyp + (Math.random() - 0.5) * 0.7 * cs, 0), ny * cs); S.SZ[q] = fl[j];
+          S.sh = (q + 1) % DXFA.SETMAX; if (S.nSp < DXFA.SETMAX) S.nSp++;
+        } else S.Z[i] = z;
+      } else {
+        const Tl = 4 * cs / um, Kz = 0.004 * sp0 * hc, sgw = Math.sqrt(Kz / Tl);   // OU vertikal: Kz = σw²·Tl
+        tw = aT * tw + bT * sgw * dxfaRn(); z += tw * dt;
+        const lo = fl[j] + 0.03, hi = zw - 0.03; if (z < lo) { z = lo + (lo - z); tw = -tw; } if (z > hi) { z = hi - (z - hi); tw = -tw; } if (z < lo) z = lo; if (z > hi) z = hi;
+        S.Z[i] = z;
+      }
+      if (gone) { const l = --S.n; if (i !== l) dxfaMove(S, i, l); }
+      else { S.X[i] = nxp; S.Y[i] = nyp; S.TU[i] = tu; S.TV[i] = tv; S.TW[i] = tw; i++; }
+    }
+  }
+}
+/* sebaran konsentrasi (kernel 5×5) dari partikel sedimen yang masih melayang */
+function dxfaAccumulate(m, S) {
+  const kw = [1, 2, 3, 2, 1], nx = m.nx;
+  for (let i = 0; i < S.n; i++) {
+    if (S.K[i]) continue;
+    const ix = Math.floor(S.X[i] / m.cs), iy = Math.floor(S.Y[i] / m.cs); let sw = 0;
+    for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { if (m.wet[(iy + b) * nx + ix + a]) sw += kw[a + 2] * kw[b + 2]; }
+    if (sw <= 0) continue;
+    for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const j = (iy + b) * nx + ix + a; if (m.wet[j]) m.acc[j] += kw[a + 2] * kw[b + 2] / sw; }
+  }
+  m.nAcc++;
+}
+function dxfaFlushConc(m) {
+  if (!m.nAcc) return;
+  const wl = m.wetList;
+  for (let k = 0; k < wl.length; k++) { const j = wl[k]; m.conc[j] = 0.6 * m.conc[j] + 0.4 * (m.acc[j] / m.nAcc / (m.ref[j] || 1)); m.acc[j] = 0; }
+  m.nAcc = 0;
+}
+
+/* ───────────── UI: panel, kanvas, gambar ───────────── */
+function dxfaFmt(v, n) { return Number(v).toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: n == null ? 1 : n }); }
+function dxfaDur(s) {
+  if (!isFinite(s)) return '—';
+  if (s < 90) return dxfaFmt(s, 0) + ' dtk';
+  if (s < 5400) return dxfaFmt(s / 60, 1) + ' mnt';
+  if (s < 172800) return dxfaFmt(s / 3600, 1) + ' jam';
+  return dxfaFmt(s / 86400, 1) + ' hari';
+}
+function dxfaCtx(v) {
+  const c = v && v.ctx; if (!c) return null;
+  const units = c.kind === 'sp' ? (typeof spUnits !== 'undefined' ? spUnits : []) : (typeof rpUnits !== 'undefined' ? rpUnits : []);
+  const u = units.find(x => x.id === c.uid); if (!u) return null;
+  const list = c.kind === 'sp' ? spDxfEnsureArray(u) : rpDxfEnsureArray(u), r = list[c.idx];
+  return r ? { u, r, kind: c.kind } : null;
+}
+function dxfaParams(v) {
+  const A = v.anim, cx = dxfaCtx(v); if (!cx) return null;
+  let Qday = 0, D = 3e-5, PP = 2500, PA = 1000, mu = 1.007e-3, g = 9.8;
+  if (cx.kind === 'sp') {
+    try { Qday = spCriteriaGetQ(cx.u.id) || 0; const cr = spCriteriaDefault(cx.u.id); D = parseID(cr.Dp) || D; PP = parseID(cr.Ps) || PP; PA = parseID(cr.Pw) || PA; mu = parseID(cr.mu) || mu; g = parseID(cr.g) || g; } catch (e) {}
+  } else {
+    try { Qday = (cx.u.catchments || []).filter(c => c.active).reduce((s, c) => s + (+c.q || 0), 0); } catch (e) {}
+  }
+  const sel = A.dpSel != null ? A.dpSel : (cx.kind === 'sp' ? 'input' : '2');
+  if (sel !== 'input' && DXFA_DP[+sel]) D = DXFA_DP[+sel][1];
+  if (A.Qov > 0) Qday = A.Qov;
+  let fb = 0; try { fb = dxfPondAdj(cx.u, cx.r).fb || 0; } catch (e) {}
+  const Vt = mu > 0 ? g * D * D * (PP - PA) / (18 * mu) : 0;
+  return { cx, Qday, Qs: Qday / 86400, D, PP, PA, mu, g, Vt, fb };
+}
+/* ikon garis (gaya sama dengan ikon menu aplikasi) */
+const DXFA_IC = {
+  play: '<path d="M7 5l12 7-12 7z"/>', pause: '<path d="M8 5v14"/><path d="M16 5v14"/>',
+  redo: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>', skip: '<path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/>',
+  pin_in: '<path d="M3 12h11"/><path d="M10 8l4 4-4 4"/><path d="M19 4v16"/>', pin_out: '<path d="M5 4v16"/><path d="M9 12h12"/><path d="M17 8l4 4-4 4"/>',
+  swap: '<path d="M7 7h13"/><path d="M16 3l4 4-4 4"/><path d="M17 17H4"/><path d="M8 13l-4 4 4 4"/>', auto: '<circle cx="12" cy="12" r="3.5"/><path d="M12 3v4"/><path d="M12 17v4"/><path d="M3 12h4"/><path d="M17 12h4"/>',
+  drop: '<path d="M12 3s6 6.2 6 10.2A6 6 0 0 1 6 13.2C6 9.2 12 3 12 3z"/>', expand: '<path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/>',
+  plus: '<path d="M12 5v14"/><path d="M5 12h14"/>', minus: '<path d="M5 12h14"/>', reset: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
+  rot: '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>', move: '<path d="M12 3v18"/><path d="M3 12h18"/><path d="M9 6l3-3 3 3"/><path d="M9 18l3 3 3-3"/><path d="M6 9l-3 3 3 3"/><path d="M18 9l3 3-3 3"/>'
+};
+function dxfaIc(k, sz) { const z = sz || 15; return '<svg class="dxfa-ic" width="' + z + '" height="' + z + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + DXFA_IC[k] + '</svg>'; }
+function dxfaPlayHTML(running) { return running ? dxfaIc('pause') + '<span>Jeda</span>' : dxfaIc('play') + '<span>Lanjut</span>'; }
+function dxfaMsg(kind, txt) { return '<div class="dxfa-msg ' + kind + '">' + txt + '</div>'; }
+function dxfaCSS() {
+  if (document.getElementById('dxfa-css')) return;
+  const st = document.createElement('style'); st.id = 'dxfa-css';
+  st.textContent = '.dxfa-pn{margin-top:8px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg-secondary);font-family:var(--sans);font-size:12px;color:var(--text);line-height:1.45}'
+    + '.dxfa-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:8px}'
+    + '.dxfa-g{display:flex;align-items:center;gap:6px;flex-wrap:wrap}'
+    + '.dxfa-l{color:var(--muted);font-size:11.5px;white-space:nowrap}'
+    + '.dxfa-pn select,.dxfa-pn input[type=text]{font:inherit;font-size:12px;padding:4px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg,#fff);color:var(--text);max-width:100%}'
+    + '.dxfa-pn .dxf3d-btn,.dxf3d-tb .dxf3d-btn{display:inline-flex;align-items:center;gap:6px;font-family:var(--sans);font-size:12px;padding:5px 10px;font-weight:500}'
+    + '.dxfa-ic{flex:none;display:block}'
+    + '.dxfa-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(172px,1fr));gap:8px 18px;margin-top:4px}'
+    + '.dxfa-it{display:flex;flex-direction:column;gap:1px;min-width:0}.dxfa-it span{font-size:10.5px;color:var(--muted)}'
+    + '.dxfa-it b{font-weight:600;font-variant-numeric:tabular-nums}.dxfa-it small{font-weight:400;color:var(--muted)}'
+    + '.dxfa-msg{margin-top:8px;padding:6px 10px;border-radius:6px;border-left:3px solid;background:var(--bg,#fff);font-size:12px}'
+    + '.dxfa-msg.ok{border-color:#2f9e6f}.dxfa-msg.warn{border-color:#d9822b}.dxfa-msg.info{border-color:#2399C0}.dxfa-msg.err{border-color:#d64545}';
+  document.head.appendChild(st);
+}
+function dxfaPanelHTML(v, big) {
+  dxfaCSS();
+  const id = v.id, sp = v.ctx.kind === 'sp';
+  const opts = (sp ? '<option value="input">Sesuai input Stokes</option>' : '') + DXFA_DP.map((o, i) => `<option value="${i}"${(!sp && i === 2) ? ' selected' : ''}>${o[0]}</option>`).join('');
+  const B = (extra, ic, label, cmd, title) => `<button type="button" class="dxf3d-btn" ${extra} onclick="dxfAnimCmd('${id}','${cmd}')"${title ? ` title="${title}"` : ''}>${dxfaIc(ic)}<span>${label}</span></button>`;
+  return `<div class="dxfa-pn" data-apanel="${id}" style="display:none">
+    <div class="dxfa-row">
+      <button type="button" class="dxf3d-btn" data-abtn="play" onclick="dxfAnimCmd('${id}','play')">${dxfaPlayHTML(true)}</button>
+      ${B('', 'redo', 'Ulang', 'restart')}
+      ${B('', 'skip', 'Kolam penuh', 'skip', 'Lewati tahap pengisian — langsung kolam penuh')}
+      <div class="dxfa-g"><span class="dxfa-l">Kecepatan</span><input type="range" min="0.25" max="4" step="0.25" value="1" oninput="dxfAnimCmd('${id}','speed',this.value)" style="width:${big ? 110 : 70}px"><span data-aspd class="dxfa-l">×1</span></div>
+    </div>
+    <div class="dxfa-row">
+      <div class="dxfa-g"><span class="dxfa-l">Ukuran butir</span><select onchange="dxfAnimCmd('${id}','dp',this.value)">${opts}</select></div>
+      <div class="dxfa-g"><span class="dxfa-l">Debit Q</span><input type="text" data-aq inputmode="decimal" title="Debit masuk (m³/hari). Kosongkan = ikut perhitungan aplikasi" style="width:92px;text-align:right" onchange="dxfAnimCmd('${id}','q',this.value)"><span class="dxfa-l">m³/hari</span></div>
+      <div class="dxfa-g"><span class="dxfa-l" title="Perbesar laju pengendapan agar terlihat jelas (visual saja)">Pengendapan</span><select onchange="dxfAnimCmd('${id}','sx',this.value)"><option value="1">Nyata (×1)</option><option value="10">Dipercepat ×10</option><option value="100">Dipercepat ×100</option><option value="1000">Dipercepat ×1000</option></select></div>
+    </div>
+    <div class="dxfa-row">
+      <div class="dxfa-g"><span class="dxfa-l">Warna air</span><select onchange="dxfAnimCmd('${id}','cm',this.value)"><option value="rich">Air realistis</option><option value="water">Air biru</option><option value="vel">Kecepatan</option><option value="turb">Kekeruhan</option></select></div>
+      <div class="dxfa-g"><span class="dxfa-l">Aliran</span><select onchange="dxfAnimCmd('${id}','fs',this.value)"><option value="nat">Alami</option><option value="classic">Klasik</option></select></div>
+      <div class="dxfa-g"><span class="dxfa-l">Tampilan partikel</span><select onchange="dxfAnimCmd('${id}','ps',this.value)"><option value="plume">Kepulan sedimen (halus)</option><option value="dust">Goresan debu</option><option value="grain">Serpihan bersudut</option><option value="streak">Garis lintasan</option><option value="dot">Titik bulat (klasik)</option></select></div>
+    </div>
+    <div class="dxfa-row">
+      ${B('data-abtn="pickin"', 'pin_in', 'Pilih inlet', 'pickin', 'Lalu klik titik di kolam')}
+      ${B('data-abtn="pickout"', 'pin_out', 'Pilih outlet', 'pickout', 'Lalu klik titik di kolam')}
+      ${B('', 'swap', 'Tukar', 'swap', 'Tukar posisi inlet dan outlet')}
+      ${B('', 'auto', 'Otomatis', 'auto', 'Kembali ke inlet/outlet otomatis (dua ujung terjauh)')}
+    </div>
+    <div data-astat="${id}"></div>
+  </div>`;
+}
+function dxfaEls(v) {
+  const q = s => document.querySelector(s);
+  return { svg: q('svg[data-vid="' + v.id + '"]'), cvs: q('canvas[data-acv="' + v.id + '"]'), panel: q('[data-apanel="' + v.id + '"]'), stat: q('[data-astat="' + v.id + '"]'), tb: q('[data-vtb="' + v.id + '"]') };
+}
+function dxfaSetStat(v, html) { const e = dxfaEls(v); if (e.stat) e.stat.innerHTML = html; }
+
+function dxfAnimToggle(id) {
+  const v = window._dxfV[id]; if (!v || !v.ctx) return;
+  const A = v.anim || (v.anim = { speed: 1, running: true, on: false });
+  const e = dxfaEls(v), btn = e.tb && e.tb.querySelector('[data-abtn0]');
+  if (A.on) { dxfaStop(v); if (btn) btn.classList.remove('on'); return; }
+  A.on = true; if (btn) btn.classList.add('on');
+  if (e.panel) e.panel.style.display = 'block';
+  if (e.cvs) e.cvs.style.display = 'block';
+  dxfaHookPick(v);
+  dxfaRebuild(v);
+}
+function dxfaStop(v) {
+  const A = v.anim; if (!A) return;
+  A.on = false; if (A.raf) { cancelAnimationFrame(A.raf); A.raf = 0; }
+  const e = dxfaEls(v);
+  if (e.panel) e.panel.style.display = 'none';
+  if (e.cvs) { e.cvs.style.display = 'none'; const c = e.cvs.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, e.cvs.width, e.cvs.height); }
+  if (e.svg) e.svg.style.cursor = 'grab';
+}
+function dxfaRebuild(v) {
+  const A = v.anim; if (!A || !A.on) return;
+  if (A.raf) { cancelAnimationFrame(A.raf); A.raf = 0; }
+  A.m = null; A.S = null; A.P = dxfaParams(v); A.running = true;
+  { const pb = dxfaEls(v).panel && dxfaEls(v).panel.querySelector('[data-abtn="play"]'); if (pb) pb.innerHTML = dxfaPlayHTML(true); }
+  const e = dxfaEls(v);
+  if (!A.P) { dxfaSetStat(v, dxfaMsg('err', 'Data kolam tidak ditemukan.')); return; }
+  const qi = e.panel && e.panel.querySelector('[data-aq]');
+  if (qi && document.activeElement !== qi) qi.value = A.P.Qday > 0 ? dxfaFmt(A.P.Qday, 2) : '';
+  dxfaSetStat(v, dxfaMsg('info', 'Menyiapkan model aliran…'));
+  const tok = A.tok = (A.tok || 0) + 1;
+  setTimeout(() => {
+    if (!A.on || A.tok !== tok) return;
+    let m;
+    try { m = dxfaBuild(v.d, { Qs: A.P.Qs, fb: A.P.fb, io: A.cx_io || (A.P.cx.r.animIO || null) }); } catch (err) { m = { err: 'Gagal membangun model: ' + (err && err.message || err) }; }
+    if (m.err) { dxfaSetStat(v, dxfaMsg('err', m.err)); return; }
+    A.m = m; A.S = dxfaNewSim(m); dxfaSetFill(m, A.noFill ? 1 : 0); if (A.noFill) dxfaSeed(m, A.S, DXFA.SEEDN); A.layerKey = ''; A.frame = 0; A.last = 0; A.dirty = true;
+    A.raf = requestAnimationFrame(t => dxfaLoop(v, t));
+  }, 30);
+}
+function dxfaLoop(v, t) {
+  const A = v.anim; if (!A || !A.on || !A.m) return;
+  const e = dxfaEls(v);
+  if (!e.svg || !e.cvs) { A.on = false; return; }   // viewer digambar ulang → animasi berhenti
+  const dtw = A.last ? Math.min(0.05, (t - A.last) / 1000) : 0.016; A.last = t;
+  A.frame++;
+  if (A.running !== false) {
+    try {
+      const m = A.m, S = A.S, filling = m.fill < 1;
+      S.vt += dtw * A.speed * m.ts;
+      if (filling) {   // tahap 1: air masuk dari inlet, menjalar ke outlet sambil membawa sedimen
+        const f = Math.min(1, m.fill + dtw * A.speed / DXFA.FILLT); dxfaSetFill(m, f);
+        S.seedAcc = (S.seedAcc || 0) + dtw * A.speed * DXFA.SEEDN / (DXFA.FILLT * 0.6); const ns = Math.floor(S.seedAcc); S.seedAcc -= ns; if (ns > 0) dxfaSeed(m, S, ns);
+      }
+      dxfaStep(m, S, A.P.Vt * (A.sx || 1), dtw * A.speed * (filling ? 2.2 : 1));
+      if (A.frame % 2 === 0) dxfaAccumulate(m, S);
+    } catch (err) { dxfaSetStat(v, dxfaMsg('err', 'Gagal menjalankan simulasi: ' + (err && err.message || err))); return; }
+  }
+  try { dxfaDraw(v, e); } catch (err) { dxfaSetStat(v, dxfaMsg('err', 'Gagal menggambar: ' + (err && err.message || err))); return; }
+  if (A.frame % 10 === 0) dxfaSetStat(v, dxfaStatHTML(v));
+  A.raf = requestAnimationFrame(tt => dxfaLoop(v, tt));
+}
+
+function dxfaStatHTML(v) {
+  const A = v.anim, m = A.m, S = A.S, P = A.P; if (!m) return '';
+  const Vt = P.Vt, etaTh = Vt > 0 ? Math.min(1, Vt * m.Aw / m.Qs) : 0, nRes = S.eSet + S.eOut;
+  const etaSim = (S.reset && nRes >= 40) ? dxfaFmt(100 * S.eSet / nRes, 1) + '%' : '…';
+  const tv = Vt > 0 ? m.hMean / Vt : Infinity, ok = etaTh >= 0.999;
+  const it = (k, val) => `<div class="dxfa-it"><span>${k}</span><b>${val}</b></div>`;
+  let h = '';
+  if (m.fill < 1) h += dxfaMsg('info', `Tahap 1 — kolam terisi ${dxfaFmt(m.fill * 100, 0)}%: air menjalar dari inlet ke outlet (muka air El. ${dxfaFmt(m.zl, 2)} m dari ${dxfaFmt(m.zw, 2)} m)`);
+  if ((A.sx || 1) > 1) h += dxfaMsg('warn', `Pengendapan dipercepat ×${A.sx} (hanya untuk visualisasi) — η simulasi tidak sama dengan η teoritis`);
+  h += '<div class="dxfa-grid">'
+    + it('Debit Q', `${dxfaFmt(P.Qday, 0)} m³/hari <small>(${dxfaFmt(P.Qs, 4)} m³/dtk)</small>`)
+    + it('Volume air', dxfaFmt(m.V, 0) + ' m³')
+    + it('Waktu tinggal (td)', dxfaDur(m.td))
+    + it('Skala waktu', '1 dtk animasi = ' + dxfaDur(m.ts * A.speed))
+    + it('Kecepatan endap (Vt)', `${dxfaFmt(Vt * 1000, 4)} mm/dtk <small>(D ${dxfaFmt(P.D * 1e6, 1)} µm)</small>`)
+    + it('Waktu endap (H/Vt)', dxfaDur(tv))
+    + it('η teoritis', dxfaFmt(etaTh * 100, 1) + '%')
+    + it('η simulasi', etaSim)
+    + it('Waktu simulasi', dxfaDur((S.t0 || 0) + S.tReal))
+    + it('Partikel masuk / mengendap / lolos', `${S.nIn} / ${S.nSet} / ${S.nOut}`)
+    + '</div>';
+  h += dxfaMsg(ok ? 'ok' : 'warn', ok ? 'Semua partikel mengendap sebelum mencapai outlet.' : 'Sebagian partikel lolos ke outlet (Vt·A &lt; Q).');
+  return h;
+}
+
+/* proyeksi sama persis dengan dxfSceneSVG */
+function dxfaProj(v) {
+  const d = v.d, a = v.az * Math.PI / 180, p = v.ph * Math.PI / 180;
+  return { ca: Math.cos(a), sa: Math.sin(a), cp: Math.cos(p), sp: Math.sin(p), k: d.sc * v.zoom, ox: d.cxs + v.px, oy: d.plotCy + v.py, cx: d.cx, cy: d.cy, cz: d.cz, zx: v.zex };
+}
+function dxfaP(pr, x, y, z) {
+  const dx = x - pr.cx, dy = y - pr.cy, dz = (z - pr.cz) * pr.zx, x1 = dx * pr.ca - dy * pr.sa, y1 = dx * pr.sa + dy * pr.ca;
+  dxfaPX = pr.ox + x1 * pr.k; dxfaPY = pr.oy - (y1 * pr.cp + dz * pr.sp) * pr.k;
+}
+function dxfaDrawCells(ctx, pr, m, list, z, styleFor, nb) {
+  // kelompokkan per kelas warna → satu path per kelas
+  const groups = []; for (let b = 0; b < nb; b++) groups.push([]);
+  list.forEach(e => { groups[e[1]].push(e[0]); });
+  const hc = m.cs / 2;
+  for (let b = 0; b < nb; b++) {
+    const g = groups[b]; if (!g.length) continue;
+    const col = styleFor(b); ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    for (let k = 0; k < g.length; k++) {
+      const i = g[k], x = m.x0 + ((i % m.nx) + 0.5) * m.cs, y = m.y0 + (((i / m.nx) | 0) + 0.5) * m.cs, zz = z == null ? m.floor[i] : z;
+      dxfaP(pr, x - hc, y - hc, zz); ctx.moveTo(dxfaPX, dxfaPY);
+      dxfaP(pr, x + hc, y - hc, zz); ctx.lineTo(dxfaPX, dxfaPY);
+      dxfaP(pr, x + hc, y + hc, zz); ctx.lineTo(dxfaPX, dxfaPY);
+      dxfaP(pr, x - hc, y + hc, zz); ctx.lineTo(dxfaPX, dxfaPY);
+      ctx.closePath();
+    }
+    ctx.fill(); ctx.stroke();
+  }
+}
+/* palet kecepatan ala FLOW-3D: biru tua → biru → hijau-tosca → hijau → kuning → merah */
+const DXFA_CM = [[0, 24, 52, 170], [0.22, 20, 140, 235], [0.42, 40, 205, 170], [0.62, 130, 222, 70], [0.82, 250, 212, 40], [1, 236, 62, 32]];
+let dxfaLutC = null;
+function dxfaLUT() {
+  if (dxfaLutC) return dxfaLutC;
+  const L = new Uint8Array(256 * 3);
+  for (let k = 0; k < 256; k++) {
+    const t = k / 255; let q = 1; while (q < DXFA_CM.length - 1 && t > DXFA_CM[q][0]) q++;
+    const a = DXFA_CM[q - 1], b = DXFA_CM[q], u = Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0])));
+    for (let c = 0; c < 3; c++) L[k * 3 + c] = Math.round(a[1 + c] + (b[1 + c] - a[1 + c]) * u);
+  }
+  return (dxfaLutC = L);
+}
+/* citra permukaan air (1 piksel = 1 sel grid) → digambar dengan transformasi affine + interpolasi bilinear = halus, bukan kotak-kotak */
+function dxfaSpeedS(m) {   // kecepatan permukaan, dihaluskan 2× (rata-rata 3×3 sel berair) agar tidak kotak-kotak
+  if (m.spS) return m.spS;
+  const wl = m.wetList; let a = new Float32Array(m.N), b = new Float32Array(m.N);
+  for (let k = 0; k < wl.length; k++) { const i = wl[k]; a[i] = Math.hypot(m.ux[i], m.uy[i]); }
+  for (let r = 0; r < 2; r++) {
+    for (let k = 0; k < wl.length; k++) {
+      const i = wl[k]; let sum = 0, c = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const j = i + dy * m.nx + dx; if (m.wet[j]) { sum += a[j]; c++; } }
+      b[i] = sum / c;
+    }
+    const t = a; a = b; b = t;
+  }
+  return (m.spS = a);
+}
+function dxfaSurfImg(m, A) {
+  const mode = A.cmode || 'rich', nat = A.fstyle !== 'classic';
+  if (!m.imgC) { m.imgC = document.createElement('canvas'); m.imgC.width = m.nx; m.imgC.height = m.ny; m.imgD = m.imgC.getContext('2d').createImageData(m.nx, m.ny); m.imgKey = ''; }
+  const key = mode + '|' + (nat ? 'n' : 'c') + '|' + (m.fill < 1 ? m.lvKey : 'f');
+  if (mode !== 'turb' && m.imgKey === key) return;
+  const D = m.imgD.data, wl = m.wetList, W = m.wl; D.fill(0);
+  const shore = i => Math.max(0, Math.min(1, (m.zl - m.floor[i] - 0.02) / 0.5));   // tepi air menipis di talud
+  const fe = i => m.fill < 1 ? Math.max(0, Math.min(1, (m.front - m.dsn[i]) / 0.05)) : 1;   // ujung aliran yang sedang menjalar
+  if (mode === 'rich') {   // warna menurut kedalaman: tosca dangkal → biru tua dalam
+    let hmax = 0.1; for (let k = 0; k < wl.length; k++) if (m.h[wl[k]] > hmax) hmax = m.h[wl[k]];
+    const C = [[0, 150, 226, 214], [0.28, 70, 188, 205], [0.6, 24, 118, 178], [1, 6, 46, 104]], sS = nat ? dxfaSpeedS(m) : null;
+    for (let k = 0; k < wl.length; k++) {
+      const i = wl[k]; if (!W[i]) continue;
+      const dl = Math.min(m.h[i], m.zl - m.floor[i]), t = Math.min(1, Math.pow(Math.max(0, dl - 0.03) / (0.95 * hmax), 0.8)), p = i * 4;
+      let q = 1; while (q < 3 && t > C[q][0]) q++;
+      const a = C[q - 1], b = C[q], u = (t - a[0]) / (b[0] - a[0]);
+      let r = a[1] + (b[1] - a[1]) * u, g = a[2] + (b[2] - a[2]) * u, bl = a[3] + (b[3] - a[3]) * u;
+      if (nat) { const vv = Math.min(1, 1.1 * sS[i] / m.vmax); r += 44 * vv; g += 34 * vv; bl += 22 * vv; }   // aliran deras tampak lebih terang
+      D[p] = r; D[p + 1] = g; D[p + 2] = bl; D[p + 3] = (nat ? 190 * (0.3 + 0.7 * shore(i)) : 214) * fe(i);
+    }
+  } else if (mode !== 'turb') {
+    const lut = dxfaLUT(), sS = dxfaSpeedS(m);
+    for (let k = 0; k < wl.length; k++) {
+      const i = wl[k]; if (!W[i]) continue;
+      const t = Math.min(1, 1.143 * sS[i] / m.vmax), o = Math.round(t * 255) * 3, p = i * 4, al = (nat ? 150 * (0.35 + 0.65 * shore(i)) : 150) * fe(i);
+      if (mode === 'vel') { D[p] = lut[o]; D[p + 1] = lut[o + 1]; D[p + 2] = lut[o + 2]; D[p + 3] = al; }
+      else { D[p] = 38 + 60 * t; D[p + 1] = 128 + 70 * t; D[p + 2] = 205 + 30 * t; D[p + 3] = al; }   // air: biru, sedikit lebih terang bila deras
+    }
+  } else {
+    for (let k = 0; k < wl.length; k++) { const i = wl[k]; if (!W[i]) continue; const t = Math.min(1, m.conc[i]), p = i * 4; D[p] = 20 + 130 * t; D[p + 1] = 140 - 42 * t; D[p + 2] = 235 - 185 * t; D[p + 3] = 255 * (0.5 + 0.25 * t); }
+  }
+  m.imgC.getContext('2d').putImageData(m.imgD, 0, 0); m.imgKey = key;
+}
+/* riak air: gelombang searah τ (waktu tempuh) → merambat mengikuti aliran, ditambah buih di inlet */
+function dxfaRippleDraw(c, pr, m, S, A) {
+  const f = m.rpF || (m.rpF = (m.nx * m.ny > 30000 ? 1 : 2)), W = m.nx * f, H = m.ny * f;
+  if (!m.rpC) { m.rpC = document.createElement('canvas'); m.rpC.width = W; m.rpC.height = H; m.rpD = m.rpC.getContext('2d').createImageData(W, H); m.rpN = -9; }
+  if (A.running !== false && (A.frame - m.rpN >= 2 || A.dirty)) {
+    m.rpN = A.frame;
+    const D = m.rpD.data, nx = m.nx, N = m.N, tau = m.tau, wet = m.wet, cs = m.cs, Tw = m.td / 26, tp = (S.vt || 0) / Tw, ra = A.fstyle === 'classic' ? 1 : 0.6, kk = 2 * Math.PI / (14 * cs), tq = A.frame * 0.02;
+    const fx0 = m.cI[0] - m.x0, fy0 = m.cI[1] - m.y0, fR = 0.05 * m.diag;
+    for (let py = 0; py < H; py++) {
+      const gy = (py + 0.5) / f - 0.5, iy = Math.floor(gy), ty = gy - iy, y = (py + 0.5) * cs / f;
+      for (let px = 0; px < W; px++) {
+        const p = (py * W + px) * 4, c0 = Math.floor((py + 0.5) / f) * nx + Math.floor((px + 0.5) / f);
+        if (!m.wl[c0]) { D[p + 3] = 0; continue; }
+        const gx = (px + 0.5) / f - 0.5, ix = Math.floor(gx), tx = gx - ix, x = (px + 0.5) * cs / f;
+        let tv = 0, sw = 0;
+        for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) { const j = (iy + b) * nx + ix + a; if (j >= 0 && j < N && wet[j]) { const w = (a ? tx : 1 - tx) * (b ? ty : 1 - ty); tv += tau[j] * w; sw += w; } }
+        const t = sw > 1e-6 ? tv / sw : tau[c0], ph = t / Tw - tp;
+        const n1 = 0.5 + 0.5 * Math.sin(x * kk * 0.8 + y * kk * 0.6 + 1.3 + tq), n2 = 0.5 + 0.5 * Math.sin(x * kk * 0.5 - y * kk * 0.9 - tq * 0.7);
+        const val = (0.65 * Math.sin(6.2832 * ph) + 0.35 * Math.sin(6.2832 * (ph * 2.3 + 0.35 * n1))) * (0.35 + 0.65 * n1 * (0.6 + 0.4 * n2));
+        let r = 255, g = 255, bl = 255, al = 0;
+        if (val > 0.22) al = (val - 0.22) / 0.78, al = al * al * 0.5 * ra;
+        else if (val < -0.3) { r = 0; g = 36; bl = 86; al = (-val - 0.3) * 0.3 * ra; }
+        const dd = Math.hypot(x - fx0, y - fy0);
+        if (dd < fR * 2.5) {   // buih turbulen di sekitar inlet
+          const fo = Math.exp(-dd / fR) * (0.25 + 0.75 * Math.abs(Math.sin(x * 2.7 / cs + tq * 3) * Math.sin(y * 3.3 / cs - tq * 2.3)));
+          if (fo * 0.7 > al) { r = g = bl = 255; al = fo * 0.7; }
+        }
+        D[p] = r; D[p + 1] = g; D[p + 2] = bl; D[p + 3] = al * 255;
+      }
+    }
+    m.rpC.getContext('2d').putImageData(m.rpD, 0, 0);
+  }
+  c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  { const k = pr.k, q = m.cs / f, xr = m.x0 - pr.cx, yr = m.y0 - pr.cy;
+    c.transform(k * q * pr.ca, -k * q * pr.cp * pr.sa, -k * q * pr.sa, -k * q * pr.cp * pr.ca,
+      pr.ox + k * (pr.ca * xr - pr.sa * yr), pr.oy - k * (pr.cp * (pr.sa * xr + pr.ca * yr) + (m.zl - pr.cz) * pr.zx * pr.sp));
+    c.drawImage(m.rpC, 0, 0); }
+  c.restore();
+  // kilau cahaya matahari yang berkedip di permukaan
+  if (!m.spk) { m.spk = []; const wl = m.wetList; for (let q = 0; q < 70; q++) { const i = wl[(Math.random() * wl.length) | 0]; m.spk.push([((i % m.nx) + Math.random()) * m.cs, (((i / m.nx) | 0) + Math.random()) * m.cs, Math.random() * 6.28, 1.2 + Math.random() * 2.2, i]); } }
+  if (A.running !== false) A.spt = performance.now() / 1000;
+  const tm = A.spt || 0; c.lineCap = 'round';
+  for (let q = 0; q < m.spk.length; q++) {
+    const e = m.spk[q], a = Math.pow(Math.max(0, Math.sin(tm * e[3] + e[2])), 8); if (a < 0.05 || !m.wl[e[4]]) continue;
+    dxfaP(pr, m.x0 + e[0], m.y0 + e[1], m.zl); const X = dxfaPX, Y = dxfaPY, L = 1.2 + 2 * a;
+    const gr = c.createRadialGradient(X, Y, 0, X, Y, L); gr.addColorStop(0, 'rgba(255,255,255,' + (0.8 * a).toFixed(2) + ')'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.beginPath(); c.ellipse(X, Y, L * 1.5, L * 0.7, 0, 0, 6.2832); c.fill();
+  }
+}
+/* uji tampak: titik di dalam air terlihat dari kamera hanya bila garis pandangnya menembus permukaan air (bukan terhalang talud) */
+function dxfaVisFn(pr, m) {
+  if (pr.cp < 0.12) return () => true;
+  const kz = -pr.zx * pr.sp / pr.cp, nx = m.nx, ny = m.ny, cs = m.cs, wl = m.wl, zw = m.zl;
+  return (x, y, z) => { const d1 = kz * (zw - z), a = Math.floor((x + d1 * pr.sa) / cs), b = Math.floor((y + d1 * pr.ca) / cs); return a >= 0 && b >= 0 && a < nx && b < ny && wl[b * nx + a] === 1; };
+}
+/* butiran: serpihan kecil bersudut acak (bukan bulatan) — gambar sebagai path, satu pass per kelas warna */
+function dxfaGrain(c, x, y, r, rv) {
+  const a = rv * 6.2832, co = Math.cos(a), si = Math.sin(a), rx = r * (0.85 + 0.5 * rv), ry = r * (0.5 + 0.3 * (1 - rv));
+  const ax = co * rx, ay = si * rx, bx = -si * ry, by = co * ry;
+  c.moveTo(x + ax + bx, y + ay + by); c.lineTo(x + ax - bx, y + ay - by); c.lineTo(x - ax - bx, y - ay - by); c.lineTo(x - ax + bx, y - ay + by); c.closePath();
+}
+let dxfaSpr = null;
+function dxfaSprite() {   // bintik kabut kekeruhan (gradien radial cokelat-keruh)
+  if (dxfaSpr) return dxfaSpr;
+  const c = document.createElement('canvas'); c.width = c.height = 48; const g = c.getContext('2d'), gr = g.createRadialGradient(24, 24, 0, 24, 24, 24);
+  gr.addColorStop(0, 'rgba(178,114,50,1)'); gr.addColorStop(0.45, 'rgba(178,114,50,0.38)'); gr.addColorStop(1, 'rgba(178,114,50,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 48, 48); return (dxfaSpr = c);
+}
+/* kepulan sedimen: medan konsentrasi partikel melayang → citra cokelat halus (makin pekat makin gelap), tanpa titik-titik */
+function dxfaPlumeDraw(c, pr, m, A, gain) {
+  if (!m.plC) { m.plC = document.createElement('canvas'); m.plC.width = m.nx; m.plC.height = m.ny; m.plD = m.plC.getContext('2d').createImageData(m.nx, m.ny); m.plN = -9; }
+  if (m.plN < 0 || A.dirty || (A.running !== false && A.frame - m.plN >= 3)) {
+    m.plN = A.frame; const D = m.plD.data, wl = m.wetList, W = m.wl; D.fill(0);
+    for (let k = 0; k < wl.length; k++) {
+      const i = wl[k]; if (!W[i]) continue;
+      const t = Math.pow(Math.min(1, m.conc[i] / 2.0), 0.8), p = i * 4;
+      D[p] = 208 - 92 * t; D[p + 1] = 162 - 92 * t; D[p + 2] = 98 - 70 * t; D[p + 3] = 235 * t;
+    }
+    m.plC.getContext('2d').putImageData(m.plD, 0, 0);
+  }
+  c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.globalAlpha = gain;
+  { const k = pr.k, cs = m.cs, xr = m.x0 - pr.cx, yr = m.y0 - pr.cy;
+    c.transform(k * cs * pr.ca, -k * cs * pr.cp * pr.sa, -k * cs * pr.sa, -k * cs * pr.cp * pr.ca,
+      pr.ox + k * (pr.ca * xr - pr.sa * yr), pr.oy - k * (pr.cp * (pr.sa * xr + pr.ca * yr) + (m.zl - pr.cz) * pr.zx * pr.sp));
+    c.drawImage(m.plC, 0, 0); }
+  c.restore();
+}
+let dxfaMud = null;
+function dxfaMudSprites() {   // lumpur: 3 tingkat warna (pasir muda → cokelat tua), tepi memudar halus
+  if (dxfaMud) return dxfaMud;
+  dxfaMud = [[196, 148, 86], [150, 98, 48], [102, 62, 28]].map(col => {
+    const c = document.createElement('canvas'); c.width = c.height = 40; const g = c.getContext('2d'), gr = g.createRadialGradient(20, 20, 0, 20, 20, 20);
+    gr.addColorStop(0, 'rgba(' + col + ',1)'); gr.addColorStop(0.55, 'rgba(' + col + ',0.55)'); gr.addColorStop(1, 'rgba(' + col + ',0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 40, 40); return c;
+  });
+  return dxfaMud;
+}
+const DXFA_GC = ['rgb(238,188,108)', 'rgb(196,128,60)', 'rgb(130,80,36)'];   // butiran: atas (terang) → dasar (gelap)
+function dxfaDrawLayer(ctx, pr, m, S, A, vis) {
+  dxfaFlushConc(m);
+  const wl = m.wetList;
+  m.hMound = null;
+  if (m.maxDep > 0) {   // endapan di dasar: GUNDUKAN lumpur (tinggi ∝ tebal endapan, dihaluskan), makin tebal makin gelap
+    const spr = dxfaMudSprites(), R = Math.max(2.5, pr.k * m.cs * 1.05), nx = m.nx, ny = m.ny, N = nx * ny;
+    let fmin = Infinity; for (let k = 0; k < wl.length; k++) fmin = Math.min(fmin, m.floor[wl[k]]);
+    const hm = Math.max(0.3, 0.3 * (m.zw - fmin));
+    const sm = m.depS && m.depS.length === N ? m.depS : (m.depS = new Float32Array(N)); sm.fill(0);
+    let mx = 0;
+    for (let k = 0; k < wl.length; k++) {
+      const i = wl[k], cx = i % nx, cy = (i / nx) | 0; let sum = 0, wsum = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const X = cx + dx, Y = cy + dy; if (X < 0 || Y < 0 || X >= nx || Y >= ny) continue; const j = Y * nx + X, w = (dx || dy) ? 1 : 2;
+        sum += m.dep[j] * w; wsum += w;
+      }
+      const v = sum / wsum; sm[i] = v; if (v > mx) mx = v;
+    }
+    const hz = new Float32Array(N); m.hMound = hz;
+    const items = [];
+    for (let k = 0; k < wl.length; k++) { const i = wl[k], d = sm[i]; if (!(d > 0.02)) continue; items.push(i); }
+    items.sort((p, q) => { const yp = (p / nx) | 0, yq = (q / nx) | 0; return yq - yp || (p % nx) - (q % nx); });
+    for (let t = 0; t < items.length; t++) {
+      const i = items[t], u = Math.sqrt(sm[i] / (mx || 1)), x = m.x0 + ((i % nx) + 0.5) * m.cs, y = m.y0 + (((i / nx) | 0) + 0.5) * m.cs;
+      const h = hm * u; hz[i] = h;
+      const lv = u > 0.66 ? 2 : u > 0.33 ? 1 : 0;
+      dxfaP(pr, x, y, m.floor[i]); ctx.globalAlpha = 0.2 + 0.45 * u;          // kaki gundukan (gelap, lebar)
+      ctx.drawImage(spr[Math.min(2, lv + 1)], dxfaPX - R * 1.15, dxfaPY - R * 1.15, 2.3 * R, 2.3 * R);
+      if (h > 0) { dxfaP(pr, x, y, m.floor[i] + h); ctx.globalAlpha = 0.35 + 0.5 * u;   // puncak (lebih terang, tersorot)
+        ctx.drawImage(spr[Math.max(0, lv - 1)], dxfaPX - R * 0.9, dxfaPY - R * 0.9, 1.8 * R, 1.8 * R); }
+    }
+    ctx.globalAlpha = 1;
+  }
+  // permukaan air (citra bilinear) pada muka air saat ini
+  dxfaSurfImg(m, A);
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  { const k = pr.k, cs = m.cs, xr = m.x0 - pr.cx, yr = m.y0 - pr.cy;
+    ctx.transform(k * cs * pr.ca, -k * cs * pr.cp * pr.sa, -k * cs * pr.sa, -k * cs * pr.cp * pr.ca,
+      pr.ox + k * (pr.ca * xr - pr.sa * yr), pr.oy - k * (pr.cp * (pr.sa * xr + pr.ca * yr) + (m.zl - pr.cz) * pr.zx * pr.sp));
+    ctx.drawImage(m.imgC, 0, 0); }
+  ctx.restore();
+  // partikel yang SUDAH MENGENDAP: butiran menumpuk di dasar kolam (kelas warna + tepi gelap agar terbaca jelas)
+  const n = S.nSp;
+  if (n) {
+    const gb = Math.max(0.8, Math.min(2.2, 0.11 * pr.k * m.cs)), pts = [];
+    for (let q = 0; q < n; q++) { const x = S.SX[q], y = S.SY[q], z = S.SZ[q]; if (!vis(x, y, z)) continue; let zz = z; if (m.hMound) { const ci = Math.floor(x / m.cs), cj = Math.floor(y / m.cs); if (ci >= 0 && cj >= 0 && ci < m.nx && cj < m.ny) zz += m.hMound[cj * m.nx + ci] * 0.9; }
+      dxfaP(pr, m.x0 + x, m.y0 + y, zz); pts.push(dxfaPX, dxfaPY, q); }
+    const np = pts.length / 3;
+    ctx.fillStyle = 'rgba(46,22,6,0.6)'; ctx.beginPath();
+    for (let k = 0; k < np; k++) dxfaGrain(ctx, pts[k * 3], pts[k * 3 + 1], gb * 1.3, ((pts[k * 3 + 2] * 0.61803) % 1));
+    ctx.fill();
+    for (let cl = 0; cl < 3; cl++) {
+      ctx.fillStyle = ['rgb(176,120,60)', 'rgb(132,84,40)', 'rgb(96,58,26)'][cl]; ctx.beginPath();
+      for (let k = 0; k < np; k++) { if (pts[k * 3 + 2] % 3 !== cl) continue; dxfaGrain(ctx, pts[k * 3], pts[k * 3 + 1], gb, ((pts[k * 3 + 2] * 0.61803) % 1)); }
+      ctx.fill();
+    }
+  }
+}
+function dxfaHalo(ctx, txt, x, y, col) { ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.strokeText(txt, x, y); ctx.fillStyle = col; ctx.fillText(txt, x, y); }
+function dxfaDraw(v, e) {
+  const A = v.anim, m = A.m, S = A.S, svg = e.svg, cvs = e.cvs;
+  const br = svg.getBoundingClientRect(), w = Math.round(br.width), hgt = Math.round(br.height); if (!w || !hgt) return;   // elemen SVG tidak punya offsetWidth
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (A.cw !== w || A.ch !== hgt || A.dpr !== dpr) {
+    A.cw = w; A.ch = hgt; A.dpr = dpr;
+    cvs.style.width = w + 'px'; cvs.style.height = hgt + 'px'; cvs.width = Math.round(w * dpr); cvs.height = Math.round(hgt * dpr);
+    A.layer = A.layer || document.createElement('canvas'); A.layer.width = cvs.width; A.layer.height = cvs.height; A.dirty = true;
+  }
+  const vb = svg.viewBox.baseVal, VW = vb.width || DXF_W, VH = vb.height || DXF_H, rw = svg.clientWidth || (br.width - 2), rh = svg.clientHeight || (br.height - 2), s = Math.min(rw / VW, rh / VH) || 1;
+  const T = [s * dpr, 0, 0, s * dpr, ((svg.clientLeft || 1) + (rw - VW * s) / 2) * dpr, ((svg.clientTop || 1) + (rh - VH * s) / 2) * dpr];
+  A.T = T; A.sc = s;
+  const key = [v.az, v.ph, v.zoom, v.px, v.py, v.zex, w, hgt].join('|');
+  const pr = dxfaProj(v), plotH = DXF_H - DXF_TOP - DXF_BOT;
+  if (A.dirty || key !== A.layerKey || (A.running && (A.frame % 5 === 0 || m.fill < 1))) {
+    const lc = A.layer.getContext('2d'); lc.setTransform(1, 0, 0, 1, 0, 0); lc.clearRect(0, 0, A.layer.width, A.layer.height);
+    lc.setTransform(T[0], 0, 0, T[3], T[4], T[5]); lc.save(); lc.beginPath(); lc.rect(0, DXF_TOP, DXF_W, plotH); lc.clip();
+    dxfaDrawLayer(lc, pr, m, S, A, dxfaVisFn(pr, m)); lc.restore(); A.layerKey = key; A.dirty = false;
+  }
+  const c = cvs.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cvs.width, cvs.height);
+  c.drawImage(A.layer, 0, 0);
+  c.setTransform(T[0], 0, 0, T[3], T[4], T[5]); c.save(); c.beginPath(); c.rect(0, DXF_TOP, DXF_W, plotH); c.clip();
+  {
+    const vis = dxfaVisFn(pr, m), TL = DXFA.TL, n = S.n, zw = m.zl, rich = (A.cmode || 'rich') === 'rich';
+    if (rich) dxfaRippleDraw(c, pr, m, S, A);
+    // riak di inlet (memancar keluar) & outlet (tersedot masuk)
+    { if (A.running !== false) A.rph = (performance.now() / 2200) % 1; const ph = A.rph || 0, R0 = 0.055 * m.diag;
+      const ring = (px, py, col, inward) => {
+        for (let k = 0; k < 3; k++) {
+          const u = (ph + k / 3) % 1, r = (inward ? 1 - u : u) * R0 + 0.4 * m.cs, al = 0.6 * (inward ? u : 1 - u);
+          c.beginPath();
+          for (let q = 0; q <= 28; q++) { const t = q / 28 * 6.2832; dxfaP(pr, px + Math.cos(t) * r, py + Math.sin(t) * r, zw); q ? c.lineTo(dxfaPX, dxfaPY) : c.moveTo(dxfaPX, dxfaPY); }
+          c.strokeStyle = col.replace('A', al.toFixed(2)); c.lineWidth = 1.3; c.stroke();
+        }
+      };
+      ring(m.cI[0], m.cI[1], 'rgba(255,255,255,A)', false); ring(m.cO[0], m.cO[1], 'rgba(255,255,255,A)', true); }
+    // proyeksi kepala + jejak tiap partikel
+    if (!A.pj || A.pj.length < S.cap * TL * 2) { A.pj = new Float32Array(S.cap * TL * 2); A.pv = new Uint8Array(S.cap); }
+    const PJ = A.pj, PV = A.pv, th0 = S.th;
+    for (let i = 0; i < n; i++) {
+      PV[i] = vis(S.X[i], S.Y[i], S.Z[i]) ? 1 : 0; if (!PV[i]) continue;
+      const o = i * TL * 2;
+      dxfaP(pr, m.x0 + S.X[i], m.y0 + S.Y[i], S.Z[i]); PJ[o] = dxfaPX; PJ[o + 1] = dxfaPY;
+      for (let q = 1; q < TL; q++) { const oo = (i * TL + ((th0 - (q - 1) + TL * 2) % TL)) * 3; dxfaP(pr, m.x0 + S.TRL[oo], m.y0 + S.TRL[oo + 1], S.TRL[oo + 2]); PJ[o + q * 2] = dxfaPX; PJ[o + q * 2 + 1] = dxfaPY; }
+    }
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    const trail = (kind, nseg, rgb, a0, w0, w1) => {   // jejak memudar ke belakang, meruncing
+      for (let q = nseg - 1; q >= 0; q--) {
+        const f = 1 - q / nseg; c.beginPath();
+        for (let i = 0; i < n; i++) { if (!PV[i] || S.K[i] !== kind) continue; const o = i * TL * 2 + q * 2; c.moveTo(PJ[o], PJ[o + 1]); c.lineTo(PJ[o + 2], PJ[o + 3]); }
+        c.strokeStyle = 'rgba(' + rgb + ',' + (a0 * (0.1 + 0.9 * f * f)).toFixed(3) + ')'; c.lineWidth = w0 + (w1 - w0) * f; c.stroke();
+      }
+    };
+    const natF = A.fstyle !== 'classic', pm = A.pmode || 'plume';
+    const trail2 = (kind, nseg, rgb, a0, w0, w1, lo, hi) => {   // garis arus: kelas kecepatan (cepat = lebih terang & tebal)
+      for (let q = nseg - 1; q >= 0; q--) {
+        const f = 1 - q / nseg; let any = false; c.beginPath();
+        for (let i = 0; i < n; i++) { if (!PV[i] || S.K[i] !== kind) continue; const sp = S.SP[i]; if (sp < lo || sp >= hi) continue; const o = i * TL * 2 + q * 2; c.moveTo(PJ[o], PJ[o + 1]); c.lineTo(PJ[o + 2], PJ[o + 3]); any = true; }
+        if (!any) continue;
+        c.strokeStyle = 'rgba(' + rgb + ',' + (a0 * (0.05 + 0.95 * f * f)).toFixed(3) + ')'; c.lineWidth = w0 + (w1 - w0) * f; c.stroke();
+      }
+    };
+    if (natF) { trail2(1, TL - 1, '176,218,248', rich ? 0.28 : 0.46, 0.25, 0.8, 0, 0.45); trail2(1, TL - 1, '248,253,255', rich ? 0.42 : 0.64, 0.3, 1.2, 0.45, 99); }
+    else trail(1, TL - 1, '235,248,255', rich ? 0.36 : 0.6, 0.3, 1.0);      // garis alir (arah aliran air) — tipis, tanpa titik kepala
+    const gb = Math.max(1.0, Math.min(3.0, 0.15 * pr.k * m.cs));
+    if (pm === 'dot') {   // gaya klasik: titik bulat oranye
+      trail(0, 5, '60,30,10', 0.5, 0.5, 1.2);
+      for (let pass = 0; pass < 2; pass++) {
+        c.fillStyle = pass ? 'rgb(232,128,34)' : 'rgb(40,18,6)'; const h2 = pass ? 1.25 : 1.95; c.beginPath();
+        for (let i = 0; i < n; i++) { if (!PV[i] || S.K[i] !== 0) continue; const o = i * TL * 2; c.moveTo(PJ[o] + h2, PJ[o + 1]); c.arc(PJ[o], PJ[o + 1], h2, 0, 6.2832); }
+        c.fill();
+      }
+    } else {
+      const cls = new Uint8Array(n), fl = m.floor, hh = m.h;   // kelas kedalaman: 0 = dekat permukaan (terang) … 2 = dekat dasar (gelap)
+      for (let i = 0; i < n; i++) { if (!PV[i] || S.K[i]) continue; const cc = Math.floor(S.Y[i] / m.cs) * m.nx + Math.floor(S.X[i] / m.cs), zt = (S.Z[i] - fl[cc]) / Math.max(0.05, Math.min(hh[cc], m.zl - fl[cc])); cls[i] = zt > 0.66 ? 0 : zt > 0.33 ? 1 : 2; }
+      const dust = (nseg, w, a0) => {   // goresan pendek searah aliran (tanpa kepala bulat), warna menurut kedalaman
+        c.lineCap = 'butt';
+        for (let k = 0; k < 3; k++) {
+          const col = ['240,192,112', '194,126,58', '128,78,34'][k];
+          for (let q = nseg - 1; q >= 0; q--) {
+            const f = 1 - q / nseg; let any = false; c.beginPath();
+            for (let i = 0; i < n; i++) { if (!PV[i] || S.K[i] || cls[i] !== k) continue; const o = i * TL * 2 + q * 2; c.moveTo(PJ[o], PJ[o + 1]); c.lineTo(PJ[o + 2], PJ[o + 3]); any = true; }
+            if (!any) continue;
+            c.strokeStyle = 'rgba(' + col + ',' + (a0 * (0.25 + 0.75 * f)).toFixed(3) + ')'; c.lineWidth = w * (0.45 + 0.55 * f) + 0.15; c.stroke();
+          }
+        }
+        c.lineCap = 'round';
+      };
+      if (pm === 'plume') { dxfaPlumeDraw(c, pr, m, A, 1); dust(3, 1.0, 0.6); }
+      else if (pm === 'dust') { dxfaPlumeDraw(c, pr, m, A, 0.5); dust(6, 1.35, 0.85); }
+      else if (pm === 'streak') { trail(0, TL - 1, '170,106,44', 0.6, 0.5, 1.5); }
+      else {   // 'grain': serpihan bersudut + kabut tipis
+        trail(0, 4, '110,66,26', 0.32, 0.4, 0.9);
+        const spr = dxfaSprite(), R = gb * 5.5; c.globalAlpha = 0.09;
+        for (let i = 0; i < n; i++) { if (!PV[i] || S.K[i]) continue; const o = i * TL * 2; c.drawImage(spr, PJ[o] - R, PJ[o + 1] - R, 2 * R, 2 * R); }
+        c.globalAlpha = 1;
+        c.fillStyle = 'rgba(44,20,6,0.55)'; c.beginPath();
+        for (let i = 0; i < n; i++) { if (!PV[i] || S.K[i]) continue; const o = i * TL * 2; dxfaGrain(c, PJ[o], PJ[o + 1], gb * 1.45, S.RV[i]); }
+        c.fill();
+        for (let k = 0; k < 3; k++) {
+          c.fillStyle = DXFA_GC[k]; c.beginPath();
+          for (let i = 0; i < n; i++) { if (!PV[i] || S.K[i] || cls[i] !== k) continue; const o = i * TL * 2; dxfaGrain(c, PJ[o], PJ[o + 1], gb * 1.1, S.RV[i]); }
+          c.fill();
+        }
+      }
+    }
+    // legenda warna air
+    { const lx = 8, mode = A.cmode || 'rich', vel = mode === 'vel';
+      let ky = DXF_TOP + 28;
+      if (mode === 'vel' || mode === 'turb') {
+        const ly = DXF_TOP + 34, lw = 118, lh = 8, g = c.createLinearGradient(lx, 0, lx + lw, 0), lut = dxfaLUT();
+        if (vel) for (let k = 0; k <= 6; k++) { const o = Math.round(k / 6 * 255) * 3; g.addColorStop(k / 6, `rgb(${lut[o]},${lut[o + 1]},${lut[o + 2]})`); }
+        else { g.addColorStop(0, 'rgb(20,140,235)'); g.addColorStop(1, 'rgb(150,98,50)'); }
+        c.font = '600 9px Inter, Segoe UI, system-ui, sans-serif'; c.textBaseline = 'bottom'; c.textAlign = 'left';
+        dxfaHalo(c, vel ? 'Warna air = kecepatan' : 'Warna air = kekeruhan', lx, ly - 2, '#0b3d5c');
+        c.fillStyle = g; c.fillRect(lx, ly, lw, lh); c.strokeStyle = 'rgba(0,0,0,0.35)'; c.lineWidth = 0.6; c.strokeRect(lx, ly, lw, lh);
+        c.textBaseline = 'top'; dxfaHalo(c, vel ? '0' : 'jernih', lx, ly + lh + 2, '#0b3d5c');
+        c.textAlign = 'right'; dxfaHalo(c, vel ? dxfaFmt(m.vmax * 1000, 2) + ' mm/dtk' : 'keruh', lx + lw, ly + lh + 2, '#0b3d5c'); c.textAlign = 'left';
+        ky = ly + lh + 18;
+      }
+      // kunci: apa yang dimaksud tiap warna
+      c.font = '600 9.5px Inter, Segoe UI, system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
+      c.fillStyle = 'rgba(255,255,255,0.78)'; c.fillRect(lx - 4, ky - 3, 190, 50); c.strokeStyle = 'rgba(0,0,0,0.2)'; c.lineWidth = 0.6; c.strokeRect(lx - 4, ky - 3, 190, 50);
+      c.fillStyle = 'rgb(70,150,215)'; c.fillRect(lx, ky + 4, 12, 8); c.strokeStyle = 'rgba(235,248,255,0.95)'; c.lineWidth = 1; c.beginPath(); c.moveTo(lx + 1, ky + 8); c.lineTo(lx + 11, ky + 8); c.stroke();
+      c.fillStyle = '#0b3d5c'; c.fillText((mode === 'rich' ? 'Air (riak & garis putih = arah aliran)' : 'Air (garis putih = arah aliran)'), lx + 18, ky + 8);
+      if (pm === 'dot') { c.fillStyle = 'rgb(40,18,6)'; c.fillRect(lx + 2, ky + 20 - 3, 8, 8); c.fillStyle = 'rgb(232,128,34)'; c.fillRect(lx + 3.4, ky + 20 - 1.6, 5.2, 5.2); }
+      else { c.fillStyle = 'rgba(44,20,6,0.8)'; c.fillRect(lx + 1.5, ky + 17.5, 9, 6); c.fillStyle = DXFA_GC[0]; c.fillRect(lx + 2.7, ky + 18.6, 6.6, 3.8); }
+      c.fillStyle = '#0b3d5c'; c.fillText('Partikel polutan melayang', lx + 18, ky + 21);
+      if (pm === 'dot') { c.fillStyle = '#241104'; c.fillRect(lx + 2.5, ky + 34 - 2.5, 7, 7); } else { c.fillStyle = 'rgba(44,20,6,0.8)'; c.fillRect(lx + 1.5, ky + 31.5, 9, 6); c.fillStyle = DXFA_GC[2]; c.fillRect(lx + 2.7, ky + 32.6, 6.6, 3.8); }
+      c.fillStyle = '#0b3d5c'; c.fillText('Polutan sudah mengendap (dasar)', lx + 18, ky + 35); }
+  }
+  c.font = '600 11px Inter, Segoe UI, system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'top';
+  dxfaHalo(c, (m.fill < 1 ? 'Mengisi kolam ' + dxfaFmt(m.fill * 100, 0) + '%' : (A.running !== false ? 'Berjalan' : 'Dijeda')) + '  ·  t = ' + dxfaDur((S.t0 || 0) + S.tReal) + '  ·  partikel ' + S.n, 8, DXF_TOP + 4, '#0b5c8a');
+  // inlet (pancuran masuk) & outlet
+  const lw = Math.max(2, Math.min(9, 2 + 2.2 * Math.log10(1 + m.Qs * 10))), L = 0.07 * m.diag, tt = (performance.now() / 1000) % 1;
+  const arrow = (px, py, dx, dy, col, label, inflow) => {
+    dxfaP(pr, px, py, m.zl + 0.3); const bx = dxfaPX, by = dxfaPY;
+    const a = inflow ? [px - dx * L, py - dy * L] : [px, py], b = inflow ? [px, py] : [px + dx * L, py + dy * L];
+    dxfaP(pr, a[0], a[1], m.zl + 0.3); const ax = dxfaPX, ay = dxfaPY; dxfaP(pr, b[0], b[1], m.zl + 0.3); const ex = dxfaPX, ey = dxfaPY;
+    c.lineCap = 'round'; c.strokeStyle = col; c.lineWidth = lw; c.setLineDash([7, 5]); c.lineDashOffset = -tt * 12 * (A.running !== false ? 1 : 0);
+    c.beginPath(); c.moveTo(ax, ay); c.lineTo(ex, ey); c.stroke(); c.setLineDash([]);
+    const ang = Math.atan2(ey - ay, ex - ax), hs = 5 + lw;
+    c.fillStyle = col; c.beginPath(); c.moveTo(ex + Math.cos(ang) * hs * 0.6, ey + Math.sin(ang) * hs * 0.6);
+    c.lineTo(ex - Math.cos(ang) * hs + Math.sin(ang) * hs * 0.7, ey - Math.sin(ang) * hs - Math.cos(ang) * hs * 0.7);
+    c.lineTo(ex - Math.cos(ang) * hs - Math.sin(ang) * hs * 0.7, ey - Math.sin(ang) * hs + Math.cos(ang) * hs * 0.7); c.closePath(); c.fill();
+    c.font = '600 11px Inter, Segoe UI, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'bottom'; dxfaHalo(c, label, inflow ? ax : ex, (inflow ? ay : ey) - 6, col);
+    c.beginPath(); c.arc(bx, by, 3.2, 0, 6.2832); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = col; c.stroke();
+  };
+  arrow(m.cI[0], m.cI[1], m.inDir[0], m.inDir[1], '#1683b8', 'INLET  Q = ' + dxfaFmt(m.Qs, 3) + ' m³/dtk', true);
+  arrow(m.cO[0], m.cO[1], m.outDir[0], m.outDir[1], '#0f7d5a', 'OUTLET', false);
+  c.restore();
+}
+
+/* pilih inlet / outlet dengan klik pada kolam */
+function dxfaHookPick(v) {
+  const A = v.anim; if (A.hooked) return;
+  const svg = dxfaEls(v).svg; if (!svg) return; A.hooked = true;
+  let sx = 0, sy = 0;
+  svg.addEventListener('pointerdown', ev => { sx = ev.clientX; sy = ev.clientY; }, true);
+  svg.addEventListener('pointerup', ev => {
+    if (!A.on || !A.pick || !A.m || Math.hypot(ev.clientX - sx, ev.clientY - sy) > 4) return;
+    const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, VW = vb.width || DXF_W, VH = vb.height || DXF_H, s = Math.min(r.width / VW, r.height / VH) || 1;
+    const ux = (ev.clientX - r.left - (r.width - VW * s) / 2) / s, uy = (ev.clientY - r.top - (r.height - VH * s) / 2) / s;
+    const m = A.m, pr = dxfaProj(v); let bd = Infinity, bi = -1;
+    for (let k = 0; k < m.wetList.length; k++) {
+      const i = m.wetList[k]; dxfaP(pr, m.x0 + ((i % m.nx) + 0.5) * m.cs, m.y0 + (((i / m.nx) | 0) + 0.5) * m.cs, m.zw);
+      const dd = (dxfaPX - ux) * (dxfaPX - ux) + (dxfaPY - uy) * (dxfaPY - uy); if (dd < bd) { bd = dd; bi = i; }
+    }
+    if (bi < 0 || bd > 30 * 30) { dxfaSetStat(v, dxfaMsg('warn', 'Klik tepat pada badan air kolam untuk menentukan titik ' + (A.pick === 'in' ? 'inlet' : 'outlet') + '.')); return; }
+    const pt = [m.x0 + ((bi % m.nx) + 0.5) * m.cs, m.y0 + (((bi / m.nx) | 0) + 0.5) * m.cs];
+    const io = { in: A.pick === 'in' ? pt : m.cI.slice(), out: A.pick === 'out' ? pt : m.cO.slice() };
+    A.pick = null; svg.style.cursor = 'grab'; dxfaMarkPickBtns(v); dxfaSetIO(v, io); dxfaRebuild(v);
+  });
+}
+function dxfaMarkPickBtns(v) {
+  const e = dxfaEls(v), A = v.anim;
+  if (!e.panel) return;
+  e.panel.querySelectorAll('[data-abtn="pickin"]').forEach(b => b.classList.toggle('on', A.pick === 'in'));
+  e.panel.querySelectorAll('[data-abtn="pickout"]').forEach(b => b.classList.toggle('on', A.pick === 'out'));
+}
+function dxfaSetIO(v, io) {
+  const A = v.anim, c = dxfaCtx(v); A.cx_io = io;
+  if (c) { if (io) c.r.animIO = io; else delete c.r.animIO; try { if (typeof scheduleSave === 'function') scheduleSave(); } catch (e) {} }
+}
+function dxfAnimCmd(id, cmd, val) {
+  const v = window._dxfV[id]; if (!v || !v.anim) return; const A = v.anim, e = dxfaEls(v);
+  if (cmd === 'play') { A.running = (A.running === false); const b = e.panel && e.panel.querySelector('[data-abtn="play"]'); if (b) b.innerHTML = dxfaPlayHTML(!!A.running); }
+  else if (cmd === 'restart') dxfaRebuild(v);
+  else if (cmd === 'speed') { A.speed = +val || 1; const l = e.panel && e.panel.querySelector('[data-aspd]'); if (l) l.textContent = '×' + A.speed; }
+  else if (cmd === 'dp') { A.dpSel = val; dxfaRebuild(v); }
+  else if (cmd === 'cm') { A.cmode = val; A.dirty = true; }
+  else if (cmd === 'fs') { A.fstyle = val; A.dirty = true; if (A.m) A.m.imgKey = ''; }
+  else if (cmd === 'ps') { A.pmode = val; A.dirty = true; }
+  else if (cmd === 'sx') { A.sx = +val || 1; }
+  else if (cmd === 'skip' && A.m && A.m.fill < 1) { dxfaSetFill(A.m, 1); dxfaSeed(A.m, A.S, DXFA.SEEDN); A.dirty = true; }
+  else if (cmd === 'q') { const q = parseID(val); A.Qov = (q > 0) ? q : 0; dxfaRebuild(v); }
+  else if (cmd === 'pickin' || cmd === 'pickout') {
+    const k = cmd === 'pickin' ? 'in' : 'out'; A.pick = A.pick === k ? null : k;
+    if (e.svg) e.svg.style.cursor = A.pick ? 'crosshair' : 'grab'; dxfaMarkPickBtns(v);
+    if (A.pick) dxfaSetStat(v, dxfaMsg('info', 'Klik titik pada kolam untuk menentukan ' + (k === 'in' ? 'inlet' : 'outlet') + '.'));
+  }
+  else if (cmd === 'swap' && A.m) { dxfaSetIO(v, { in: A.m.cO.slice(), out: A.m.cI.slice() }); dxfaRebuild(v); }
+  else if (cmd === 'auto') { dxfaSetIO(v, null); dxfaRebuild(v); }
+}
+
 
 /* ── 6. HTML tabel interval ── */
 /* ── Gaya input editable untuk tabel DXF ── */
@@ -34606,7 +35641,7 @@ function rpDxfRenderResult(uid) {
   const grandTotal = list.reduce((s,r)=>s+(r.totalVol||0), 0);
 
   const cardsHtml = list.map((r, idx) => {
-    const svgStr = r.contours ? dxfPreviewSVG(r.contours, r.elevs, r.areas) : '';
+    const svgStr = r.contours ? dxfPreviewSVG(r.contours, r.elevs, r.areas, { kind: 'rp', uid, idx }) : '';
     const tableStr = dxfIntervalTableHTML(r.intervals, r.totalVol, `${uid}-${idx}`);
     const ivs = r.intervals;
     const htTotal = ivs.length ? (ivs[ivs.length-1].z2 - ivs[0].z1).toFixed(1) : '—';
@@ -34862,7 +35897,7 @@ function spDxfRenderResult(uid) {
   const grandTotal = list.reduce((s,r)=>s+(r.totalVol||0), 0);
 
   const cardsHtml = list.map((r, idx) => {
-    const svgStr = r.contours ? dxfPreviewSVG(r.contours, r.elevs, r.areas) : '';
+    const svgStr = r.contours ? dxfPreviewSVG(r.contours, r.elevs, r.areas, { kind: 'sp', uid, idx }) : '';
     const tableStr = dxfIntervalTableHTML(r.intervals, r.totalVol, `sp${uid}-${idx}`);
     const ivs = r.intervals;
     const htTotal = ivs.length ? (ivs[ivs.length-1].z2 - ivs[0].z1).toFixed(1) : '—';
