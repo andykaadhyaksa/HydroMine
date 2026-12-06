@@ -4208,6 +4208,126 @@ i.kn{display:inline-flex;align-items:center;justify-content:center;min-width:1.4
 .ki-cube{--ki:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 16V8l-9-5-9 5v8l9 5zM3.3 7 12 12l8.7-5M12 22V12'/%3E%3C/svg%3E")}
 .ki-sun{--ki:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41'/%3E%3C/svg%3E")}
 .ki-truck{--ki:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 4h14v12H1zM15 9h4l3 3v4h-7M5.5 21a2 2 0 1 0 0-4a2 2 0 0 0 0 4zM18.5 21a2 2 0 1 0 0-4a2 2 0 0 0 0 4z'/%3E%3C/svg%3E")}</style>
+<style id="rm-css">
+/* ═══ Rainfall Analysis — pemilih modul (v135) ═══ */
+#page-rainfall:not([data-rm="1"]) > .page-header .eva-wiz-tabs,
+#page-rainfall:not([data-rm="1"]) > .eva-wiz-step { display:none !important; }
+#page-rainfall[data-rm="1"] > .rm-panel:not(#rm-p1) { display:none; }
+#page-rainfall > .rm-panel { display:none; }
+#page-rainfall[data-rm="1"] > #rm-p1, #page-rainfall[data-rm="2"] > #rm-p2, #page-rainfall[data-rm="3"] > #rm-p3,
+#page-rainfall[data-rm="4"] > #rm-p4, #page-rainfall[data-rm="5"] > #rm-p5 { display:block; }
+.rm-modbar { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin:0 0 14px; }
+.rm-mod { position:relative; text-align:left !important; align-items:stretch !important; justify-content:flex-start !important; border:1px solid var(--border); background:var(--card); color:var(--text); border-radius:6px; padding:10px 12px 10px; cursor:pointer; font-family:var(--sans); display:flex; flex-direction:column; gap:6px; min-width:0; transition:border-color .15s, background .15s; }
+.rm-mod:hover { border-color:var(--blue); }
+.rm-mod.on { border-color:var(--blue); box-shadow:inset 0 -3px 0 var(--blue); }
+.rm-mod-h { display:flex; align-items:center; justify-content:flex-start; gap:8px; min-width:0; width:100%; }
+.rm-mod-n { flex:0 0 auto; width:20px; height:20px; border-radius:50%; border:1px solid var(--border); font-size:11px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; color:var(--muted); }
+.rm-mod.on .rm-mod-n { background:var(--blue); border-color:var(--blue); color:#fff; }
+.rm-mod-t { font-size:12.5px; font-weight:700; line-height:1.25; overflow:hidden; text-overflow:ellipsis; }
+.rm-mod-s { font-size:11px; color:var(--muted); line-height:1.35; }
+.rm-mod-ic { margin-left:auto; color:var(--muted); display:inline-flex; }
+.rm-mod.on .rm-mod-ic { color:var(--blue); }
+@media (max-width:1100px){ .rm-modbar { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (max-width:640px){ .rm-modbar { grid-template-columns:repeat(2,minmax(0,1fr)); } .rm-mod-s{display:none} }
+
+.rm-sub { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 12px; }
+.rm-sub-l { font-size:11.5px; font-weight:700; color:var(--muted); }
+.rm-tabs { display:inline-flex; border:1px solid var(--border); border-radius:5px; overflow:hidden; background:var(--card); }
+.rm-tabs button { border:0; background:transparent; color:var(--muted); padding:7px 14px; font:600 12px var(--sans); cursor:pointer; white-space:nowrap; }
+.rm-tabs button + button { border-left:1px solid var(--border); }
+.rm-tabs button.on { background:var(--blue); color:#fff; }
+.rm-tabs.sm button { padding:5px 10px; font-size:11.5px; }
+
+.rm-grid { display:grid; grid-template-columns:minmax(300px,380px) minmax(0,1fr); gap:14px; align-items:start; }
+.rm-grid > * { min-width:0; }
+@media (max-width:980px){ .rm-grid { grid-template-columns:minmax(0,1fr); } }
+.rm-col { display:flex; flex-direction:column; gap:14px; min-width:0; }
+.rm-card { background:var(--card); border:1px solid var(--border); border-radius:6px; padding:16px; min-width:0; }
+.rm-card > h3 { margin:0 0 12px; font:700 13px var(--sans); color:var(--text); display:flex; align-items:center; gap:8px; }
+.rm-card > h3 .rm-h-r { margin-left:auto; display:flex; gap:6px; align-items:center; font-weight:500; }
+.rm-card > h3::before { content:""; width:3px; height:14px; background:var(--blue); border-radius:1px; }
+.rm-f { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 10px; }
+.rm-f.c3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.rm-f.c1 { grid-template-columns:minmax(0,1fr); }
+.rm-f label { display:block; font-size:11px; color:var(--muted); font-weight:600; min-width:0; line-height:1.35; }
+.rm-f label > input, .rm-f label > select, .rm-f label > textarea { display:block; margin-top:4px; }
+.rm-f label.w2 { grid-column:span 2; }
+.rm-f label > span.u { font-weight:400; }
+.rm-f input, .rm-f select, .rm-ta { font:500 12.5px var(--sans); padding:6px 8px; border:1px solid var(--border); border-radius:4px; background:var(--bg-input, var(--card)); color:var(--text); width:100%; box-sizing:border-box; min-width:0; }
+.rm-f input:focus, .rm-f select:focus, .rm-ta:focus { outline:none; border-color:var(--blue); }
+.rm-f input.auto { border-style:dashed; }
+.rm-ta { font-size:12px; resize:vertical; min-height:70px; }
+.rm-sep { height:1px; background:var(--border); margin:12px 0; }
+.rm-note { font-size:11.5px; line-height:1.6; color:var(--muted); border-left:3px solid var(--border); padding:6px 10px; background:var(--bg2, transparent); border-radius:0 4px 4px 0; }
+.rm-note b { color:var(--text); }
+.rm-note.warn { border-left-color:#C9822B; }
+.rm-note.ref { border-left-color:var(--blue); }
+.rm-note + .rm-note { margin-top:8px; }
+.rm-btns { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.rm-btn { font:600 12px var(--sans); padding:6px 12px; border-radius:4px; cursor:pointer; border:1px solid var(--border); background:var(--card); color:var(--text); display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+.rm-btn:hover { border-color:var(--blue); color:var(--blue); }
+.rm-btn.pri { background:var(--blue); border-color:var(--blue); color:#fff; }
+.rm-btn.pri:hover { opacity:.9; color:#fff; }
+.rm-btn.sm { padding:4px 9px; font-size:11.5px; }
+.rm-btn svg { flex:0 0 auto; }
+
+.rm-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; }
+.rm-kpi { border:1px solid var(--border); border-radius:5px; padding:8px 10px; min-width:0; }
+.rm-kpi .k { font-size:11px; color:var(--muted); font-weight:600; }
+.rm-kpi .v { font-size:17px; font-weight:700; color:var(--text); margin-top:2px; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rm-kpi .v small { font-size:11px; font-weight:500; color:var(--muted); margin-left:3px; }
+.rm-kpi.hi { border-color:var(--blue); }
+.rm-kpi.hi .v { color:var(--blue); }
+
+.rm-tw { overflow:auto; max-width:100%; border:1px solid var(--border); border-radius:5px; }
+.rm-tw.h { max-height:340px; }
+table.rm-t { border-collapse:collapse; width:100%; font-size:11.5px; font-variant-numeric:tabular-nums; }
+table.rm-t th { position:sticky; top:0; background:var(--bg-secondary, var(--card)); color:var(--muted); font-weight:700; text-align:right; padding:6px 8px; border-bottom:1px solid var(--border); white-space:nowrap; z-index:1; }
+table.rm-t td { padding:5px 8px; text-align:right; border-bottom:1px solid var(--border); color:var(--text); white-space:nowrap; }
+table.rm-t th:first-child, table.rm-t td:first-child { text-align:left; }
+table.rm-t td.l, table.rm-t th.l { text-align:left; }
+table.rm-t tr.sel td { background:rgba(72,184,230,.10); font-weight:700; }
+table.rm-t tr.click { cursor:pointer; }
+table.rm-t tr.click:hover td { background:rgba(72,184,230,.06); }
+table.rm-t td.res { font-weight:700; color:var(--blue); }
+table.rm-t td.fill { color:#C9822B; font-weight:700; }
+table.rm-t tfoot td { font-weight:700; border-top:1px solid var(--border); border-bottom:0; }
+table.rm-t input { width:68px; font:500 11.5px var(--sans); padding:3px 6px; border:1px solid var(--border); border-radius:3px; background:var(--bg-input, var(--card)); color:var(--text); text-align:right; }
+.rm-tag { display:inline-block; font-size:10.5px; font-weight:700; padding:1px 6px; border-radius:3px; border:1px solid; line-height:1.5; }
+.rm-tag.ok { color:#2E8B57; border-color:rgba(46,139,87,.45); }
+.rm-tag.no { color:#C0504D; border-color:rgba(192,80,77,.45); }
+.rm-tag.mid { color:#C9822B; border-color:rgba(201,130,43,.45); }
+.rm-chart { position:relative; width:100%; height:320px; }
+.rm-chart.tall { height:380px; }
+.rm-chart.short { height:240px; }
+.rm-steps { font-size:12px; line-height:1.75; color:var(--text); }
+.rm-steps .s { display:grid; grid-template-columns:22px minmax(0,1fr); gap:6px; padding:5px 0; border-bottom:1px dashed var(--border); }
+.rm-steps .s:last-child { border-bottom:0; }
+.rm-steps .s .i { color:var(--muted); font-weight:700; }
+.rm-steps .eq { font-family:var(--sans); color:var(--muted); }
+.rm-steps .eq b { color:var(--text); }
+.rm-steps .cl { font-size:10.5px; color:var(--blue); font-weight:600; margin-left:6px; white-space:nowrap; }
+details.rm-det { border:1px solid var(--border); border-radius:5px; padding:0; }
+details.rm-det > summary { cursor:pointer; padding:8px 12px; font-size:12px; font-weight:700; color:var(--text); list-style:none; display:flex; align-items:center; gap:8px; }
+details.rm-det > summary::-webkit-details-marker { display:none; }
+details.rm-det > summary::before { content:""; width:6px; height:6px; border-right:1.6px solid var(--muted); border-bottom:1.6px solid var(--muted); transform:rotate(-45deg); transition:transform .15s; }
+details.rm-det[open] > summary::before { transform:rotate(45deg); }
+details.rm-det > div { padding:0 12px 12px; }
+.rm-map { width:100%; aspect-ratio: 4 / 3; max-height:520px; border:1px solid var(--border); border-radius:5px; background:var(--bg2, transparent); display:block; }
+.rm-map text { font-family:var(--sans); }
+.rm-legend { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:11px; color:var(--muted); margin-top:8px; align-items:center; }
+.rm-legend i { display:inline-block; width:12px; height:12px; border-radius:2px; margin-right:5px; vertical-align:-2px; }
+.rm-empty { padding:26px 12px; text-align:center; color:var(--muted); font-size:12px; border:1px dashed var(--border); border-radius:5px; }
+.rm-inline { display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:11.5px; color:var(--muted); }
+.rm-inline select, .rm-inline input { font:500 12px var(--sans); padding:4px 8px; border:1px solid var(--border); border-radius:4px; background:var(--bg-input, var(--card)); color:var(--text); }
+.rm-chk { display:flex; gap:7px; align-items:flex-start; font-size:11.5px; color:var(--text); cursor:pointer; line-height:1.45; }
+.rm-chk input { margin-top:2px; }
+#rm-ms-host #ra-multi-wrap { display:block !important; }
+#rm-ms-host .ra-seg#rm-hide-seg { display:none; }
+.rm-ms-link { border:1px solid var(--border); border-radius:6px; padding:12px; font-size:12px; line-height:1.6; color:var(--text); }
+.rm-ms-link b { color:var(--blue); }
+.rm-note input { width:84px; font:500 11.5px var(--sans); padding:2px 6px; border:1px solid var(--border); border-radius:3px; background:var(--bg-input, var(--card)); color:var(--text); text-align:right; }
+</style>
 </head>
 <body>
 <div id="hm-boot" aria-hidden="true">
@@ -4485,7 +4605,7 @@ i.kn{display:inline-flex;align-items:center;justify-content:center;min-width:1.4
 <!-- ╔══════════════════════════════════════╗
      ║   PAGE 1 — RAINFALL ANALYSIS        ║
      ╚══════════════════════════════════════╝ -->
-<div class="page" id="page-rainfall">
+<div class="page" id="page-rainfall" data-rm="1">
 
   <div class="page-header has-stepper">
     <div>
@@ -4528,6 +4648,44 @@ i.kn{display:inline-flex;align-items:center;justify-content:center;min-width:1.4
       <span class="eva-wiz-label">Waktu Konsentrasi</span>
     </div>
   </div>
+  </div>
+
+
+  <!-- ══ PEMILIH MODUL ANALISIS (v135) ══ -->
+  <div class="rm-modbar" id="rm-modbar" role="tablist" aria-label="Modul analisis curah hujan">
+    <button type="button" class="rm-mod on" data-m="1" onclick="rmSetMod(1)" role="tab">
+      <span class="rm-mod-h"><span class="rm-mod-n">1</span><span class="rm-mod-t">Analisis Frekuensi</span><span class="rm-mod-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15c3-1 4-8 7-8s3 5 6 5"/></svg></span></span>
+      <span class="rm-mod-s">Gumbel, Normal, Log Normal, Log Pearson III</span>
+    </button>
+    <button type="button" class="rm-mod" data-m="2" onclick="rmSetMod(2)" role="tab">
+      <span class="rm-mod-h"><span class="rm-mod-n">2</span><span class="rm-mod-t">Debit Banjir Metode Empiris</span><span class="rm-mod-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17c3 0 3-2 6-2s3 2 6 2 3-2 6-2"/><path d="M12 3v9"/><path d="M8.5 8.5 12 12l3.5-3.5"/></svg></span></span>
+      <span class="rm-mod-s">Hasper, Weduwen, Melchior</span>
+    </button>
+    <button type="button" class="rm-mod" data-m="3" onclick="rmSetMod(3)" role="tab">
+      <span class="rm-mod-h"><span class="rm-mod-n">3</span><span class="rm-mod-t">Hidrograf Satuan Sintetis</span><span class="rm-mod-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 20c2-1 3-13 6-13 4 0 5 10 10 12"/></svg></span></span>
+      <span class="rm-mod-s">Snyder, Nakayasu, SCS</span>
+    </button>
+    <button type="button" class="rm-mod" data-m="4" onclick="rmSetMod(4)" role="tab">
+      <span class="rm-mod-h"><span class="rm-mod-n">4</span><span class="rm-mod-t">Analisis Curah Hujan Wilayah</span><span class="rm-mod-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5l6-2 6 2 4-1v15l-4 1-6-2-6 2-0-15z"/><path d="M10 3v15M16 5v15"/></svg></span></span>
+      <span class="rm-mod-s">Aritmatik, Thiessen, Isohyet</span>
+    </button>
+    <button type="button" class="rm-mod" data-m="5" onclick="rmSetMod(5)" role="tab">
+      <span class="rm-mod-h"><span class="rm-mod-n">5</span><span class="rm-mod-t">Perbaikan Data Hujan Hilang</span><span class="rm-mod-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 9h18M8 4v16"/><path d="M13 14h5M15.5 11.5v5"/></svg></span></span>
+      <span class="rm-mod-s">Normal Ratio, Inverse Square Distance</span>
+    </button>
+  </div>
+
+  <div class="rm-panel" id="rm-p1">
+    <div class="rm-sub">
+      <span class="rm-sub-l">Submetode</span>
+      <div class="rm-tabs" id="rm-p1-tabs">
+        <button type="button" data-d="Gumbel" onclick="rmFreqPick('Gumbel')">Gumbel</button>
+        <button type="button" data-d="Normal" onclick="rmFreqPick('Normal')">Normal</button>
+        <button type="button" data-d="Log-Normal" onclick="rmFreqPick('Log-Normal')">Log Normal</button>
+        <button type="button" data-d="Log-Pearson III" onclick="rmFreqPick('Log-Pearson III')">Log Pearson III</button>
+      </div>
+      <span class="rm-sub-l" style="font-weight:500">Memilih submetode membuka rincian perhitungannya di langkah 4. GEV dan Pearson III tetap dihitung sebagai pembanding (SNI 2415:2026 pasal 5.1.2, Lampiran C).</span>
+    </div>
   </div>
 
   <!-- ══════════════════════════════════════════
@@ -5784,6 +5942,243 @@ i.kn{display:inline-flex;align-items:center;justify-content:center;min-width:1.4
     <div class="eva-wiz-nav" style="max-width:820px;margin:20px auto 0">
       <button class="eva-wiz-btn-back" onclick="raWizGoto(6)">← Kembali: Intensitas Hujan</button>
       <span></span>
+    </div>
+  </div>
+
+
+  <!-- ══ MODUL 2 — DEBIT BANJIR METODE EMPIRIS ══ -->
+  <div class="rm-panel" id="rm-p2">
+    <div class="rm-sub">
+      <span class="rm-sub-l">Submetode</span>
+      <div class="rm-tabs" id="rm-p2-tabs">
+        <button type="button" data-k="hasper" onclick="rmEmpPick('hasper')">Hasper</button>
+        <button type="button" data-k="weduwen" onclick="rmEmpPick('weduwen')">Weduwen</button>
+        <button type="button" data-k="melchior" onclick="rmEmpPick('melchior')">Melchior</button>
+      </div>
+      <span class="rm-sub-l" style="font-weight:500">Ketiga metode selalu dihitung bersamaan; submetode menentukan rincian perhitungan yang ditampilkan.</span>
+    </div>
+    <div class="rm-grid">
+      <div class="rm-col">
+        <div class="rm-card">
+          <h3>Karakteristik DAS</h3>
+          <div class="rm-f c1" style="margin-bottom:8px"><label>Ambil dari catchment (menu Runoff)<select id="rm-e-catch" onchange="rmCatchPick('e',this.value)"></select></label></div>
+          <div class="rm-f">
+            <label>Luas DAS, A <span class="u">km²</span><input id="rm-e-A" inputmode="decimal" oninput="rmIn('e','A',this.value)"></label>
+            <label>Panjang sungai, L <span class="u">km</span><input id="rm-e-L" inputmode="decimal" oninput="rmIn('e','L',this.value)"></label>
+            <label>Beda tinggi, ΔH <span class="u">m</span><input id="rm-e-H" inputmode="decimal" oninput="rmIn('e','H',this.value)"></label>
+            <label>Kemiringan, S <span class="u">m/m</span><input id="rm-e-S" inputmode="decimal" placeholder="otomatis ΔH / L" oninput="rmIn('e','S',this.value)"></label>
+            <label>Luas elips, F <span class="u">km² (Melchior)</span><input id="rm-e-F" inputmode="decimal" placeholder="kosong = A" oninput="rmIn('e','F',this.value)"></label>
+            <label>Koef. limpasan α <span class="u">(Melchior)</span><input id="rm-e-aM" inputmode="decimal" oninput="rmIn('e','aM',this.value)"></label>
+          </div>
+        </div>
+        <div class="rm-card">
+          <h3><span>Curah hujan rencana R<sub>24</sub></span></h3>
+          <div class="rm-f c1" style="margin-bottom:8px">
+            <label>Sumber<select id="rm-e-src" onchange="rmIn('e','src',this.value)"><option value="ra">Dari Modul 1 — Analisis Frekuensi</option><option value="man">Isi manual per kala ulang</option></select></label>
+            <label id="rm-e-dist-w">Distribusi<select id="rm-e-dist" onchange="rmIn('e','dist',this.value)"></select></label>
+          </div>
+          <div id="rm-e-rtab"></div>
+        </div>
+        <div class="rm-note warn"><b>Status terhadap SNI 2415:2026.</b> Metode Melchior, Der Weduwen dan Hasper <b>dihapus</b> dari SNI 2415:2026 (Prakata, butir 3). Untuk DAS &lt; 2,5 km² standar mengarahkan ke Metode Rasional (pasal 4.2.2 butir 2a), dan untuk DAS lebih besar ke hidrograf satuan (pasal 5.3). Hasil modul ini hanya untuk <b>pembanding</b>. Rumus mengikuti SNI 2415:2016 dan Loebis (1987).</div>
+      </div>
+      <div class="rm-col">
+        <div class="rm-card">
+          <h3>Hasil <span id="rm-e-mname"></span><span class="rm-h-r"><span class="rm-inline">Kala ulang <select id="rm-e-T" onchange="rmIn('e','T',this.value)"></select></span></span></h3>
+          <div class="rm-kpis" id="rm-e-kpi"></div>
+          <div id="rm-e-valid" style="margin-top:10px"></div>
+        </div>
+        <div class="rm-card">
+          <h3>Debit banjir rencana vs kala ulang<span class="rm-h-r"><button class="rm-btn sm" onclick="rmPng('rm-e-chart','debit-empiris')">Unduh PNG</button></span></h3>
+          <div class="rm-chart"><canvas id="rm-e-chart"></canvas></div>
+          <div class="rm-tw" style="margin-top:12px"><table class="rm-t" id="rm-e-tab"></table></div>
+        </div>
+        <div class="rm-card">
+          <h3>Rincian perhitungan <span id="rm-e-dname"></span></h3>
+          <div class="rm-steps" id="rm-e-steps"></div>
+          <div id="rm-e-iter" style="margin-top:10px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODUL 3 — HIDROGRAF SATUAN SINTETIS ══ -->
+  <div class="rm-panel" id="rm-p3">
+    <div class="rm-sub">
+      <span class="rm-sub-l">Submetode</span>
+      <div class="rm-tabs" id="rm-p3-tabs">
+        <button type="button" data-k="snyder" onclick="rmHssPick('snyder')">Snyder</button>
+        <button type="button" data-k="nakayasu" onclick="rmHssPick('nakayasu')">Nakayasu</button>
+        <button type="button" data-k="scs" onclick="rmHssPick('scs')">SCS</button>
+      </div>
+      <span class="rm-sub-l" style="font-weight:500">SNI 2415:2026 pasal 5.3.3. Grafik menampilkan ketiga metode sebagai pembanding; submetode terpilih ditebalkan.</span>
+      <span style="flex:1"></span>
+      <button class="rm-btn sm" onclick="rmHssExample()" title="Isi data DAS Ciliwung–Katulampa dan hujan efektif dari Lampiran E">Muat contoh SNI Lampiran E</button>
+    </div>
+    <div class="rm-grid">
+      <div class="rm-col">
+        <div class="rm-card">
+          <h3>Karakteristik DAS</h3>
+          <div class="rm-f c1" style="margin-bottom:8px"><label>Ambil dari catchment (menu Runoff)<select id="rm-h-catch" onchange="rmCatchPick('h',this.value)"></select></label></div>
+          <div class="rm-f c3">
+            <label>A <span class="u">km²</span><input id="rm-h-A" inputmode="decimal" oninput="rmIn('h','A',this.value)"></label>
+            <label>L <span class="u">km</span><input id="rm-h-L" inputmode="decimal" oninput="rmIn('h','L',this.value)"></label>
+            <label>L<sub>c</sub> <span class="u">km</span><input id="rm-h-Lc" inputmode="decimal" placeholder="0,5 L" oninput="rmIn('h','Lc',this.value)"></label>
+          </div>
+        </div>
+        <div class="rm-card">
+          <h3>Parameter hidrograf</h3>
+          <div class="rm-f c3">
+            <label>Δt = T<sub>r</sub> <span class="u">jam</span><input id="rm-h-Tr" inputmode="decimal" oninput="rmIn('h','Tr',this.value)"></label>
+            <label>C<sub>t</sub><input id="rm-h-Ct" inputmode="decimal" oninput="rmIn('h','Ct',this.value)"></label>
+            <label>n<input id="rm-h-n" inputmode="decimal" oninput="rmIn('h','n',this.value)"></label>
+            <label>C<sub>p</sub> <span class="u">Snyder</span><input id="rm-h-Cp" inputmode="decimal" oninput="rmIn('h','Cp',this.value)"></label>
+            <label>α <span class="u">Nakayasu</span><select id="rm-h-aN" onchange="rmIn('h','aN',this.value)"><option value="1.5">1,5</option><option value="2">2,0</option><option value="3">3,0</option></select></label>
+            <label>t<sub>r</sub> Nakayasu<select id="rm-h-nkTr" onchange="rmIn('h','nkTr',this.value)"><option value="sni">0,75·Tg (E.2)</option><option value="tr">= Δt</option></select></label>
+          </div>
+        </div>
+        <div class="rm-card">
+          <h3>Hujan rencana &amp; hujan efektif</h3>
+          <div class="rm-f">
+            <label class="w2">Sumber R<sub>24</sub><select id="rm-h-src" onchange="rmIn('h','src',this.value)"><option value="ra">Dari Modul 1 — Analisis Frekuensi</option><option value="man">Manual</option><option value="pe">Hujan efektif jam-jaman (isi sendiri)</option></select></label>
+            <label id="rm-h-dist-w">Distribusi<select id="rm-h-dist" onchange="rmIn('h','dist',this.value)"></select></label>
+            <label id="rm-h-T-w">Kala ulang<select id="rm-h-T" onchange="rmIn('h','T',this.value)"></select></label>
+            <label id="rm-h-R-w">R<sub>24</sub> <span class="u">mm</span><input id="rm-h-R" inputmode="decimal" oninput="rmIn('h','R',this.value)"></label>
+            <label class="w2" id="rm-h-pe-w">Hujan efektif per Δt <span class="u">mm, pisahkan dengan spasi / baris</span><textarea class="rm-ta" id="rm-h-pe" oninput="rmIn('h','pe',this.value)"></textarea></label>
+            <label id="rm-h-pat-w">Pola distribusi hujan<select id="rm-h-pat" onchange="rmIn('h','pat',this.value)">
+              <option value="psa">PSA-007 (Tabel 9)</option><option value="huff1">Huff kuartil 1 (Tabel 10)</option><option value="huff2">Huff kuartil 2</option><option value="huff3">Huff kuartil 3</option><option value="huff4">Huff kuartil 4</option>
+              <option value="scs1">SCS tipe I (Tabel 11)</option><option value="scs1a">SCS tipe IA</option><option value="scs2">SCS tipe II</option><option value="scs3">SCS tipe III</option><option value="abm">Mononobe, blok bergantian</option></select></label>
+            <label id="rm-h-td-w">Durasi hujan t<sub>d</sub> <span class="u">jam</span><input id="rm-h-td" inputmode="decimal" oninput="rmIn('h','td',this.value)"></label>
+            <label id="rm-h-loss-w">Kehilangan air<select id="rm-h-loss" onchange="rmIn('h','loss',this.value)"><option value="c">Koefisien limpasan C</option><option value="phi">Indeks Ø (mm/jam)</option><option value="cn">SCS Curve Number</option><option value="none">Tanpa (sudah efektif)</option></select></label>
+            <label id="rm-h-lp-w"><span id="rm-h-lp-l">C</span><input id="rm-h-lp" inputmode="decimal" oninput="rmIn('h','lp',this.value)"></label>
+            <label>Aliran dasar Q<sub>0</sub> <span class="u">m³/s</span><input id="rm-h-Q0" inputmode="decimal" oninput="rmIn('h','Q0',this.value)"></label>
+            <label>Konstanta resesi k <span class="u">per hari</span><input id="rm-h-k" inputmode="decimal" oninput="rmIn('h','k',this.value)"></label>
+          </div>
+          <label class="rm-chk" style="margin-top:10px" id="rm-h-arf-w"><input type="checkbox" id="rm-h-arf" onchange="rmIn('h','arf',this.checked)"><span>Terapkan faktor reduksi luas (ARF) Pulau Jawa, 1 harian: ARF = 1,620 A<sup>−0,128</sup> (pasal 6.1.4)</span></label>
+          <div class="rm-note ref" style="margin-top:10px" id="rm-h-rain-note"></div>
+        </div>
+      </div>
+      <div class="rm-col">
+        <div class="rm-card">
+          <h3>Ringkasan <span id="rm-h-mname"></span></h3>
+          <div class="rm-kpis" id="rm-h-kpi"></div>
+          <div id="rm-h-chk" style="margin-top:10px"></div>
+        </div>
+        <div class="rm-card">
+          <h3>Hidrograf banjir rencana<span class="rm-h-r"><button class="rm-btn sm" onclick="rmPng('rm-h-chart','hidrograf-banjir')">Unduh PNG</button></span></h3>
+          <div class="rm-chart tall"><canvas id="rm-h-chart"></canvas></div>
+        </div>
+        <div class="rm-card">
+          <h3><span>Hidrograf satuan (R<sub>e</sub> = 1 mm)</span><span class="rm-h-r"><span class="rm-tabs sm" id="rm-h-uhv"><button type="button" data-v="dim" class="on" onclick="rmIn('h','uhv','dim')">Berdimensi</button><button type="button" data-v="nd" onclick="rmIn('h','uhv','nd')">Tak berdimensi</button></span><button class="rm-btn sm" onclick="rmPng('rm-h-uh','hidrograf-satuan')">Unduh PNG</button></span></h3>
+          <div class="rm-chart short"><canvas id="rm-h-uh"></canvas></div>
+        </div>
+        <div class="rm-card">
+          <h3>Debit puncak per kala ulang</h3>
+          <div class="rm-tw"><table class="rm-t" id="rm-h-rekap"></table></div>
+          <div class="rm-note" style="margin-top:8px" id="rm-h-rekap-note"></div>
+        </div>
+        <div class="rm-card">
+          <h3>Rincian perhitungan</h3>
+          <div class="rm-steps" id="rm-h-steps"></div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
+            <details class="rm-det"><summary>Tabel ordinat hidrograf satuan</summary><div><div class="rm-tw h"><table class="rm-t" id="rm-h-uht"></table></div></div></details>
+            <details class="rm-det"><summary>Tabel superposisi (konvolusi) hidrograf</summary><div><div class="rm-tw h"><table class="rm-t" id="rm-h-sup"></table></div><div class="rm-btns" style="margin-top:8px"><button class="rm-btn sm" onclick="rmHssCSV()">Unduh CSV</button></div></div></details>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODUL 4 — ANALISIS CURAH HUJAN WILAYAH ══ -->
+  <div class="rm-panel" id="rm-p4">
+    <div class="rm-sub">
+      <span class="rm-sub-l">Submetode</span>
+      <div class="rm-tabs" id="rm-p4-tabs">
+        <button type="button" data-k="alg" onclick="rmWilPick('alg')">Aritmatik</button>
+        <button type="button" data-k="thi" onclick="rmWilPick('thi')">Thiessen</button>
+        <button type="button" data-k="iso" onclick="rmWilPick('iso')">Isohyet</button>
+      </div>
+      <span class="rm-sub-l" style="font-weight:500" id="rm-w-mhint"></span>
+    </div>
+    <div class="rm-card" style="margin-bottom:14px">
+      <h3>Data hujan harian per stasiun<span class="rm-h-r"><button class="rm-btn sm" onclick="raMsSample();rmWilRefresh()">Contoh</button><button class="rm-btn sm" onclick="raMsClearAll();rmWilRefresh()">Hapus semua</button><button class="rm-btn sm pri" onclick="rmWilUse()">Gunakan untuk Analisis Frekuensi</button></span></h3>
+      <div id="rm-ms-host"></div>
+    </div>
+    <div class="rm-grid">
+      <div class="rm-col">
+        <div class="rm-card">
+          <h3>Koordinat stasiun &amp; batas DAS</h3>
+          <div class="rm-f" style="margin-bottom:8px">
+            <label>Sistem koordinat<select id="rm-w-crs" onchange="rmIn('w','crs',this.value)"><option value="xy">X, Y meter (UTM / lokal)</option><option value="geo">Lintang, Bujur (derajat)</option></select></label>
+            <label>Nilai hujan pada peta<select id="rm-w-val" onchange="rmIn('w','val',this.value)"><option value="amax">Rerata CH maks tahunan</option><option value="max">CH harian maksimum</option><option value="date">CH pada tanggal tertentu</option><option value="man">Isi manual</option></select></label>
+            <label id="rm-w-date-w" class="w2">Tanggal<input id="rm-w-date" type="date" onchange="rmIn('w','date',this.value)"></label>
+          </div>
+          <div class="rm-tw"><table class="rm-t" id="rm-w-st"></table></div>
+          <div class="rm-f c1" style="margin-top:10px"><label>Batas DAS — satu titik per baris (<span id="rm-w-bnd-l">X Y</span>)<textarea class="rm-ta" id="rm-w-bnd" rows="5" placeholder="kosongkan untuk memakai selubung stasiun + 15 %" oninput="rmIn('w','bnd',this.value)"></textarea></label></div>
+          <div class="rm-inline" style="margin-top:8px"><span>Interval isohyet</span><input id="rm-w-int" inputmode="decimal" placeholder="otomatis" style="width:90px" oninput="rmIn('w','int',this.value)"><span>mm</span></div>
+          <div class="rm-btns" style="margin-top:10px"><button class="rm-btn sm" onclick="rmWilSampleCoords()">Contoh koordinat</button><button class="rm-btn sm" id="rm-w-thi-apply" onclick="rmWilApplyThiessen()">Pakai luas Thiessen dari peta</button></div>
+        </div>
+        <div class="rm-note ref" id="rm-w-ref"></div>
+      </div>
+      <div class="rm-col">
+        <div class="rm-card">
+          <h3>Peta <span id="rm-w-mapname"></span><span class="rm-h-r"><button class="rm-btn sm" onclick="rmSvgPng('rm-w-map','peta-hujan-wilayah')">Unduh PNG</button></span></h3>
+          <svg class="rm-map" id="rm-w-map" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet"></svg>
+          <div class="rm-legend" id="rm-w-leg"></div>
+        </div>
+        <div class="rm-card">
+          <h3>Hasil curah hujan wilayah</h3>
+          <div class="rm-kpis" id="rm-w-kpi" style="margin-bottom:10px"></div>
+          <div class="rm-tw"><table class="rm-t" id="rm-w-res"></table></div>
+          <div class="rm-steps" id="rm-w-eq" style="margin-top:8px"></div>
+          <div id="rm-w-iso" style="margin-top:10px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODUL 5 — PERBAIKAN DATA HUJAN HILANG ══ -->
+  <div class="rm-panel" id="rm-p5">
+    <div class="rm-sub">
+      <span class="rm-sub-l">Submetode</span>
+      <div class="rm-tabs" id="rm-p5-tabs">
+        <button type="button" data-k="nr" onclick="rmMisPick('nr')">Normal Ratio</button>
+        <button type="button" data-k="isd" onclick="rmMisPick('isd')">Inverse Square Distance</button>
+      </div>
+      <span class="rm-sub-l" style="font-weight:500">Memakai data stasiun dan koordinat dari Modul 4.</span>
+    </div>
+    <div class="rm-grid">
+      <div class="rm-col">
+        <div class="rm-card">
+          <h3>Stasiun yang diperbaiki</h3>
+          <div class="rm-f c1"><label>Stasiun target<select id="rm-m-tg" onchange="rmIn('m','tg',this.value)"></select></label></div>
+          <div class="rm-note" id="rm-m-per" style="margin-top:8px"></div>
+          <div class="rm-tw" style="margin-top:10px"><table class="rm-t" id="rm-m-ref"></table></div>
+          <div class="rm-note" style="margin-top:8px" id="rm-m-cond"></div>
+        </div>
+        <div class="rm-card">
+          <h3>Kalkulator cepat (satu kejadian)</h3>
+          <div class="rm-f" style="margin-bottom:8px"><label>N<sub>x</sub> stasiun target <span class="u">mm/tahun</span><input id="rm-q-Nx" inputmode="decimal" oninput="rmQuick()"></label><label>Jumlah stasiun acuan<select id="rm-q-n" onchange="rmQuickRows()"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label></div>
+          <div class="rm-tw"><table class="rm-t" id="rm-q-t"></table></div>
+          <div class="rm-steps" id="rm-q-out" style="margin-top:8px"></div>
+        </div>
+        <div class="rm-note ref" id="rm-m-refnote"></div>
+      </div>
+      <div class="rm-col">
+        <div class="rm-card">
+          <h3>Hasil pengisian <span id="rm-m-mname"></span></h3>
+          <div class="rm-kpis" id="rm-m-kpi"></div>
+          <div class="rm-btns" style="margin-top:10px"><button class="rm-btn pri sm" onclick="rmMisApply()">Simpan ke data stasiun</button><button class="rm-btn sm" onclick="rmMisSingle()">Pakai sebagai Single Station (Modul 1)</button><button class="rm-btn sm" onclick="rmMisCSV()">Unduh CSV</button></div>
+        </div>
+        <div class="rm-card">
+          <h3>Total hujan bulanan stasiun target<span class="rm-h-r"><span class="rm-inline">Tahun <select id="rm-m-yr" onchange="rmIn('m','yr',this.value)"></select></span><button class="rm-btn sm" onclick="rmPng('rm-m-chart','data-hilang')">Unduh PNG</button></span></h3>
+          <div class="rm-chart"><canvas id="rm-m-chart"></canvas></div>
+        </div>
+        <div class="rm-card">
+          <h3>Tanggal yang diisi</h3>
+          <div class="rm-tw h"><table class="rm-t" id="rm-m-tab"></table></div>
+          <div class="rm-note" style="margin-top:8px" id="rm-m-tabnote"></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -7632,6 +8027,7 @@ function nav(page) {
     if (gb) gb.classList.add('has-active');
   }
 
+  if (page === 'rainfall' && typeof rmRender === 'function' && typeof RM !== 'undefined' && RM.mod !== 1) rmRender(RM.mod);
   if (page === 'flow')   { buildFlow(); }
   if (page === 'groundwater') gwRefresh();
   if (page === 'sedpond') spUnitRender();
@@ -10967,7 +11363,7 @@ function raSetInputMode(m) {
   { const st1 = document.getElementById('ra-step-1'); if (st1) st1.classList.toggle('ra-ms-on', raInputMode === 'multi'); }
   if (raInputMode === 'multi') raMsRender();
 }
-function raMsSetMethod(m) { raMsMethod = m === 'thi' ? 'thi' : 'alg'; raMsRender(); }
+function raMsSetMethod(m) { raMsMethod = (m === 'thi' || m === 'iso') ? m : 'alg'; raMsRender(); if (typeof rmWilRender === 'function' && document.getElementById('rm-p4')) { try { rmTabsOn('rm-p4-tabs', 'k', raMsMethod); } catch (e) {} } }
 function raMsSetMissing(v) { raMsMissing = v === 'strict' ? 'strict' : 'renorm'; }
 function raMsAdd() {
   const n = raStations.length;
@@ -10986,7 +11382,7 @@ function raMsToggle(i) {
   const st = raStations[i]; if (!st) return; st._open = !st._open;
   const box = document.querySelector('[data-ta="' + i + '"]'), btn = document.querySelector('[data-tb="' + i + '"]');
   if (box) box.style.display = st._open ? '' : 'none';
-  if (btn) btn.textContent = st._open ? '▴ Tutup' : '✎ Data';
+  if (btn) btn.textContent = st._open ? 'Tutup' : 'Data';
 }
 function raMsRender() {
   const box = document.getElementById('ra-ms-list'); if (!box) return;
@@ -10997,7 +11393,8 @@ function raMsRender() {
   const hint = document.getElementById('ra-ms-method-hint');
   if (hint) hint.innerHTML = thi
     ? '<b>Thiessen</b>: CH = Σ (CH stasiun × koefisien); koefisien = luas pengaruh ÷ luas total.'
-    : '<b>Aljabar</b>: CH = (CH Sta A + Sta B + … + Sta n) ÷ jumlah stasiun.';
+    : raMsMethod === 'iso' ? '<b>Isohyet</b>: CH harian = Σ (CH stasiun × bobot permukaan isohyet); bobot dari peta di bawah (koordinat + batas DAS).'
+    : '<b>Aritmatik</b>: CH = (CH Sta A + Sta B + … + Sta n) ÷ jumlah stasiun.';
   const cols = thi ? '22px minmax(110px,1fr) 96px 78px minmax(110px,150px) minmax(150px,1.3fr) 56px' : '22px minmax(110px,1fr) minmax(150px,1.6fr) 56px';
   let h = `<div class="ra-ms-grid"><div class="ra-ms-hd" style="grid-template-columns:${cols}"><span>#</span><span>Nama stasiun</span>${thi ? '<span>Luas pengaruh</span><span>Satuan</span><span>Koefisien</span>' : ''}<span>Data</span><span></span></div>`;
   h += raStations.map((st, i) => `
@@ -11009,8 +11406,8 @@ function raMsRender() {
       <span class="ra-ms-coef" data-coef="${i}"></span>` : ''}
       <span class="ra-ms-info" data-info="${i}"></span>
       <span style="display:flex;gap:4px;justify-content:flex-end">
-        <button type="button" class="btn-ghost" data-tb="${i}" onclick="raMsToggle(${i})" title="Tempel / ubah data hujan" style="padding:3px 8px;font-size:11px;white-space:nowrap">${st._open ? '▴ Tutup' : '✎ Data'}</button>
-        <button type="button" class="btn-ghost" onclick="raMsRemove(${i})" title="Hapus stasiun" style="padding:3px 8px;font-size:11px">✕</button>
+        <button type="button" class="btn-ghost" data-tb="${i}" onclick="raMsToggle(${i})" title="Tempel / ubah data hujan" style="padding:3px 8px;font-size:11px;white-space:nowrap">${st._open ? 'Tutup' : 'Data'}</button>
+        <button type="button" class="btn-ghost" onclick="raMsRemove(${i})" title="Hapus stasiun" style="padding:3px 8px;font-size:11px">Hapus</button>
       </span>
     </div>
     <div class="ra-ms-data" data-ta="${i}" style="${st._open ? '' : 'display:none'}"><textarea placeholder="Tempel dari Excel: Tanggal ⇥ CH (mm)&#10;01/11/2026&#9;8,6&#10;02/11/2026&#9;0" oninput="raMsSet(${i},'text',this.value)">${_raEsc(st.text)}</textarea></div>`).join('');
@@ -11025,11 +11422,11 @@ function raMsRefreshInfo() {
     const el = document.querySelector('[data-info="' + i + '"]');
     if (el) {
       const p = parseInput(st.text);
-      if (!p.results.length) el.textContent = st.text.trim() ? '⚠ Tidak ada data valid' : 'Belum ada data — klik ✎ Data';
+      if (!p.results.length) el.textContent = st.text.trim() ? 'Tidak ada data valid' : 'Belum ada data — klik Data';
       else {
         const ds = p.results.map(r => r.date.getTime()), mn = new Date(Math.min.apply(null, ds)), mx = new Date(Math.max.apply(null, ds));
         const f = d => RA_BLN[d.getMonth()].slice(0, 3) + ' ' + d.getFullYear();
-        el.textContent = '✓ ' + p.results.length.toLocaleString('id-ID') + ' baris · ' + f(mn) + ' – ' + f(mx) + (p.skipped.length ? ' · ' + p.skipped.length + ' dilewati' : '');
+        el.textContent = p.results.length.toLocaleString('id-ID') + ' baris · ' + f(mn) + ' – ' + f(mx) + (p.skipped.length ? ' · ' + p.skipped.length + ' dilewati' : '');
       }
     }
     const c = document.querySelector('[data-coef="' + i + '"]');
@@ -11054,6 +11451,7 @@ function raMultiBuild() {
   });
   if (used.length < 2) return { error: 'Mode Multiple Station butuh data valid minimal di 2 stasiun.' };
   const w = used.map(u => 1);
+  if (raMsMethod === 'iso') { const iw = (typeof rmIsoWeightsFor === 'function') ? rmIsoWeightsFor(used) : { error: 'Modul isohyet belum siap' }; if (iw.error) return { error: iw.error }; iw.w.forEach((x, k) => { w[k] = x; }); }
   if (thi) {
     for (let k = 0; k < used.length; k++) {
       const a = _raAreaKm2(used[k].st);
@@ -11076,8 +11474,8 @@ function raMultiBuild() {
   });
   if (!results.length) return { error: 'Tidak ada tanggal yang cocok antar stasiun. Periksa periode data tiap stasiun.' };
   const sumW = w.reduce((a, b) => a + b, 0);
-  const info = 'gabungan ' + used.length + ' stasiun (' + (thi ? 'Thiessen' : 'Aljabar') + ')' + (partial ? ' · ' + partial + ' tanggal tak lengkap (bobot disesuaikan)' : '') + (dropped ? ' · ' + dropped + ' tanggal dilewati' : '');
-  return { results, skipped, ignored, info, used, detail, weights: w.map(x => x / sumW), thi };
+  const info = 'gabungan ' + used.length + ' stasiun (' + (raMsMethod === 'iso' ? 'Isohyet' : thi ? 'Thiessen' : 'Aritmatik') + ')' + (partial ? ' · ' + partial + ' tanggal tak lengkap (bobot disesuaikan)' : '') + (dropped ? ' · ' + dropped + ' tanggal dilewati' : '');
+  return { results, skipped, ignored, info, used, detail, weights: w.map(x => x / sumW), thi: thi || raMsMethod === 'iso', iso: raMsMethod === 'iso' };
 }
 
 /* Tabel hasil per tanggal (Pi × Wi → CH wilayah) + rekap bulanan */
@@ -11090,7 +11488,7 @@ function raMsDrawTable() {
   const thi = mb.thi, names = mb.used.map(u => _raEsc(u.name));
   const rows = mb.detail.filter(d => _raMsYear === 'all' || String(d.date.getFullYear()) === String(_raMsYear));
   const f = v => v == null ? '–' : fN(v, 2);
-  let h = `<table class="ra-ms-t"><thead><tr><th style="min-width:92px">Tanggal</th>${names.map(n => `<th>${thi ? 'Kontribusi ' + n + '<br>(Pi × Wi) mm' : n + '<br>(Pi) mm'}</th>`).join('')}<th>${thi ? 'CH Wilayah<br>Thiessen (mm)' : 'CH Rata-rata<br>Aljabar (mm)'}</th></tr>`;
+  let h = `<table class="ra-ms-t"><thead><tr><th style="min-width:92px">Tanggal</th>${names.map(n => `<th>${thi ? 'Kontribusi ' + n + '<br>(Pi × Wi) mm' : n + '<br>(Pi) mm'}</th>`).join('')}<th>${mb.iso ? 'CH Wilayah<br>Isohyet (mm)' : thi ? 'CH Wilayah<br>Thiessen (mm)' : 'CH Rata-rata<br>Aritmatik (mm)'}</th></tr>`;
   h += `<tr class="wi"><th>${thi ? 'Wi (koefisien)' : 'Wi = 1 ÷ n'}</th>${mb.weights.map(x => `<th>${fN(x, 4)}</th>`).join('')}<th>Σ = ${fN(mb.weights.reduce((a, b) => a + b, 0), 4)}</th></tr></thead><tbody>`;
   h += rows.map(d => `<tr><td>${_raDt(d.date)}</td>${(thi ? d.c : d.p).map(x => `<td>${f(x)}</td>`).join('')}<td class="res">${fN(d.v, 2)}</td></tr>`).join('');
   h += '</tbody></table>';
@@ -11101,11 +11499,11 @@ function raMsDownloadCSV() {
   const mb = _raMsRes; if (!mb) return;
   const thi = mb.thi, q = v => String(v).replace(/;/g, ',');
   const f = v => v == null ? '' : String(Math.round(v * 10000) / 10000).replace('.', ',');
-  const lines = [['Tanggal'].concat(mb.used.map(u => q(u.name) + (thi ? ' (Pi x Wi) mm' : ' (Pi) mm')), [thi ? 'CH Wilayah Thiessen (mm)' : 'CH Rata-rata Aljabar (mm)']).join(';')];
+  const lines = [['Tanggal'].concat(mb.used.map(u => q(u.name) + (thi ? ' (Pi x Wi) mm' : ' (Pi) mm')), [mb.iso ? 'CH Wilayah Isohyet (mm)' : thi ? 'CH Wilayah Thiessen (mm)' : 'CH Rata-rata Aritmatik (mm)']).join(';')];
   lines.push(['Wi'].concat(mb.weights.map(x => f(x)), ['']).join(';'));
   mb.detail.forEach(d => lines.push([_raDt(d.date)].concat((thi ? d.c : d.p).map(f), [f(d.v)]).join(';')));
   const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'CH_Gabungan_' + (thi ? 'Thiessen' : 'Aljabar') + '.csv';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'CH_Gabungan_' + (mb.iso ? 'Isohyet' : thi ? 'Thiessen' : 'Aritmatik') + '.csv';
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 function raMsRenderPreview(mb) {
@@ -11130,10 +11528,10 @@ function raMsRenderPreview(mb) {
       : `${RA_BLN[mm]} ${yy} = (${vals.map(f2).join(' + ')}) ÷ ${vals.length} = <b>${f2(vals.reduce((a, v) => a + v, 0) / vals.length)}</b>`;
   }
   el.innerHTML = `<div style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-      <span style="font-size:12.5px;font-weight:800">📊 Tabel Hasil — ${mb.thi ? 'CH Wilayah Thiessen' : 'CH Rata-rata Aljabar'}</span>
+      <span style="font-size:12.5px;font-weight:800">Tabel Hasil — ${mb.iso ? 'CH Wilayah Isohyet' : mb.thi ? 'CH Wilayah Thiessen' : 'CH Rata-rata Aritmatik'}</span>
       <span style="flex:1"></span>
       <label style="font-size:11.5px;color:var(--muted)">Tahun <select onchange="raMsSetYear(this.value)" style="font-size:12px;padding:4px 6px"><option value="all"${_raMsYear === 'all' ? ' selected' : ''}>Semua</option>${Y.map(y => `<option value="${y}"${String(_raMsYear) === String(y) ? ' selected' : ''}>${y}</option>`).join('')}</select></label>
-      <button type="button" class="btn-secondary" onclick="raMsDownloadCSV()" style="padding:4px 10px;font-size:11.5px">⬇ CSV</button>
+      <button type="button" class="btn-secondary" onclick="raMsDownloadCSV()" style="padding:4px 10px;font-size:11.5px">Unduh CSV</button>
     </div>
     <div id="ra-ms-cnt" class="ra-ms-info" style="margin:4px 0"></div>
     <div class="ra-ms-tw" id="ra-ms-tbl"></div>
@@ -11170,12 +11568,13 @@ function raMsClearAll() {
   raMsRender(); raMsRenderPreview(null);
 }
 function raMsExport() {
-  return { mode: raInputMode, method: raMsMethod, missing: raMsMissing, stations: raStations.map(st => ({ name: st.name, text: st.text, area: st.area, unit: st.unit })) };
+  return { mode: raInputMode, method: raMsMethod, missing: raMsMissing, stations: raStations.map(st => ({ name: st.name, text: st.text, area: st.area, unit: st.unit, x: st.x || '', y: st.y || '' })), rm: (typeof rmExport === 'function') ? rmExport() : null };
 }
 function raMsImport(o) {
   if (!o || typeof o !== 'object') return;
   if (Array.isArray(o.stations) && o.stations.length) raStations = o.stations.map((st, i) => ({ name: st.name || ('Stasiun ' + (i + 1)), text: st.text || '', area: st.area || '', unit: RA_AREA_UNITS[st.unit] ? st.unit : 'km2', _open: !String(st.text || '').trim() }));
-  raMsMethod = o.method === 'thi' ? 'thi' : 'alg'; raMsMissing = o.missing === 'strict' ? 'strict' : 'renorm';
+  if (Array.isArray(o.stations)) o.stations.forEach((st, i) => { if (raStations[i]) { raStations[i].x = st.x || ''; raStations[i].y = st.y || ''; } }); if (o.rm && typeof rmImport === 'function') rmImport(o.rm);
+  raMsMethod = (o.method === 'thi' || o.method === 'iso') ? o.method : 'alg'; raMsMissing = o.missing === 'strict' ? 'strict' : 'renorm';
   raSetInputMode(o.mode === 'multi' ? 'multi' : 'single'); raMsRender();
 }
 document.addEventListener('DOMContentLoaded', () => { try { raMsRender(); } catch (e) {} });
@@ -38189,4 +38588,1109 @@ if(typeof _origRestoreSpDxf === 'function') {
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',takeShared); else takeShared();
 })();
+</script>
+<script id="rm-js">
+/* ═══════════════════════════════════════════════════════════════════
+   RAINFALL ANALYSIS — MODUL (v135)
+   1 Analisis Frekuensi (wizard lama) · 2 Debit Banjir Empiris
+   3 Hidrograf Satuan Sintetis · 4 Curah Hujan Wilayah · 5 Data Hujan Hilang
+   Rujukan utama: SNI 2415:2026 Tata cara perhitungan debit banjir rencana.
+═══════════════════════════════════════════════════════════════════ */
+const RM_T = [2, 5, 10, 20, 25, 50, 100];
+const RM_DISTS = ['Gumbel', 'Normal', 'Log-Normal', 'Log-Pearson III', 'Pearson III', 'GEV'];
+const RM_COL = { blue: '#2F7FB8', orange: '#D17F2E', green: '#3C9A6B', purple: '#7B5CB0', red: '#C0504D', grey: '#8A9AA3', teal: '#2A9D9A' };
+const RM_SUB = {
+  1: 'Analisis statistik data curah hujan harian · mendukung data >30 tahun',
+  2: 'Debit puncak banjir rencana metode empiris · Hasper, Der Weduwen, Melchior',
+  3: 'Hidrograf satuan sintetis dan hidrograf banjir rencana · SNI 2415:2026 pasal 5.3.3',
+  4: 'Curah hujan rata-rata DAS dari beberapa stasiun · SNI 2415:2026 pasal 6.1.2',
+  5: 'Pengisian data hujan harian yang kosong dari stasiun sekitar'
+};
+const RM = {
+  mod: 1,
+  e: { A: '', L: '', H: '', S: '', F: '', aM: '0,52', src: 'ra', dist: '', T: '25', man: {}, method: 'hasper', catch: '' },
+  h: { A: '', L: '', Lc: '', Tr: '1', Ct: '1', n: '0,3', Cp: '0,69', aN: '2', nkTr: 'sni', src: 'ra', dist: '', T: '25', R: '', pe: '', pat: 'psa', td: '6', loss: 'c', lp: '0,7', Q0: '0', k: '1', arf: false, uhv: 'dim', method: 'scs', catch: '' },
+  w: { crs: 'xy', val: 'amax', date: '', bnd: '', int: '', man: {} },
+  m: { method: 'nr', tg: '0', yr: 'all', N: {}, d: {}, use: {} },
+  _ch: {}, _t: {}
+};
+
+function rmNum(v) {
+  if (v == null) return NaN;
+  let s = String(v).trim().replace(/\s/g, '');
+  if (!s) return NaN;
+  if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
+  else if ((s.match(/\./g) || []).length > 1) s = s.replace(/\./g, '');
+  const x = parseFloat(s);
+  return isFinite(x) ? x : NaN;
+}
+function rmF(v, d) { return (v == null || !isFinite(v)) ? '—' : fmtID(v, d == null ? 2 : d); }
+function rmIn2(v) { return (v == null || !isFinite(v)) ? '' : String(+v.toFixed(6)).replace('.', ','); }
+function rmEsc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function rmEl(id) { return document.getElementById(id); }
+function rmSetVal(id, v) { const el = rmEl(id); if (el && document.activeElement !== el) el.value = v == null ? '' : v; }
+function rmTag(ok, yes, no) { return ok === null ? `<span class="rm-tag mid">${no}</span>` : `<span class="rm-tag ${ok ? 'ok' : 'no'}">${ok ? yes : no}</span>`; }
+
+/* ── Pemilih modul ─────────────────────────────────────────────── */
+function rmSetMod(m) {
+  m = Math.max(1, Math.min(5, +m || 1)); RM.mod = m;
+  const pg = rmEl('page-rainfall'); if (pg) pg.setAttribute('data-rm', String(m));
+  document.querySelectorAll('#rm-modbar .rm-mod').forEach(b => { const on = +b.dataset.m === m; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+  const sub = pg && pg.querySelector('.page-header .page-subtitle'); if (sub) sub.textContent = RM_SUB[m];
+  rmRender(m);
+}
+function rmRender(m) {
+  try {
+    if (m === 1) rmFreqTabs();
+    else if (m === 2) rmEmpRender();
+    else if (m === 3) rmHssRender();
+    else if (m === 4) rmWilRender();
+    else if (m === 5) rmMisRender();
+  } catch (e) { console.error('[rm] render', e); }
+}
+function rmIn(mod, key, val) {
+  RM[mod][key] = val;
+  const now = (typeof val === 'boolean') || /^(src|dist|T|method|pat|loss|aN|nkTr|uhv|crs|val|date|tg|yr)$/.test(key);
+  clearTimeout(RM._t[mod]);
+  const go = () => { if (mod === 'e') rmEmpRender(); else if (mod === 'h') rmHssRender(); else if (mod === 'w') rmWilRender(); else if (mod === 'm') rmMisRender(); };
+  if (now) go(); else RM._t[mod] = setTimeout(go, 260);
+}
+function rmTabsOn(id, attr, val) { document.querySelectorAll('#' + id + ' button').forEach(b => b.classList.toggle('on', b.dataset[attr] === val)); }
+
+/* ── Data dari modul lain ─────────────────────────────────────── */
+function rmDefDist() { const s = rmEl('ra-ih-dist'); return (s && s.value) || 'Gumbel'; }
+function rmR24(dist, T) {
+  try {
+    if (typeof raData === 'undefined' || !raData || !raData.length) return NaN;
+    const v = raAMS().vals; if (!v || v.length < 3) return NaN;
+    const x = raFreqDistCalcXT(T, raFDStats(v), dist);
+    return isFinite(x) && x > 0 ? x : NaN;
+  } catch (e) { return NaN; }
+}
+function rmHasRain() { return typeof raData !== 'undefined' && raData && raData.length > 0 && typeof raAMS === 'function' && raAMS().vals.length >= 3; }
+function rmDistOptions(sel) { return RM_DISTS.map(d => `<option value="${d}"${d === sel ? ' selected' : ''}>${d.replace('-', ' ')}</option>`).join(''); }
+function rmTOptions(sel) { return RM_T.map(t => `<option value="${t}"${String(t) === String(sel) ? ' selected' : ''}>${t} tahun</option>`).join(''); }
+function rmCatchOptions(sel) {
+  const rows = (typeof roRows !== 'undefined' && Array.isArray(roRows)) ? roRows : [];
+  let h = '<option value="">— isi manual —</option>';
+  rows.forEach(r => {
+    const a = typeof parseID === 'function' ? parseID(r.a) : rmNum(r.a);
+    h += `<option value="${r.id}"${String(r.id) === String(sel) ? ' selected' : ''}>${rmEsc(r.name || ('Area ' + r.id))}${isFinite(a) ? ' — ' + rmF(a, 2) + ' ha' : ''}</option>`;
+  });
+  if (!rows.length) h += '<option value="" disabled>Belum ada catchment di menu Runoff</option>';
+  return h;
+}
+function rmCatchPick(mod, id) {
+  RM[mod].catch = id;
+  const rows = (typeof roRows !== 'undefined' && Array.isArray(roRows)) ? roRows : [];
+  const r = rows.find(x => String(x.id) === String(id));
+  if (r) {
+    const pid = v => (typeof parseID === 'function' ? parseID(v) : rmNum(v));
+    const a = pid(r.a), L = pid(r.tcL), dH = pid(r.tcDH), S = pid(r.tcS);
+    if (isFinite(a)) RM[mod].A = rmIn2(a / 100);
+    if (isFinite(L)) RM[mod].L = rmIn2(L / 1000);
+    if (mod === 'e') { RM.e.H = isFinite(dH) ? rmIn2(dH) : ''; RM.e.S = isFinite(S) ? rmIn2(S) : ''; RM.e.F = ''; }
+    if (mod === 'h') RM.h.Lc = '';
+    if (typeof showToast === 'function') showToast('Data catchment "' + (r.name || r.id) + '" dimuat (luas ha → km², panjang m → km)', 'success');
+  }
+  if (mod === 'e') rmEmpRender(); else rmHssRender();
+}
+
+/* ── Grafik ───────────────────────────────────────────────────── */
+function rmTheme() {
+  const dark = document.body.classList.contains('dark');
+  const cs = getComputedStyle(document.body);
+  return { dark, text: (cs.getPropertyValue('--text') || '').trim() || (dark ? '#e6eef2' : '#16303f'), muted: (cs.getPropertyValue('--muted') || '').trim() || '#7d8f98', grid: dark ? 'rgba(255,255,255,0.07)' : 'rgba(15,42,61,0.09)', bg: dark ? '#0f2230' : '#ffffff' };
+}
+function rmAxis(title, extra) {
+  const th = rmTheme();
+  return Object.assign({ title: { display: !!title, text: title, color: th.muted, font: { size: 11, weight: '600' } }, ticks: { color: th.muted, font: { size: 10.5 } }, grid: { color: th.grid, drawTicks: false }, border: { color: th.grid } }, extra || {});
+}
+function rmChart(id, cfg) {
+  const el = rmEl(id); if (!el || typeof Chart === 'undefined') return null;
+  if (RM._ch[id]) { try { RM._ch[id].destroy(); } catch (e) {} }
+  const th = rmTheme();
+  cfg.options = cfg.options || {};
+  const o = cfg.options;
+  o.responsive = true; o.maintainAspectRatio = false; o.animation = { duration: 250 };
+  o.interaction = o.interaction || { mode: 'index', intersect: false };
+  o.plugins = o.plugins || {};
+  o.plugins.legend = Object.assign({ labels: { color: th.text, font: { size: 11, family: 'Inter' }, boxWidth: 14, boxHeight: 2, usePointStyle: false } }, o.plugins.legend || {});
+  o.plugins.tooltip = Object.assign({ backgroundColor: th.dark ? '#0b1a25' : '#ffffff', titleColor: th.text, bodyColor: th.text, borderColor: th.grid, borderWidth: 1, padding: 8, titleFont: { family: 'Inter', weight: '700' }, bodyFont: { family: 'Inter' } }, o.plugins.tooltip || {});
+  try { Chart.defaults.font.family = 'Inter, system-ui, sans-serif'; } catch (e) {}
+  RM._ch[id] = new Chart(el, cfg);
+  return RM._ch[id];
+}
+function rmPng(id, name) {
+  const c = rmEl(id); if (!c) return;
+  const th = rmTheme(), t = document.createElement('canvas'); t.width = c.width; t.height = c.height;
+  const g = t.getContext('2d'); g.fillStyle = th.bg; g.fillRect(0, 0, t.width, t.height); g.drawImage(c, 0, 0);
+  const a = document.createElement('a'); a.href = t.toDataURL('image/png'); a.download = name + '.png'; document.body.appendChild(a); a.click(); a.remove();
+}
+function rmSvgPng(id, name) {
+  const s = rmEl(id); if (!s) return;
+  const th = rmTheme(), vb = s.viewBox.baseVal, W = (vb && vb.width) || 800, H = (vb && vb.height) || 600;
+  const clone = s.cloneNode(true); clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('width', W * 2); clone.setAttribute('height', H * 2);
+  clone.style.fontFamily = 'Inter, Arial, sans-serif';
+  const img = new Image();
+  img.onload = () => { const c = document.createElement('canvas'); c.width = W * 2; c.height = H * 2; const g = c.getContext('2d'); g.fillStyle = th.bg; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = name + '.png'; document.body.appendChild(a); a.click(); a.remove(); };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+}
+function rmCSV(rows, name) {
+  const blob = new Blob(['﻿' + rows.map(r => r.join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+const rmCsvN = (v, d) => (v == null || !isFinite(v)) ? '' : String(+v.toFixed(d == null ? 4 : d)).replace('.', ',');
+
+/* ═══ MODUL 1 — ANALISIS FREKUENSI (wizard yang sudah ada) ═══ */
+function rmFreqTabs() {
+  const s = rmEl('ra-fd-detdist'); const cur = s ? s.value : '';
+  rmTabsOn('rm-p1-tabs', 'd', cur);
+}
+function rmFreqPick(dist) {
+  const s = rmEl('ra-fd-detdist');
+  if (s) s.value = dist;
+  if (typeof raWizGoto === 'function') raWizGoto(4);
+  try { if (typeof raFreqDistCalc === 'function' && rmHasRain()) raFreqDistCalc(); } catch (e) {}
+  rmTabsOn('rm-p1-tabs', 'd', dist);
+  const det = rmEl('ra-fd-stepdetail'); if (det && det.offsetParent) setTimeout(() => det.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+}
+
+/* ═══ MODUL 2 — DEBIT BANJIR METODE EMPIRIS ═══
+   Hasper, Der Weduwen, Melchior — rumus SNI 2415:2016 / Loebis (1987).
+   Catatan: ketiganya dihapus pada SNI 2415:2026 (Prakata butir 3). */
+const RM_EMP_NAME = { hasper: 'Hasper', weduwen: 'Der Weduwen', melchior: 'Melchior' };
+function rmEmpGeom() {
+  const e = RM.e, A = rmNum(e.A), L = rmNum(e.L), H = rmNum(e.H);
+  let S = rmNum(e.S), Sauto = false;
+  if (!(S > 0) && L > 0 && H > 0) { S = H / (L * 1000); Sauto = true; }
+  let F = rmNum(e.F), Fauto = false;
+  if (!(F > 0)) { F = A; Fauto = true; }
+  const aM = rmNum(e.aM);
+  return { A, L, H, S, Sauto, F, Fauto, aM: aM > 0 ? aM : 0.52, ok: A > 0 && L > 0 && S > 0 };
+}
+function rmHasper(R, g) {
+  const { A, L, S } = g;
+  const t = 0.1 * Math.pow(L, 0.8) * Math.pow(S, -0.3);
+  let Rt, br;
+  if (t < 2) { Rt = t * R / (t + 1 - 0.0008 * (260 - R) * Math.pow(2 - t, 2)); br = 't < 2 jam: R<sub>t</sub> = t·R<sub>24</sub> / [t + 1 − 0,0008·(260 − R<sub>24</sub>)·(2 − t)²]'; }
+  else if (t < 19) { Rt = t * R / (t + 1); br = '2 ≤ t < 19 jam: R<sub>t</sub> = t·R<sub>24</sub> / (t + 1)'; }
+  else { Rt = 0.707 * R * Math.sqrt(t / 24 + 1); br = '19 jam ≤ t ≤ 30 hari: R<sub>t</sub> = 0,707·R<sub>24</sub>·√(t + 1), t dalam hari'; }
+  const A07 = Math.pow(A, 0.7), alpha = (1 + 0.012 * A07) / (1 + 0.075 * A07);
+  const ib = 1 + (t + 3.7 * Math.pow(10, -0.4 * t)) / (t * t + 15) * Math.pow(A, 0.75) / 12;
+  const beta = 1 / ib, q = Rt / (3.6 * t), Q = alpha * beta * q * A;
+  return { t, Rt, br, alpha, beta, ib, q, Q };
+}
+function rmWeduwen(R, g) {
+  const { A, L, S } = g; let Q = Math.max(1, 3 * A), t, beta, q, alpha; const it = [];
+  for (let i = 0; i < 200; i++) {
+    t = 0.25 * L * Math.pow(Q, -0.125) * Math.pow(S, -0.25);
+    beta = (120 + (t + 1) / (t + 9) * A) / (120 + A);
+    q = R / 240 * 67.65 / (t + 1.45);
+    alpha = 1 - 4.1 / (beta * q + 7);
+    const Qn = alpha * beta * q * A;
+    it.push({ Qa: Q, t, beta, q, alpha, Q: Qn });
+    if (Math.abs(Qn - Q) <= 1e-7 * Math.max(1, Qn)) { Q = Qn; break; }
+    Q = Qn;
+  }
+  return { t, beta, q, alpha, Q, it };
+}
+function rmMelBeta(F) {
+  const f = b => 1970 / (b - 0.12) - 3960 + 1720 * b - F;
+  let lo = 0.12 + 1e-9, hi = 1.19;
+  if (!(F >= 0) || f(hi) > 0) return NaN;
+  for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (f(m) > 0) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+function rmMelchior(R, g) {
+  const { A, L, S, F, aM } = g, beta = rmMelBeta(F); let Q = Math.max(1, 3 * A), t, q; const it = [];
+  for (let i = 0; i < 200; i++) {
+    t = 0.186 * L * Math.pow(Q, -0.2) * Math.pow(S, -0.4);
+    q = R / (3.6 * t);
+    const Qn = aM * beta * q * A;
+    it.push({ Qa: Q, t, beta, q, alpha: aM, Q: Qn });
+    if (Math.abs(Qn - Q) <= 1e-7 * Math.max(1, Qn)) { Q = Qn; break; }
+    Q = Qn;
+  }
+  return { t, beta, q, alpha: aM, Q, it };
+}
+function rmEmpR(T) {
+  const e = RM.e;
+  if (e.src === 'man') return rmNum(e.man[T]);
+  return rmR24(e.dist || rmDefDist(), T);
+}
+function rmEmpValid(k, g, r) {
+  if (k === 'weduwen') return [[g.A <= 100, 'A ≤ 100 km²', 'A = ' + rmF(g.A, 2) + ' km² (> 100)'], [r && r.t >= 1 / 6 && r.t <= 12, 't = 1/6 – 12 jam', 't = ' + rmF(r && r.t, 2) + ' jam (di luar 1/6 – 12)']];
+  if (k === 'melchior') return [[g.A > 100, 'A > 100 km²', 'A = ' + rmF(g.A, 2) + ' km² (≤ 100)'], [g.Fauto ? null : true, 'F diisi', 'F = A (luas elips belum diisi)']];
+  return [[g.A <= 300 ? true : null, 'A ≤ 300 km² (lazim)', 'A > 300 km²']];
+}
+function rmEmpPick(k) { RM.e.method = k; rmEmpRender(); }
+function rmEmpRender() {
+  const e = RM.e; if (!e.dist) e.dist = rmDefDist();
+  rmTabsOn('rm-p2-tabs', 'k', e.method);
+  const cs = rmEl('rm-e-catch'); if (cs) cs.innerHTML = rmCatchOptions(e.catch);
+  ['A', 'L', 'H', 'S', 'F', 'aM'].forEach(k => rmSetVal('rm-e-' + k, e[k]));
+  rmSetVal('rm-e-src', e.src);
+  const ds = rmEl('rm-e-dist'); if (ds) ds.innerHTML = rmDistOptions(e.dist);
+  const dw = rmEl('rm-e-dist-w'); if (dw) dw.style.display = e.src === 'ra' ? '' : 'none';
+  const ts = rmEl('rm-e-T'); if (ts) ts.innerHTML = rmTOptions(e.T);
+  const g = rmEmpGeom();
+  const sEl = rmEl('rm-e-S'); if (sEl) { sEl.classList.toggle('auto', g.Sauto); if (g.Sauto && document.activeElement !== sEl) sEl.placeholder = rmF(g.S, 5) + ' (otomatis)'; else if (!g.Sauto) sEl.placeholder = 'otomatis ΔH / L'; }
+  const fEl = rmEl('rm-e-F'); if (fEl) fEl.placeholder = g.A > 0 ? 'kosong = A = ' + rmF(g.A, 2) : 'kosong = A';
+  // tabel R24
+  const R = {}; RM_T.forEach(T => { R[T] = rmEmpR(T); });
+  const rt = rmEl('rm-e-rtab');
+  if (rt) {
+    if (e.src === 'man') rt.innerHTML = `<div class="rm-tw"><table class="rm-t"><thead><tr><th>Kala ulang</th><th>R<sub>24</sub> (mm)</th></tr></thead><tbody>${RM_T.map(T => `<tr><td>${T} tahun</td><td><input inputmode="decimal" value="${rmEsc(e.man[T] || '')}" oninput="RM.e.man[${T}]=this.value;clearTimeout(RM._t.e);RM._t.e=setTimeout(rmEmpRender,300)"></td></tr>`).join('')}</tbody></table></div>`;
+    else rt.innerHTML = rmHasRain()
+      ? `<div class="rm-inline" style="line-height:1.5">${RM_T.map(T => `<span>R<sub>${T}</sub> = <b style="color:var(--text)">${rmF(R[T], 1)}</b></span>`).join('<span>·</span>')} <span>mm</span></div>`
+      : `<div class="rm-empty">Belum ada data curah hujan. Isi data di <a href="#" onclick="rmSetMod(1);return false">Modul 1</a>, atau pilih sumber <b>Isi manual</b>.</div>`;
+  }
+  const res = {};
+  RM_T.forEach(T => {
+    const r = R[T]; res[T] = {};
+    if (g.ok && r > 0) { res[T].hasper = rmHasper(r, g); res[T].weduwen = rmWeduwen(r, g); res[T].melchior = g.F > 0 ? rmMelchior(r, g) : null; }
+  });
+  const T = +e.T, k = e.method, cur = res[T] && res[T][k];
+  const mn = rmEl('rm-e-mname'); if (mn) mn.textContent = '— ' + RM_EMP_NAME[k] + ', T = ' + T + ' tahun';
+  const dn = rmEl('rm-e-dname'); if (dn) dn.textContent = '— ' + RM_EMP_NAME[k];
+  const kp = rmEl('rm-e-kpi');
+  if (kp) kp.innerHTML = cur ? [
+    ['Debit rencana Q<sub>' + T + '</sub>', rmF(cur.Q, 2), 'm³/s', 1], ['R<sub>24</sub>', rmF(R[T], 1), 'mm'], ['Waktu konsentrasi t', rmF(cur.t, 2), 'jam'],
+    ['Koef. limpasan α', rmF(cur.alpha, 3), ''], ['Koef. reduksi β', rmF(cur.beta, 3), ''], ['Hujan maks. q', rmF(cur.q, 3), 'm³/s/km²']
+  ].map(x => `<div class="rm-kpi${x[3] ? ' hi' : ''}"><div class="k">${x[0]}</div><div class="v">${x[1]}<small>${x[2]}</small></div></div>`).join('')
+    : `<div class="rm-empty" style="grid-column:1/-1">${!g.ok ? 'Lengkapi luas A, panjang sungai L dan kemiringan S (atau ΔH).' : 'Curah hujan rencana belum tersedia.'}</div>`;
+  const vv = rmEl('rm-e-valid');
+  if (vv) vv.innerHTML = g.ok ? '<div class="rm-inline"><span>Batas penerapan:</span>' + rmEmpValid(k, g, cur).map(c => rmTag(c[0], c[1], c[2])).join(' ') + '</div>' : '';
+  // tabel ringkasan
+  const tb = rmEl('rm-e-tab');
+  if (tb) tb.innerHTML = `<thead><tr><th>Kala ulang</th><th>R<sub>24</sub> (mm)</th><th>Hasper (m³/s)</th><th>Der Weduwen (m³/s)</th><th>Melchior (m³/s)</th></tr></thead><tbody>${RM_T.map(t => {
+    const r = res[t]; const c = m => r[m] ? `<td${m === k ? ' class="res"' : ''}>${rmF(r[m].Q, 2)}</td>` : '<td>—</td>';
+    return `<tr class="click${t === T ? ' sel' : ''}" onclick="rmIn('e','T','${t}')"><td>${t} tahun</td><td>${rmF(R[t], 1)}</td>${c('hasper')}${c('weduwen')}${c('melchior')}</tr>`;
+  }).join('')}</tbody>`;
+  // grafik
+  const mk = (m, col) => ({ label: RM_EMP_NAME[m], data: RM_T.map(t => res[t][m] ? +res[t][m].Q.toFixed(3) : null), borderColor: col, backgroundColor: col, borderWidth: m === k ? 3 : 1.5, pointRadius: m === k ? 3.5 : 2, tension: 0.25, spanGaps: true });
+  rmChart('rm-e-chart', { type: 'line', data: { labels: RM_T.map(t => t + ' th'), datasets: [mk('hasper', RM_COL.blue), mk('weduwen', RM_COL.orange), mk('melchior', RM_COL.green)] },
+    options: { scales: { x: rmAxis('Kala ulang'), y: rmAxis('Debit puncak (m³/s)', { beginAtZero: true }) }, plugins: { tooltip: { callbacks: { label: c => ' ' + c.dataset.label + ': ' + rmF(c.parsed.y, 2) + ' m³/s' } } } } });
+  // rincian
+  rmEmpSteps(k, g, R[T], cur, T);
+}
+function rmEmpSteps(k, g, R, r, T) {
+  const st = rmEl('rm-e-steps'), itEl = rmEl('rm-e-iter'); if (!st) return;
+  if (!r) { st.innerHTML = '<div class="rm-empty">Rincian tampil setelah data DAS dan hujan rencana lengkap.</div>'; if (itEl) itEl.innerHTML = ''; return; }
+  const s = (i, txt) => `<div class="s"><span class="i">${i}</span><div>${txt}</div></div>`;
+  const inp = `A = <b>${rmF(g.A, 3)}</b> km², L = <b>${rmF(g.L, 3)}</b> km, S = <b>${rmF(g.S, 5)}</b>${g.Sauto ? ' (ΔH/L = ' + rmF(g.H, 2) + ' / ' + rmF(g.L * 1000, 0) + ')' : ''}, R<sub>24</sub> = <b>${rmF(R, 2)}</b> mm (T = ${T} th)`;
+  let h = s(0, '<span class="eq">Data: ' + inp + '</span>');
+  if (k === 'hasper') {
+    h += s(1, `Waktu konsentrasi: t = 0,1·L<sup>0,8</sup>·S<sup>−0,3</sup> = <b>${rmF(r.t, 3)}</b> jam`);
+    h += s(2, `Hujan selama t: ${r.br} = <b>${rmF(r.Rt, 2)}</b> mm`);
+    h += s(3, `Koefisien limpasan: α = (1 + 0,012·A<sup>0,7</sup>) / (1 + 0,075·A<sup>0,7</sup>) = <b>${rmF(r.alpha, 4)}</b>`);
+    h += s(4, `Koefisien reduksi: 1/β = 1 + [(t + 3,7·10<sup>−0,4t</sup>) / (t² + 15)]·A<sup>0,75</sup>/12 = ${rmF(r.ib, 4)} → β = <b>${rmF(r.beta, 4)}</b>`);
+    h += s(5, `Hujan maksimum: q = R<sub>t</sub> / (3,6·t) = <b>${rmF(r.q, 4)}</b> m³/s/km²`);
+    h += s(6, `Debit rencana: Q = α·β·q·A = ${rmF(r.alpha, 4)} × ${rmF(r.beta, 4)} × ${rmF(r.q, 4)} × ${rmF(g.A, 3)} = <b style="color:var(--blue)">${rmF(r.Q, 3)} m³/s</b>`);
+  } else if (k === 'weduwen') {
+    h += s(1, 'Iterasi dimulai dari tebakan Q, lalu diulang sampai Q konvergen:');
+    h += s(2, `t = 0,25·L·Q<sup>−0,125</sup>·S<sup>−0,25</sup> = <b>${rmF(r.t, 3)}</b> jam`);
+    h += s(3, `β = [120 + (t + 1)/(t + 9)·A] / (120 + A) = <b>${rmF(r.beta, 4)}</b>`);
+    h += s(4, `q = (R<sub>24</sub>/240)·67,65/(t + 1,45) = <b>${rmF(r.q, 4)}</b> m³/s/km²`);
+    h += s(5, `α = 1 − 4,1/(β·q + 7) = <b>${rmF(r.alpha, 4)}</b>`);
+    h += s(6, `Q = α·β·q·A = <b style="color:var(--blue)">${rmF(r.Q, 3)} m³/s</b> (konvergen setelah ${r.it.length} iterasi)`);
+  } else {
+    h += s(1, `Koefisien reduksi dari luas elips F = ${rmF(g.F, 2)} km²${g.Fauto ? ' (diasumsikan = A)' : ''}: F = 1970/(β − 0,12) − 3960 + 1720·β → β = <b>${rmF(r.beta, 4)}</b>`);
+    h += s(2, `Iterasi: t = 0,186·L·Q<sup>−0,2</sup>·S<sup>−0,4</sup> = <b>${rmF(r.t, 3)}</b> jam`);
+    h += s(3, `Hujan maksimum: q = R<sub>24</sub> / (3,6·t) = <b>${rmF(r.q, 4)}</b> m³/s/km²`);
+    h += s(4, `Q = α·β·q·A = ${rmF(r.alpha, 2)} × ${rmF(r.beta, 4)} × ${rmF(r.q, 4)} × ${rmF(g.A, 3)} = <b style="color:var(--blue)">${rmF(r.Q, 3)} m³/s</b> (${r.it.length} iterasi)`);
+    h += s(5, '<span class="eq">α Melchior 0,42 – 0,62 (anjuran 0,52). Versi ringkas Loebis (1987), tanpa tabel persentase kenaikan hujan; gunakan sebagai pembanding.</span>');
+  }
+  st.innerHTML = h;
+  if (itEl) itEl.innerHTML = r.it ? `<details class="rm-det"><summary>Tabel iterasi (${r.it.length} langkah)</summary><div><div class="rm-tw h"><table class="rm-t"><thead><tr><th>#</th><th>Q tebakan</th><th>t (jam)</th><th>β</th><th>q</th><th>α</th><th>Q hitung</th></tr></thead><tbody>${r.it.map((x, i) => `<tr><td>${i + 1}</td><td>${rmF(x.Qa, 3)}</td><td>${rmF(x.t, 3)}</td><td>${rmF(x.beta, 4)}</td><td>${rmF(x.q, 4)}</td><td>${rmF(x.alpha, 4)}</td><td class="res">${rmF(x.Q, 3)}</td></tr>`).join('')}</tbody></table></div></div></details>` : '';
+}
+
+/* ═══ MODUL 3 — HIDROGRAF SATUAN SINTETIS (SNI 2415:2026 pasal 5.3.3, Lampiran E) ═══ */
+const RM_HSS_NAME = { snyder: 'Snyder-Alexeyev', nakayasu: 'Nakayasu', scs: 'SCS (NRCS) Curvilinear' };
+const RM_HSS_COL = { snyder: RM_COL.purple, nakayasu: RM_COL.orange, scs: RM_COL.blue };
+// Tabel 2 — koordinat tak berdimensi HSS SCS Curvilinear
+const RM_SCS_UH = [[0, 0], [0.1, 0.015], [0.2, 0.075], [0.3, 0.16], [0.4, 0.28], [0.5, 0.43], [0.6, 0.6], [0.7, 0.77], [0.8, 0.89], [0.9, 0.97], [1, 1], [1.1, 0.98], [1.2, 0.92], [1.3, 0.84], [1.4, 0.75], [1.5, 0.66], [1.6, 0.56], [1.8, 0.42], [2, 0.32], [2.2, 0.24], [2.4, 0.18], [2.6, 0.13], [2.8, 0.098], [3, 0.075], [3.5, 0.036], [4, 0.018], [4.5, 0.009], [5, 0.004]];
+// Tabel 9 — PSA-007, % hujan 24 jam untuk durasi 0,5 … 24 jam
+const RM_PSA_D = [0.5, 0.75, 1, 2, 3, 6, 12, 24];
+const RM_PSA = { 5: [32, 41, 48, 59, 66, 78, 88, 100], 10: [30, 38, 45, 57, 64, 76, 88, 100], 25: [28, 36, 43, 55, 63, 75, 88, 100], 50: [27, 35, 42, 53, 61, 73, 88, 100], 100: [26, 34, 41, 52, 60, 72, 88, 100], 1000: [25, 32, 39, 49, 57, 69, 88, 100] };
+// Tabel 10 — Huff (t/td, fraksi kumulatif)
+const RM_HUFF_X = [0, .05, .1, .15, .2, .25, .3, .35, .4, .45, .5, .55, .6, .65, .7, .75, .8, .85, .9, .95, 1];
+const RM_HUFF = {
+  huff1: [0, .063, .178, .333, .5, .62, .705, .76, .798, .83, .855, .88, .898, .915, .93, .944, .958, .971, .983, .994, 1],
+  huff2: [0, .015, .031, .07, .125, .208, .305, .42, .525, .63, .725, .805, .86, .9, .93, .948, .962, .974, .985, .993, 1],
+  huff3: [0, .02, .04, .072, .1, .122, .14, .155, .18, .215, .28, .395, .535, .69, .79, .875, .935, .965, .985, .995, 1],
+  huff4: [0, .02, .04, .055, .07, .085, .1, .115, .135, .155, .185, .215, .245, .29, .35, .435, .545, .74, .92, .975, 1]
+};
+// Tabel 11 — SCS 24 jam (t/24, % kumulatif)
+const RM_SCS_X = [0, .083, .167, .25, .292, .333, .354, .375, .396, .406, .417, .438, .458, .479, .49, .5, .521, .542, .563, .583, .667, .833, 1];
+const RM_SCS_P = {
+  scs1: [0, 3.5, 7.6, 12.5, 15.6, 19.4, 21.9, 25.4, 30.3, 36.2, 51.5, 58.3, 62.4, 65.4, 66.9, 68.2, 70.6, 72.7, 74.8, 76.7, 83, 92.6, 100],
+  scs1a: [0, 5, 11.6, 20.6, 26.8, 42.5, 48, 52, 55, 56.4, 57.7, 60.1, 62.4, 64.5, 65.5, 66.4, 68.3, 70.1, 71.9, 73.6, 80, 90.6, 100],
+  scs2: [0, 2.2, 4.8, 8, 9.8, 12, 13.3, 14.7, 16.3, 17.2, 18.1, 20.4, 23.5, 28.3, 35.7, 66.3, 73.5, 77.2, 79.9, 82, 88, 95.2, 100],
+  scs3: [0, 2, 4.3, 7.2, 8.9, 11.5, 13, 14.8, 16.7, 17.8, 18.9, 21.6, 25, 29.8, 33.9, 50, 70.2, 75.1, 78.5, 81.1, 88.6, 95.7, 100]
+};
+// Tabel 12 — faktor reduksi temporal (WMO)
+const RM_TRF = [[4, 0.70], [6, 0.80], [9, 0.87], [12, 0.93], [24, 1.0]];
+const RM_PAT_NAME = { psa: 'PSA-007', huff1: 'Huff kuartil 1', huff2: 'Huff kuartil 2', huff3: 'Huff kuartil 3', huff4: 'Huff kuartil 4', scs1: 'SCS tipe I', scs1a: 'SCS tipe IA', scs2: 'SCS tipe II', scs3: 'SCS tipe III', abm: 'Mononobe (blok bergantian)' };
+const RM_LOSS_DEF = { c: '0,7', phi: '5', cn: '75', none: '' };
+const RM_SNI_E = { scs: { Q: 365.5399, t: 9 }, nakayasu: { Q: 509.2691, t: 6 }, snyder: { Q: 375.7978, t: 8 } };
+
+function rmInterp(xs, ys, x) {
+  if (x <= xs[0]) return ys[0];
+  const n = xs.length; if (x >= xs[n - 1]) return ys[n - 1];
+  let i = 1; while (xs[i] < x) i++;
+  return ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / (xs[i] - xs[i - 1]);
+}
+function rmHssGeom() {
+  const h = RM.h, A = rmNum(h.A), L = rmNum(h.L); let Lc = rmNum(h.Lc), LcAuto = false;
+  if (!(Lc > 0) && L > 0) { Lc = 0.5 * L; LcAuto = true; }
+  const Tr = rmNum(h.Tr) > 0 ? rmNum(h.Tr) : 1, Ct = rmNum(h.Ct) > 0 ? rmNum(h.Ct) : 1, n = rmNum(h.n) > 0 ? rmNum(h.n) : 0.3;
+  const Cp = rmNum(h.Cp) > 0 ? rmNum(h.Cp) : 0.69, aN = rmNum(h.aN) > 0 ? rmNum(h.aN) : 2;
+  return { A, L, Lc, LcAuto, Tr, Ct, n, Cp, aN, ok: A > 0 && L > 0 && Lc > 0 };
+}
+/* Hidrograf satuan: kembalikan fungsi Q(t) (m³/s per 1 mm) + parameter */
+function rmUH(k, g) {
+  const { A, L, Lc, Tr, Ct, n, Cp, aN } = g;
+  if (k === 'scs') {
+    const tp = Ct * Math.pow(L * Lc, n), Tp = tp + 0.5 * Tr, Tb = 5 * Tp, Qp = 0.2083 * A / Tp;
+    const xs = RM_SCS_UH.map(r => r[0]), ys = RM_SCS_UH.map(r => r[1]);
+    return { k, tp, Tp, Tb, Qp, end: Tb, q: x => x >= 5 ? 0 : rmInterp(xs, ys, x), f(t) { return Qp * this.q(t / Tp); } };
+  }
+  if (k === 'nakayasu') {
+    const Tg = L >= 15 ? 0.5279 + 0.058 * L : 0.21 * Math.pow(L, 0.7);
+    const tr = RM.h.nkTr === 'tr' ? Tr : 0.75 * Tg, Tp = Tg + 0.8 * tr, T03 = aN * Tg, Qp = A / (3.6 * (0.3 * Tp + T03));
+    const qf = t => t <= 0 ? 0 : t < Tp ? Math.pow(t / Tp, 2.4) : t <= Tp + T03 ? Math.pow(0.3, (t - Tp) / T03) : t <= Tp + 2.5 * T03 ? Math.pow(0.3, (t - Tp + 0.5 * T03) / (1.5 * T03)) : Math.pow(0.3, (t - Tp + 1.5 * T03) / (2 * T03));
+    // akhir: q < 0,1 % Qp
+    const end = Tp - 1.5 * T03 + 2 * T03 * Math.log(0.001) / Math.log(0.3);
+    return { k, Tg, tr, Tp, T03, Qp, end, Tb: end, q: x => qf(x * Tp), f(t) { return Qp * qf(t); } };
+  }
+  const tp = Ct * Math.pow(L * Lc, n), te = tp / 5.5;
+  const Tp = te > Tr ? tp + 0.25 * (Tr - te) : tp + 0.5 * Tr;
+  const Qp = 0.275 * Cp * A / Tp, W = 1000 * A, lam = Qp * Tp * 3600 / W, a = 1.32 * lam * lam + 0.15 * lam + 0.045;
+  const qf = x => x <= 0 ? 0 : Math.pow(10, -a * (1 - x) * (1 - x) / x);
+  // akhir: q < 0,1 % → a(1−x)²/x = 3
+  const c = 3 / a, xe = ((2 + c) + Math.sqrt((2 + c) * (2 + c) - 4)) / 2;
+  return { k, tp, te, Tp, Qp, W, lam, a, end: xe * Tp, Tb: xe * Tp, q: qf, f(t) { return Qp * qf(t / Tp); } };
+}
+function rmUHOrd(u, dt) {
+  const K = Math.min(4000, Math.ceil(u.end / dt) + 1), U = [];
+  for (let i = 0; i <= K; i++) U.push(u.f(i * dt));
+  // volume seperti Lampiran E: ordinat tiap Δt + titik puncak, aturan trapesium
+  const pts = []; for (let i = 0; i <= K; i++) pts.push(i * dt);
+  if (!pts.some(t => Math.abs(t - u.Tp) < 1e-9)) pts.push(u.Tp);
+  pts.sort((a, b) => a - b);
+  let V = 0; for (let i = 1; i < pts.length; i++) V += (u.f(pts[i]) + u.f(pts[i - 1])) / 2 * (pts[i] - pts[i - 1]) * 3600;
+  return { U, V, pts };
+}
+function rmTRF(td) { if (td >= 24) return 1; return rmInterp(RM_TRF.map(r => r[0]), RM_TRF.map(r => r[1]), td); }
+function rmPsaRow(T) {
+  const keys = [5, 10, 25, 50, 100, 1000];
+  if (T <= 5) return RM_PSA[5].slice();
+  if (T >= 1000) return RM_PSA[1000].slice();
+  let i = 1; while (keys[i] < T) i++;
+  const a = keys[i - 1], b = keys[i], w = (Math.log(T) - Math.log(a)) / (Math.log(b) - Math.log(a));
+  return RM_PSA[a].map((v, j) => v + (RM_PSA[b][j] - v) * w);
+}
+function rmAltBlock(blocks) {
+  const s = blocks.slice().sort((a, b) => b - a), n = s.length, out = new Array(n).fill(0);
+  let c = Math.floor((n - 1) / 2), l = c - 1, r = c + 1; out[c] = s[0];
+  for (let i = 1; i < n; i++) { if ((i % 2 === 1 && r < n) || l < 0) out[r++] = s[i]; else out[l--] = s[i]; }
+  return out;
+}
+/* Hyetograf hujan rencana (mm per Δt) dan hujan efektif */
+function rmHyeto(R24, T, g) {
+  const h = RM.h, dt = g.Tr, info = {};
+  if (h.src === 'pe') {
+    const pe = String(h.pe || '').split(/[\s;]+/).map(rmNum).filter(v => isFinite(v) && v >= 0);
+    const tot = pe.reduce((a, b) => a + b, 0);
+    return { P: pe.slice(), Pe: pe.slice(), info: { manual: true, Ptot: tot, Petot: tot } };
+  }
+  let R = R24; info.R24 = R24;
+  if (h.arf && g.A > 0) { info.arf = Math.min(1, 1.620 * Math.pow(g.A, -0.128)); R = R24 * info.arf; }
+  info.Rpt = R;
+  const pat = h.pat;
+  let td = rmNum(h.td); if (!(td > 0)) td = 6;
+  if (/^scs/.test(pat)) td = 24;
+  td = Math.max(dt, Math.round(td / dt) * dt);
+  const nB = Math.round(td / dt); info.td = td;
+  let cum = [];
+  if (pat === 'psa') {
+    const row = rmPsaRow(T), xs = [0].concat(RM_PSA_D), ys = [0].concat(row);
+    for (let j = 0; j <= nB; j++) cum.push(R * rmInterp(xs, ys, Math.min(24, j * dt)) / 100);
+    info.note = 'Kedalaman tiap durasi dari Tabel 9 (baris T = ' + T + ' th' + (T < 5 ? ', memakai baris 5 th' : '') + ', interpolasi), blok disusun bergantian (pola genta).';
+    const P = []; for (let j = 1; j <= nB; j++) P.push(cum[j] - cum[j - 1]);
+    return rmLoss(rmAltBlock(P), info, dt);
+  }
+  if (/^huff/.test(pat)) {
+    info.trf = rmTRF(td); const Pt = R * info.trf;
+    for (let j = 0; j <= nB; j++) cum.push(Pt * rmInterp(RM_HUFF_X, RM_HUFF[pat], j / nB));
+    info.note = 'Total hujan t<sub>d</sub> = R × faktor reduksi temporal ' + rmF(info.trf, 2) + ' (Tabel 12' + (td < 4 ? ', di bawah 4 jam dipakai 0,70' : '') + '), sebaran kumulatif Tabel 10.';
+  } else if (/^scs/.test(pat)) {
+    for (let j = 0; j <= nB; j++) cum.push(R * rmInterp(RM_SCS_X, RM_SCS_P[pat], j * dt / 24) / 100);
+    info.note = 'Distribusi 24 jam, Tabel 11 (durasi dikunci 24 jam).';
+  } else {
+    const P = []; for (let j = 1; j <= nB; j++) P.push(R * (Math.pow(j * dt / 24, 1 / 3) - Math.pow((j - 1) * dt / 24, 1 / 3)));
+    info.note = 'Mononobe: R<sub>t</sub> = R<sub>24</sub>·(t/24)<sup>1/3</sup>, blok bergantian. Bukan bagian Tabel 9–11 SNI; dipakai sebagai pembanding.';
+    return rmLoss(rmAltBlock(P), info, dt);
+  }
+  const P = []; for (let j = 1; j <= nB; j++) P.push(cum[j] - cum[j - 1]);
+  return rmLoss(P, info, dt);
+}
+function rmLoss(P, info, dt) {
+  const h = RM.h, lp = rmNum(h.lp); let Pe;
+  if (h.loss === 'c') { const C = lp >= 0 && lp <= 1 ? lp : 0.7; Pe = P.map(p => C * p); info.loss = 'Koefisien limpasan C = ' + rmF(C, 2) + ' → P<sub>e</sub> = C·P'; }
+  else if (h.loss === 'phi') { const ph = lp >= 0 ? lp : 5; Pe = P.map(p => Math.max(0, p - ph * dt)); info.loss = 'Indeks Ø = ' + rmF(ph, 2) + ' mm/jam → P<sub>e</sub> = P − Ø·Δt (pasal 5.3.2)'; }
+  else if (h.loss === 'cn') {
+    const CN = lp > 0 && lp <= 100 ? lp : 75, S = 25400 / CN - 254, Ia = 0.2 * S; let c = 0, pc = 0; Pe = [];
+    P.forEach(p => { c += p; const ce = c > Ia ? (c - Ia) * (c - Ia) / (c - Ia + S) : 0; Pe.push(ce - pc); pc = ce; });
+    info.loss = 'SCS-CN = ' + rmF(CN, 0) + ': S = 25400/CN − 254 = ' + rmF(S, 1) + ' mm, I<sub>a</sub> = 0,2·S = ' + rmF(Ia, 1) + ' mm, P<sub>e</sub> = (P − I<sub>a</sub>)²/(P − I<sub>a</sub> + S) (pers. 78–80)';
+  } else { Pe = P.slice(); info.loss = 'Tanpa kehilangan (hujan dianggap efektif)'; }
+  info.Ptot = P.reduce((a, b) => a + b, 0); info.Petot = Pe.reduce((a, b) => a + b, 0);
+  return { P, Pe, info };
+}
+function rmConv(U, Pe, dt) {
+  const m = Pe.length, K = U.length - 1, N = m + K + 1, Q = new Array(N).fill(0), parts = Pe.map(() => new Array(N).fill(0));
+  for (let nn = 1; nn < N; nn++) for (let k = 1; k <= m; k++) { const j = nn - k + 1; if (j >= 1 && j <= K) { const v = Pe[k - 1] * U[j]; parts[k - 1][nn] = v; Q[nn] += v; } }
+  return { Q, parts };
+}
+function rmHssRun(k, g, hy) {
+  const u = rmUH(k, g), o = rmUHOrd(u, g.Tr), cv = rmConv(o.U, hy.Pe, g.Tr);
+  const Q0 = Math.max(0, rmNum(RM.h.Q0) || 0), kk = rmNum(RM.h.k) > 0 ? rmNum(RM.h.k) : 1;
+  const Qb = cv.Q.map((_, i) => Q0 * Math.pow(kk, i * g.Tr / 24)), Qt = cv.Q.map((q, i) => q + Qb[i]);
+  let ip = 0; Qt.forEach((q, i) => { if (q > Qt[ip]) ip = i; });
+  let V = 0; for (let i = 1; i < cv.Q.length; i++) V += (cv.Q[i] + cv.Q[i - 1]) / 2 * g.Tr * 3600;
+  return { u, o, cv, Qb, Qt, Qp: Qt[ip], tp: ip * g.Tr, V, DRO: V / (g.A * 1000) };
+}
+function rmHssPick(k) { RM.h.method = k; rmHssRender(); }
+function rmHssExample() {
+  Object.assign(RM.h, { A: '147,35', L: '24,46', Lc: '12,23', Tr: '1', Ct: '1', n: '0,3', Cp: '0,70', aN: '2', nkTr: 'sni', src: 'pe', pe: '0 6,119 35,413 31,848 1,767 0', loss: 'none', Q0: '0', k: '1', arf: false, catch: '' });
+  rmHssRender();
+  if (typeof showToast === 'function') showToast('Contoh SNI 2415:2026 Lampiran E (Ciliwung–Katulampa) dimuat', 'success');
+}
+function rmHssRender() {
+  const h = RM.h; if (!h.dist) h.dist = rmDefDist();
+  if (!h.lps) h.lps = Object.assign({}, RM_LOSS_DEF);
+  if (h._lossPrev !== h.loss) { if (h._lossPrev) h.lps[h._lossPrev] = h.lp; h.lp = h.lps[h.loss] != null ? h.lps[h.loss] : RM_LOSS_DEF[h.loss]; h._lossPrev = h.loss; }
+  rmTabsOn('rm-p3-tabs', 'k', h.method); rmTabsOn('rm-h-uhv', 'v', h.uhv);
+  const cs = rmEl('rm-h-catch'); if (cs) cs.innerHTML = rmCatchOptions(h.catch);
+  ['A', 'L', 'Lc', 'Tr', 'Ct', 'n', 'Cp', 'R', 'pe', 'td', 'lp', 'Q0', 'k'].forEach(k => rmSetVal('rm-h-' + k, h[k]));
+  ['src', 'pat', 'loss', 'aN', 'nkTr'].forEach(k => rmSetVal('rm-h-' + k, h[k]));
+  const aNs = rmEl('rm-h-aN'); if (aNs) aNs.value = String(rmNum(h.aN) || 2);
+  const ds = rmEl('rm-h-dist'); if (ds) ds.innerHTML = rmDistOptions(h.dist);
+  const ts = rmEl('rm-h-T'); if (ts) ts.innerHTML = rmTOptions(h.T);
+  const ar = rmEl('rm-h-arf'); if (ar) ar.checked = !!h.arf;
+  const show = (id, on) => { const el = rmEl(id); if (el) el.style.display = on ? '' : 'none'; };
+  const pe = h.src === 'pe';
+  show('rm-h-dist-w', h.src === 'ra'); show('rm-h-T-w', !pe); show('rm-h-R-w', h.src === 'man'); show('rm-h-pe-w', pe);
+  show('rm-h-pat-w', !pe); show('rm-h-td-w', !pe && !/^scs/.test(h.pat)); show('rm-h-loss-w', !pe); show('rm-h-lp-w', !pe && h.loss !== 'none'); show('rm-h-arf-w', !pe);
+  const lpl = rmEl('rm-h-lp-l'); if (lpl) lpl.innerHTML = h.loss === 'c' ? 'Koefisien C' : h.loss === 'phi' ? 'Ø <span class="u">mm/jam</span>' : 'Curve Number';
+  const g = rmHssGeom();
+  const lcEl = rmEl('rm-h-Lc'); if (lcEl) lcEl.placeholder = g.LcAuto ? '0,5 L = ' + rmF(g.Lc, 2) : '0,5 L';
+  const T = +h.T, k = h.method;
+  const R24of = t => h.src === 'man' ? rmNum(h.R) : rmR24(h.dist, t);
+  const R24 = pe ? NaN : R24of(T);
+  const mn = rmEl('rm-h-mname'); if (mn) mn.textContent = '— ' + RM_HSS_NAME[k] + (pe ? ', hujan efektif masukan' : ', T = ' + T + ' tahun');
+  const kp = rmEl('rm-h-kpi'), ck = rmEl('rm-h-chk'), note = rmEl('rm-h-rain-note');
+  const tdRec = g.A > 100 ? '≥ 24 jam (DAS besar)' : g.A >= 2.5 ? '≤ 24 jam (DAS menengah)' : '< 24 jam (DAS kecil)';
+  const empty = msg => { if (kp) kp.innerHTML = `<div class="rm-empty" style="grid-column:1/-1">${msg}</div>`; if (ck) ck.innerHTML = '';['rm-h-steps', 'rm-h-uht', 'rm-h-sup', 'rm-h-rekap'].forEach(id => { const el = rmEl(id); if (el) el.innerHTML = ''; });['rm-h-chart', 'rm-h-uh'].forEach(id => { if (RM._ch[id]) { RM._ch[id].destroy(); delete RM._ch[id]; } }); };
+  if (!g.ok) { empty('Lengkapi luas DAS A, panjang sungai L (dan L<sub>c</sub>), atau tekan <b>Muat contoh SNI Lampiran E</b>.'); if (note) note.innerHTML = 'Durasi hujan yang disarankan mengikuti Tabel 8 berdasarkan luas DAS.'; return; }
+  if (!pe && !(R24 > 0)) { empty(h.src === 'ra' ? 'Curah hujan rencana belum ada. Isi data di <a href="#" onclick="rmSetMod(1);return false">Modul 1</a>, atau pilih sumber R<sub>24</sub> manual.' : 'Isi R<sub>24</sub> manual.'); return; }
+  const hy = rmHyeto(R24, T, g);
+  if (!hy.Pe.length || !(hy.info.Petot > 0)) { empty('Hujan efektif nol. Periksa hujan rencana dan parameter kehilangan air.'); return; }
+  if (note) note.innerHTML = pe ? 'Hujan efektif dimasukkan langsung, satu nilai per Δt = ' + rmF(g.Tr, 2) + ' jam. Total P<sub>e</sub> = <b>' + rmF(hy.info.Ptot, 2) + ' mm</b>.'
+    : `R<sub>24</sub> = <b>${rmF(R24, 2)} mm</b>${hy.info.arf ? ' × ARF ' + rmF(hy.info.arf, 3) + ' = ' + rmF(hy.info.Rpt, 2) + ' mm' : ''}. ${hy.info.note} Durasi ${rmF(hy.info.td, 0)} jam; saran Tabel 8 untuk A = ${rmF(g.A, 2)} km²: ${tdRec}.<br>${hy.info.loss}. Total P = ${rmF(hy.info.Ptot, 2)} mm, P<sub>e</sub> = <b>${rmF(hy.info.Petot, 2)} mm</b>.`;
+  const runs = {}; ['snyder', 'nakayasu', 'scs'].forEach(m => { runs[m] = rmHssRun(m, g, hy); });
+  const r = runs[k], u = r.u;
+  if (kp) kp.innerHTML = [
+    ['Debit puncak banjir', rmF(r.Qp, 2), 'm³/s', 1], ['Waktu puncak banjir', rmF(r.tp, 1), 'jam'], ['Q<sub>p</sub> hidrograf satuan', rmF(u.Qp, 3), 'm³/s/mm'],
+    ['T<sub>p</sub> hidrograf satuan', rmF(u.Tp, 3), 'jam'], ['Volume limpasan langsung', rmF(r.V / 1e6, 3), 'juta m³'], ['Tinggi limpasan HSS', rmF(r.o.V / (g.A * 1000), 3), 'mm']
+  ].map(x => `<div class="rm-kpi${x[3] ? ' hi' : ''}"><div class="k">${x[0]}</div><div class="v">${x[1]}<small>${x[2]}</small></div></div>`).join('');
+  if (ck) {
+    const dro = r.o.V / (g.A * 1000), okd = Math.abs(dro - 1) <= 0.05;
+    let c = `<div class="rm-inline"><span>Konservasi volume HSS:</span>${rmTag(okd, 'tinggi limpasan ≈ 1,0 mm', 'tinggi limpasan ' + rmF(dro, 3) + ' mm, periksa parameter')}<span>Rasio limpasan langsung / P<sub>e</sub> = ${rmF(r.DRO / hy.info.Petot * 100, 1)} %</span></div>`;
+    const isEx = Math.abs(g.A - 147.35) < 1e-6 && Math.abs(g.L - 24.46) < 1e-6 && Math.abs(g.Lc - 12.23) < 1e-6 && pe && Math.abs(hy.info.Ptot - 75.147) < 0.01 && Math.abs(g.Tr - 1) < 1e-9;
+    if (isEx) c += `<div class="rm-tw" style="margin-top:8px"><table class="rm-t"><thead><tr><th>Verifikasi terhadap SNI Lampiran E</th><th>Q puncak SNI (m³/s)</th><th>Q puncak Hydrosan</th><th>Selisih</th></tr></thead><tbody>${['scs', 'nakayasu', 'snyder'].map(m => { const s = RM_SNI_E[m], q = runs[m].Qp; return `<tr><td>${RM_HSS_NAME[m]} (Tabel ${m === 'scs' ? 'E.2' : m === 'nakayasu' ? 'E.4' : 'E.14'})</td><td>${rmF(s.Q, 2)} pada t = ${s.t} jam</td><td class="res">${rmF(q, 2)} pada t = ${rmF(runs[m].tp, 0)} jam</td><td>${rmF(Math.abs(q - s.Q) / s.Q * 100 < 0.005 ? 0 : (q - s.Q) / s.Q * 100, 2)} %</td></tr>`; }).join('')}</tbody></table></div>`;
+    ck.innerHTML = c;
+  }
+  rmHssCharts(runs, hy, g, k);
+  rmHssSteps(k, g, r);
+  rmHssTables(r, hy, g);
+  // rekap per kala ulang
+  const rk = rmEl('rm-h-rekap'), rkn = rmEl('rm-h-rekap-note');
+  if (rk) {
+    if (pe) { rk.innerHTML = `<thead><tr><th>Masukan</th><th>P<sub>e</sub> (mm)</th><th>Snyder-Alexeyev</th><th>Nakayasu</th><th>SCS</th></tr></thead><tbody><tr class="sel"><td>Hujan efektif</td><td>${rmF(hy.info.Ptot, 2)}</td>${['snyder', 'nakayasu', 'scs'].map(m => `<td${m === k ? ' class="res"' : ''}>${rmF(runs[m].Qp, 2)}</td>`).join('')}</tr></tbody>`; if (rkn) rkn.innerHTML = 'Pilih sumber R<sub>24</sub> dari Modul 1 untuk melihat debit puncak semua kala ulang.'; }
+    else {
+      const rows = RM_T.map(t => { const R = R24of(t); if (!(R > 0)) return null; const hh = rmHyeto(R, t, g); const q = {}; ['snyder', 'nakayasu', 'scs'].forEach(m => { q[m] = rmHssRun(m, g, hh); }); return { t, R, Pe: hh.info.Petot, q }; }).filter(Boolean);
+      rk.innerHTML = `<thead><tr><th>Kala ulang</th><th>R<sub>24</sub> (mm)</th><th>P<sub>e</sub> (mm)</th><th>Snyder-Alexeyev (m³/s)</th><th>Nakayasu (m³/s)</th><th>SCS (m³/s)</th></tr></thead><tbody>${rows.map(x => `<tr class="click${x.t === T ? ' sel' : ''}" onclick="rmIn('h','T','${x.t}')"><td>${x.t} tahun</td><td>${rmF(x.R, 1)}</td><td>${rmF(x.Pe, 1)}</td>${['snyder', 'nakayasu', 'scs'].map(m => `<td${m === k ? ' class="res"' : ''}>${rmF(x.q[m].Qp, 2)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+      if (rkn) rkn.innerHTML = 'Klik baris untuk menampilkan hidrograf kala ulang tersebut. ' + (h.src === 'man' ? 'Sumber manual: R<sub>24</sub> sama untuk semua kala ulang.' : 'Distribusi ' + rmEsc(h.dist) + ' dari Modul 1.') + ' Debit puncak sudah termasuk aliran dasar.';
+    }
+  }
+}
+function rmHssCharts(runs, hy, g, k) {
+  const dt = g.Tr, N = Math.max.apply(null, Object.values(runs).map(r => r.Qt.length));
+  const lbl = []; for (let i = 0; i < N; i++) lbl.push(rmF(i * dt, dt < 1 ? 2 : (Number.isInteger(dt) ? 0 : 1)));
+  // Hujan diletakkan pada akhir blok (blok ke-j menempati (j−1)Δt … jΔt)
+  const rainP = new Array(N).fill(null), rainE = new Array(N).fill(null);
+  hy.P.forEach((p, j) => { if (j + 1 < N) { rainP[j + 1] = +p.toFixed(3); rainE[j + 1] = +hy.Pe[j].toFixed(3); } });
+  const pmax = Math.max.apply(null, hy.P.concat([1]));
+  const ds = ['snyder', 'nakayasu', 'scs'].map(m => ({ type: 'line', label: RM_HSS_NAME[m], data: runs[m].Qt.map(v => +v.toFixed(3)), borderColor: RM_HSS_COL[m], backgroundColor: RM_HSS_COL[m], borderWidth: m === k ? 3 : 1.4, pointRadius: 0, pointHoverRadius: 4, tension: 0.3, yAxisID: 'y', order: m === k ? 0 : 1 }));
+  if ((rmNum(RM.h.Q0) || 0) > 0) ds.push({ type: 'line', label: 'Aliran dasar', data: runs[k].Qb.map(v => +v.toFixed(3)), borderColor: RM_COL.grey, borderDash: [5, 4], borderWidth: 1.2, pointRadius: 0, yAxisID: 'y' });
+  if (!hy.info.manual) ds.push({ type: 'bar', label: 'Hujan rencana', data: rainP, backgroundColor: 'rgba(138,154,163,0.35)', yAxisID: 'y2', barPercentage: 1, categoryPercentage: 0.92, order: 3, grouped: false });
+  ds.push({ type: 'bar', label: 'Hujan efektif', data: rainE, backgroundColor: 'rgba(47,127,184,0.75)', yAxisID: 'y2', barPercentage: 1, categoryPercentage: 0.92, order: 2, grouped: false });
+  rmChart('rm-h-chart', { data: { labels: lbl, datasets: ds }, options: {
+    scales: { x: rmAxis('Waktu (jam)', { ticks: { autoSkip: true, maxTicksLimit: 16, maxRotation: 0, color: rmTheme().muted, font: { size: 10.5 } } }), y: rmAxis('Debit (m³/s)', { beginAtZero: true }), y2: rmAxis('Hujan (mm)', { position: 'right', reverse: true, beginAtZero: true, max: rmNiceStep(pmax * 3, 1) * Math.ceil(pmax * 3 / rmNiceStep(pmax * 3, 1)), grid: { display: false } }) },
+    plugins: { tooltip: { callbacks: { title: c => 't = ' + c[0].label + ' jam', label: c => ' ' + c.dataset.label + ': ' + rmF(c.parsed.y, c.dataset.yAxisID === 'y2' ? 2 : 2) + (c.dataset.yAxisID === 'y2' ? ' mm' : ' m³/s') } } } } });
+  const nd = RM.h.uhv === 'nd';
+  const uds = ['snyder', 'nakayasu', 'scs'].map(m => { const u = runs[m].u, pts = []; const tEnd = Math.min(u.end, nd ? 6 * u.Tp : u.end); const st = tEnd / 160; for (let t = 0; t <= tEnd + 1e-9; t += st) pts.push(nd ? { x: +(t / u.Tp).toFixed(4), y: +(u.f(t) / u.Qp).toFixed(5) } : { x: +t.toFixed(4), y: +u.f(t).toFixed(5) }); return { label: RM_HSS_NAME[m], data: pts, borderColor: RM_HSS_COL[m], backgroundColor: RM_HSS_COL[m], borderWidth: m === k ? 3 : 1.4, pointRadius: 0, pointHoverRadius: 3, tension: 0 }; });
+  rmChart('rm-h-uh', { type: 'line', data: { datasets: uds }, options: { parsing: true, interaction: { mode: 'nearest', intersect: false }, scales: { x: rmAxis(nd ? 't / T<sub>p</sub>'.replace(/<\/?sub>/g, '') : 'Waktu (jam)', { type: 'linear', min: 0 }), y: rmAxis(nd ? 'q / Qp' : 'Q (m³/s per mm)', { beginAtZero: true }) }, plugins: { tooltip: { callbacks: { title: c => (nd ? 't/Tp = ' : 't = ') + rmF(c[0].parsed.x, 2) + (nd ? '' : ' jam'), label: c => ' ' + c.dataset.label + ': ' + rmF(c.parsed.y, 4) } } } } });
+}
+function rmHssSteps(k, g, r) {
+  const st = rmEl('rm-h-steps'); if (!st) return; const u = r.u;
+  const s = (i, txt, cl) => `<div class="s"><span class="i">${i}</span><div>${txt}${cl ? '<span class="cl">' + cl + '</span>' : ''}</div></div>`;
+  let h = s(0, `<span class="eq">A = <b>${rmF(g.A, 3)}</b> km², L = <b>${rmF(g.L, 3)}</b> km, L<sub>c</sub> = <b>${rmF(g.Lc, 3)}</b> km${g.LcAuto ? ' (asumsi 0,5 L)' : ''}, Δt = T<sub>r</sub> = <b>${rmF(g.Tr, 2)}</b> jam, R<sub>e</sub> = 1 mm</span>`);
+  if (k === 'scs') {
+    h += s(1, `Time lag: t<sub>p</sub> = C<sub>t</sub>·(L·L<sub>c</sub>)<sup>n</sup> = ${rmF(g.Ct, 2)}·(${rmF(g.L * g.Lc, 3)})<sup>${rmF(g.n, 2)}</sup> = <b>${rmF(u.tp, 3)}</b> jam`, 'pers. (6)');
+    h += s(2, `Waktu puncak: T<sub>p</sub> = t<sub>p</sub> + 0,5·T<sub>r</sub> = <b>${rmF(u.Tp, 3)}</b> jam`, 'pers. (7)');
+    h += s(3, `Waktu dasar: T<sub>b</sub> = 5·T<sub>p</sub> = <b>${rmF(u.Tb, 3)}</b> jam`, 'pers. (8)');
+    h += s(4, `Debit puncak: Q<sub>p</sub> = 0,2083·A·R<sub>e</sub>/T<sub>p</sub> = <b>${rmF(u.Qp, 4)}</b> m³/s`, 'pers. (9)');
+    h += s(5, 'Ordinat Q = q·Q<sub>p</sub>, q dibaca dari koordinat tak berdimensi (interpolasi linear)', 'Tabel 2');
+  } else if (k === 'nakayasu') {
+    h += s(1, `Time lag: T<sub>g</sub> = ${g.L >= 15 ? '0,5279 + 0,058·L (L ≥ 15 km)' : '0,21·L<sup>0,7</sup> (L &lt; 15 km)'} = <b>${rmF(u.Tg, 4)}</b> jam`, g.L >= 15 ? 'pers. (14)' : 'pers. (15)');
+    h += s(2, `Durasi hujan satuan: t<sub>r</sub> = ${RM.h.nkTr === 'tr' ? 'Δt' : '0,75·T<sub>g</sub>'} = <b>${rmF(u.tr, 4)}</b> jam`, RM.h.nkTr === 'tr' ? '' : 'Lampiran E.2');
+    h += s(3, `Waktu puncak: T<sub>p</sub> = T<sub>g</sub> + 0,8·t<sub>r</sub> = <b>${rmF(u.Tp, 4)}</b> jam`, 'pers. (16)');
+    h += s(4, `T<sub>0,3</sub> = α·T<sub>g</sub> = ${rmF(g.aN, 1)} × ${rmF(u.Tg, 4)} = <b>${rmF(u.T03, 4)}</b> jam`, '5.3.3.2.2');
+    h += s(5, `Debit puncak: Q<sub>p</sub> = A·R<sub>e</sub> / [3,6·(0,3·T<sub>p</sub> + T<sub>0,3</sub>)] = <b>${rmF(u.Qp, 4)}</b> m³/s`, 'pers. (17)');
+    h += s(6, `Lengkung naik 0 ≤ t &lt; T<sub>p</sub>: q = (t/T<sub>p</sub>)<sup>2,4</sup>; turun: 0,3<sup>(t−T<sub>p</sub>)/T<sub>0,3</sub></sup> sampai ${rmF(u.Tp + u.T03, 2)} jam; 0,3<sup>(t−T<sub>p</sub>+0,5T<sub>0,3</sub>)/1,5T<sub>0,3</sub></sup> sampai ${rmF(u.Tp + 2.5 * u.T03, 2)} jam; sesudahnya 0,3<sup>(t−T<sub>p</sub>+1,5T<sub>0,3</sub>)/2T<sub>0,3</sub></sup>`, 'pers. (10)–(13), Tabel E.3');
+  } else {
+    h += s(1, `Time lag: t<sub>p</sub> = C<sub>t</sub>·(L·L<sub>c</sub>)<sup>n</sup> = <b>${rmF(u.tp, 3)}</b> jam`, 'pers. (22)');
+    h += s(2, `Lama hujan efektif: t<sub>e</sub> = t<sub>p</sub>/5,5 = <b>${rmF(u.te, 3)}</b> jam ${u.te > g.Tr ? '&gt;' : '≤'} T<sub>r</sub>`, 'pers. (23)');
+    h += s(3, `Waktu puncak: ${u.te > g.Tr ? 'T<sub>p</sub> = t<sub>p</sub> + 0,25·(T<sub>r</sub> − t<sub>e</sub>)' : 'T<sub>p</sub> = t<sub>p</sub> + 0,5·T<sub>r</sub>'} = <b>${rmF(u.Tp, 3)}</b> jam`, 'Lampiran E.7');
+    h += s(4, `Debit puncak: Q<sub>p</sub> = 0,275·C<sub>p</sub>·A·R<sub>e</sub>/T<sub>p</sub> = 0,275 × ${rmF(g.Cp, 2)} × ${rmF(g.A, 2)} / ${rmF(u.Tp, 3)} = <b>${rmF(u.Qp, 4)}</b> m³/s`, 'pers. (26)');
+    h += s(5, `W = 1000·h·A = ${rmF(u.W, 0)} m³; λ = Q<sub>p</sub>·T<sub>p</sub>/W = <b>${rmF(u.lam, 4)}</b>; a = 1,32λ² + 0,15λ + 0,045 = <b>${rmF(u.a, 4)}</b>`, 'pers. (18)–(20)');
+    h += s(6, 'Kurva Alexeyev: q = 10<sup>−a·(1 − t)²/t</sup>, t = T/T<sub>p</sub>', 'pers. (21)');
+  }
+  h += s('∑', `Hidrograf banjir: Q(n) = Σ P<sub>e,k</sub>·U(n − k + 1) + aliran dasar Q<sub>0</sub>·k<sup>t/24</sup> → Q puncak = <b style="color:var(--blue)">${rmF(r.Qp, 2)} m³/s</b> pada t = ${rmF(r.tp, 1)} jam`, '5.3.2, pers. (83)');
+  st.innerHTML = h;
+}
+function rmHssTables(r, hy, g) {
+  const u = r.u, ut = rmEl('rm-h-uht'), sp = rmEl('rm-h-sup');
+  if (ut) {
+    const pts = r.o.pts; let V = 0;
+    ut.innerHTML = `<thead><tr><th>t (jam)</th><th>t/T<sub>p</sub></th><th>q = Q/Q<sub>p</sub></th><th>Q (m³/s)</th><th>V (m³)</th></tr></thead><tbody>${pts.map((t, i) => { const q = u.f(t); const v = i ? (q + u.f(pts[i - 1])) / 2 * (t - pts[i - 1]) * 3600 : 0; V += v; return `<tr${Math.abs(t - u.Tp) < 1e-9 ? ' class="sel"' : ''}><td>${rmF(t, 3)}</td><td>${rmF(t / u.Tp, 5)}</td><td>${rmF(q / u.Qp, 5)}</td><td>${rmF(q, 5)}</td><td>${rmF(v, 3)}</td></tr>`; }).join('')}</tbody><tfoot><tr><td>Jumlah</td><td></td><td></td><td>Tinggi = ${rmF(V / (g.A * 1000), 3)} mm</td><td>${rmF(V, 0)}</td></tr></tfoot>`;
+  }
+  if (sp) {
+    const m = hy.Pe.length, Q = r.cv.Q;
+    sp.innerHTML = `<thead><tr><th>t (jam)</th><th>U (m³/s)</th>${hy.Pe.map((p, j) => `<th>P<sub>e${j + 1}</sub> = ${rmF(p, 3)}</th>`).join('')}<th>Q langsung</th><th>Q dasar</th><th>Q total</th></tr></thead><tbody>${Q.map((q, i) => `<tr${i * g.Tr === r.tp ? ' class="sel"' : ''}><td>${rmF(i * g.Tr, 2)}</td><td>${rmF(r.o.U[i] || 0, 4)}</td>${r.cv.parts.map(pp => `<td>${rmF(pp[i], 4)}</td>`).join('')}<td>${rmF(q, 4)}</td><td>${rmF(r.Qb[i], 3)}</td><td class="res">${rmF(r.Qt[i], 3)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="${m + 2}">Volume limpasan langsung ${rmF(r.V, 0)} m³ · tinggi ${rmF(r.DRO, 2)} mm</td><td></td><td></td><td></td></tr></tfoot>`;
+  }
+  RM._hssLast = { r, hy, g };
+}
+function rmHssCSV() {
+  const L = RM._hssLast; if (!L) return; const { r, hy, g } = L;
+  const rows = [['t (jam)', 'U (m3/s/mm)', 'Hujan P (mm)', 'Hujan efektif Pe (mm)', 'Q langsung (m3/s)', 'Q dasar (m3/s)', 'Q total (m3/s)']];
+  r.cv.Q.forEach((q, i) => rows.push([rmCsvN(i * g.Tr, 3), rmCsvN(r.o.U[i] || 0), i >= 1 && i <= hy.P.length ? rmCsvN(hy.P[i - 1]) : '', i >= 1 && i <= hy.Pe.length ? rmCsvN(hy.Pe[i - 1]) : '', rmCsvN(q), rmCsvN(r.Qb[i]), rmCsvN(r.Qt[i])]));
+  rmCSV(rows, 'Hidrograf_' + RM_HSS_NAME[RM.h.method].replace(/[^A-Za-z]+/g, '_') + '.csv');
+}
+
+/* ═══ MODUL 4 — ANALISIS CURAH HUJAN WILAYAH (SNI 2415:2026 pasal 6.1.2) ═══
+   Data harian per stasiun memakai daftar stasiun yang sama dengan Multiple Station lama (raStations).
+   Peta: koordinat stasiun + batas DAS → poligon Thiessen (luas dari raster) dan isohyet (interpolasi IDW p = 2). */
+const RM_ST_COL = ['#2F7FB8', '#D17F2E', '#3C9A6B', '#7B5CB0', '#C0504D', '#2A9D9A', '#B5893A', '#5C6BC0', '#8D6E63', '#E57373', '#4DB6AC', '#9575CD'];
+const RM_ISO_RAMP = ['#e8f3f9', '#cfe5f1', '#b2d5ea', '#90c2e0', '#6eadd4', '#4f97c6', '#3a80b5', '#2c6a9f', '#215585', '#17416a', '#0f3055'];
+const _rmParseCache = {};
+function rmStParse(i) {
+  const st = raStations[i]; if (!st) return null;
+  const t = String(st.text || '');
+  const c = _rmParseCache[i];
+  if (c && c.t === t) return c.p;
+  const p = parseInput(t), map = new Map(), key = d => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  p.results.forEach(r => map.set(key(r.date), r.value));
+  let min = null, max = null; map.forEach((v, k) => { if (min === null || k < min) min = k; if (max === null || k > max) max = k; });
+  const out = { map, min, max, n: map.size, skipped: p.skipped.length };
+  _rmParseCache[i] = { t, p: out };
+  return out;
+}
+function rmKeyDate(k) { return new Date(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100); }
+function rmDateKey(d) { return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+function rmFmtKey(k) { return String(k % 100).padStart(2, '0') + '/' + String(Math.floor(k / 100) % 100).padStart(2, '0') + '/' + Math.floor(k / 10000); }
+
+function rmWilPts() {
+  const geo = RM.w.crs === 'geo';
+  const raw = raStations.map((s, i) => ({ i, name: String(s.name || '').trim() || ('Stasiun ' + (i + 1)), X: rmNum(s.x), Y: rmNum(s.y) }));
+  const ok = raw.filter(p => isFinite(p.X) && isFinite(p.Y));
+  let lat0 = 0; if (geo && ok.length) lat0 = ok.reduce((a, p) => a + p.Y, 0) / ok.length;
+  const lon0 = geo && ok.length ? ok.reduce((a, p) => a + p.X, 0) / ok.length : 0;
+  const prj = (X, Y) => geo ? [(X - lon0) * 111.320 * Math.cos(lat0 * Math.PI / 180), (Y - lat0) * 110.574] : [X / 1000, Y / 1000];
+  raw.forEach(p => { if (isFinite(p.X) && isFinite(p.Y)) { const q = prj(p.X, p.Y); p.x = q[0]; p.y = q[1]; } });
+  return { pts: raw, prj, geo };
+}
+function rmParseBnd(txt, prj, geo) {
+  const out = [];
+  String(txt || '').split(/\r?\n/).forEach(l => {
+    l = l.trim(); if (!l || /^[#a-z]/i.test(l)) return;
+    let t = l.split(/[\s;\t]+/).filter(Boolean);
+    if (t.length === 1 && (l.match(/,/g) || []).length === 1) t = l.split(',');
+    if (t.length < 2) return;
+    const a = rmNum(t[0]), b = rmNum(t[1]); if (!isFinite(a) || !isFinite(b)) return;
+    out.push(geo ? prj(b, a) : prj(a, b));   // geo: "lintang bujur"
+  });
+  return out.length >= 3 ? out : null;
+}
+function rmHull(P) {
+  const p = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); if (p.length < 3) return p;
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  p.forEach(q => { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); });
+  for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
+function rmPolyArea(P) { let s = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) s += (P[j][0] + P[i][0]) * (P[j][1] - P[i][1]); return Math.abs(s / 2); }
+function rmInPoly(x, y, P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const xi = P[i][0], yi = P[i][1], xj = P[j][0], yj = P[j][1]; if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) c = !c; } return c; }
+function rmClipHalf(poly, a, b, c) {   // simpan sisi a·x + b·y ≤ c
+  const out = [];
+  for (let i = 0; i < poly.length; i++) {
+    const P = poly[i], Q = poly[(i + 1) % poly.length], fp = a * P[0] + b * P[1] - c, fq = a * Q[0] + b * Q[1] - c;
+    if (fp <= 0) out.push(P);
+    if ((fp < 0 && fq > 0) || (fp > 0 && fq < 0)) { const t = fp / (fp - fq); out.push([P[0] + t * (Q[0] - P[0]), P[1] + t * (Q[1] - P[1])]); }
+  }
+  return out;
+}
+/* Geometri + raster (cache) */
+let _rmGeo = null;
+function rmWilGeo() {
+  const W = rmWilPts(), pts = W.pts.filter(p => isFinite(p.x));
+  const key = JSON.stringify([RM.w.crs, RM.w.bnd, pts.map(p => [p.i, p.x, p.y])]);
+  if (_rmGeo && _rmGeo.key === key) return _rmGeo;
+  let bnd = rmParseBnd(RM.w.bnd, W.prj, W.geo), auto = false;
+  if (!bnd && pts.length >= 2) {
+    auto = true;
+    let h = rmHull(pts.map(p => [p.x, p.y]));
+    const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+    if (h.length < 3 || rmPolyArea(h) < 1e-9) { const x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), d = Math.max(x1 - x0, y1 - y0, 1) * 0.25; h = [[x0 - d, y0 - d], [x1 + d, y0 - d], [x1 + d, y1 + d], [x0 - d, y1 + d]]; }
+    const cx = h.reduce((a, q) => a + q[0], 0) / h.length, cy = h.reduce((a, q) => a + q[1], 0) / h.length;
+    bnd = h.map(q => [cx + (q[0] - cx) * 1.15, cy + (q[1] - cy) * 1.15]);
+  }
+  const G = { key, pts, bnd, auto, ok: !!bnd && pts.length >= 1 };
+  if (G.ok) {
+    const xs = bnd.map(q => q[0]).concat(pts.map(p => p.x)), ys = bnd.map(q => q[1]).concat(pts.map(p => p.y));
+    G.x0 = Math.min.apply(null, xs); G.x1 = Math.max.apply(null, xs); G.y0 = Math.min.apply(null, ys); G.y1 = Math.max.apply(null, ys);
+    const w = Math.max(G.x1 - G.x0, 1e-6), h = Math.max(G.y1 - G.y0, 1e-6), Nt = 52000;
+    G.nx = Math.max(20, Math.round(Math.sqrt(Nt * w / h))); G.ny = Math.max(20, Math.round(Nt / G.nx));
+    G.dx = w / G.nx; G.dy = h / G.ny; G.cellA = G.dx * G.dy;
+    const n = pts.length, N = G.nx * G.ny;
+    G.inside = new Uint8Array(N); G.near = new Int16Array(N).fill(-1); G.iw = new Float32Array(N * n);
+    G.thiA = new Array(n).fill(0); G.isoW = new Array(n).fill(0); let cnt = 0;
+    for (let r = 0; r < G.ny; r++) for (let c = 0; c < G.nx; c++) {
+      const x = G.x0 + (c + 0.5) * G.dx, y = G.y0 + (r + 0.5) * G.dy, id = r * G.nx + c;
+      if (!rmInPoly(x, y, bnd)) continue;
+      G.inside[id] = 1; cnt++;
+      let best = 0, bd = Infinity, sw = 0; const ws = [];
+      for (let j = 0; j < n; j++) { const d2 = (x - pts[j].x) ** 2 + (y - pts[j].y) ** 2; if (d2 < bd) { bd = d2; best = j; } ws.push(1 / Math.max(d2, 1e-12)); sw += ws[j]; }
+      G.near[id] = best; G.thiA[best] += G.cellA;
+      for (let j = 0; j < n; j++) { const wj = ws[j] / sw; G.iw[id * n + j] = wj; G.isoW[j] += wj; }
+    }
+    G.area = rmPolyArea(bnd); G.rasA = cnt * G.cellA;
+    G.isoW = G.isoW.map(v => cnt ? v / cnt : 0);
+    // skala luas Thiessen agar Σ = luas poligon (koreksi raster)
+    const sA = G.thiA.reduce((a, b) => a + b, 0); if (sA > 0) G.thiA = G.thiA.map(v => v * G.area / sA);
+    // sel Voronoi (konveks) untuk digambar
+    const pad = Math.max(w, h);
+    G.cells = pts.map((p, j) => { let poly = [[G.x0 - pad, G.y0 - pad], [G.x1 + pad, G.y0 - pad], [G.x1 + pad, G.y1 + pad], [G.x0 - pad, G.y1 + pad]]; pts.forEach((q, k) => { if (k === j || (q.x === p.x && q.y === p.y)) return; const a = q.x - p.x, b = q.y - p.y, c = (q.x * q.x + q.y * q.y - p.x * p.x - p.y * p.y) / 2; poly = rmClipHalf(poly, a, b, c); }); return poly; });
+  }
+  _rmGeo = G; return G;
+}
+function rmWilValues() {
+  const v = RM.w.val, out = [];
+  raStations.forEach((st, i) => {
+    let x = NaN;
+    if (v === 'man') x = rmNum(RM.w.man[i]);
+    else {
+      const p = rmStParse(i);
+      if (p && p.n) {
+        if (v === 'max') { let m = -Infinity; p.map.forEach(z => { if (z > m) m = z; }); x = m; }
+        else if (v === 'date') { const d = RM.w.date ? RM.w.date.split('-') : null; if (d) { const z = p.map.get(+d[0] * 10000 + +d[1] * 100 + +d[2]); x = z == null ? NaN : z; } }
+        else { const ym = {}; p.map.forEach((z, k) => { const y = Math.floor(k / 10000); if (ym[y] === undefined || z > ym[y]) ym[y] = z; }); const a = Object.values(ym); x = a.length ? a.reduce((s, q) => s + q, 0) / a.length : NaN; }
+      }
+    }
+    out.push(x);
+  });
+  return out;
+}
+function rmIsoWeightsFor(used) {
+  const G = rmWilGeo();
+  if (!G.ok) return { error: 'Metode Isohyet butuh koordinat stasiun (Modul 4 → Koordinat stasiun).' };
+  const w = [];
+  for (const u of used) { const j = G.pts.findIndex(p => p.i === u.i); if (j < 0) return { error: 'Isi koordinat "' + u.name + '" untuk metode Isohyet.' }; w.push(G.isoW[j]); }
+  return { w };
+}
+function rmWilPick(k) { if (typeof raMsSetMethod === 'function') raMsSetMethod(k); rmWilRender(); }
+function rmWilRefresh() { _rmGeo = null; rmWilRender(); }
+function rmWilUse() {
+  if (typeof raSetInputMode === 'function') raSetInputMode('multi');
+  rmSetMod(1);
+  if (typeof raWizGoto === 'function') raWizGoto(1);
+  try { raAnalyze(); if (typeof raWizAfterAnalyze === 'function') raWizAfterAnalyze(); } catch (e) { console.error(e); }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function rmWilApplyThiessen() {
+  const G = rmWilGeo(); if (!G.ok) { if (typeof showToast === 'function') showToast('Isi koordinat stasiun terlebih dahulu', 'warn'); return; }
+  G.pts.forEach((p, j) => { const st = raStations[p.i]; st.area = rmIn2(+G.thiA[j].toFixed(4)); st.unit = 'km2'; });
+  if (typeof raMsSetMethod === 'function') raMsSetMethod('thi');
+  rmWilRender();
+  if (typeof showToast === 'function') showToast('Luas pengaruh Thiessen dari peta dipakai untuk deret harian', 'success');
+}
+function rmWilSampleCoords() {
+  if (!raStations.some(s => String(s.text || '').trim())) { try { raMsSample(); } catch (e) {} }
+  const base = [[452300, 9876400], [471800, 9884900], [466200, 9861700], [480400, 9870300], [458900, 9893200], [487600, 9889500]];
+  RM.w.crs = 'xy';
+  raStations.forEach((s, i) => { const b = base[i % base.length]; s.x = String(b[0] + Math.floor(i / base.length) * 3000); s.y = String(b[1]); });
+  RM.w.bnd = ['446000 9868000', '455000 9858500', '470500 9855200', '484800 9861000', '490200 9874800', '486000 9891500', '472500 9898800', '457800 9897000', '447500 9885500'].join('\n');
+  rmWilRefresh();
+}
+function rmWilRender() {
+  const w = RM.w, meth = (typeof raMsMethod !== 'undefined') ? raMsMethod : 'alg';
+  rmTabsOn('rm-p4-tabs', 'k', meth);
+  const host = rmEl('rm-ms-host'), mw = rmEl('ra-multi-wrap');
+  if (host && mw && mw.parentNode !== host) host.appendChild(mw);
+  if (mw) { mw.style.display = ''; const sg = mw.querySelector('.ra-seg'); if (sg) sg.style.display = 'none'; }
+  const MH = { alg: 'Aritmatik: P̄ = (P<sub>1</sub> + … + P<sub>n</sub>)/n — untuk daerah datar dengan pos hujan merata (pers. 75).', thi: 'Poligon Thiessen: P̄ = Σ A<sub>i</sub>·P<sub>i</sub>/Σ A<sub>i</sub> — untuk pos hujan yang tidak merata (pers. 76).', iso: 'Isohyet: P̄ = Σ A<sub>i</sub>·(P<sub>i</sub> + P<sub>i+1</sub>)/2 / Σ A<sub>i</sub> — untuk daerah pegunungan dan berbukit (pers. 77).' };
+  const mh = rmEl('rm-w-mhint'); if (mh) mh.innerHTML = MH[meth];
+  rmSetVal('rm-w-crs', w.crs); rmSetVal('rm-w-val', w.val); rmSetVal('rm-w-date', w.date); rmSetVal('rm-w-bnd', w.bnd); rmSetVal('rm-w-int', w.int);
+  const dw = rmEl('rm-w-date-w'); if (dw) dw.style.display = w.val === 'date' ? '' : 'none';
+  const geo = w.crs === 'geo'; const bl = rmEl('rm-w-bnd-l'); if (bl) bl.textContent = geo ? 'Lintang Bujur' : 'X Y';
+  const ta = rmEl('rm-w-thi-apply'); if (ta) ta.style.display = meth === 'thi' ? '' : 'none';
+  const ref = rmEl('rm-w-ref');
+  if (ref) ref.innerHTML = '<b>Rujukan.</b> SNI 2415:2026 pasal 6.1.2 (pers. 75–77). Bila HHMT dihitung dari hujan rata-rata harian seluruh pos dengan periode pencatatan sama, hujan rencana tidak perlu dikoreksi ARF (pasal 6.1.4). <b>Asumsi Hydrosan:</b> luas Thiessen dan pita isohyet dihitung dari raster ±52.000 sel di dalam batas DAS; isohyet digambar dari interpolasi IDW (pangkat 2). Tanpa batas DAS, dipakai selubung stasiun yang diperbesar 15 %.';
+  const vals = rmWilValues(), G = rmWilGeo();
+  // tabel koordinat
+  const stT = rmEl('rm-w-st');
+  if (stT) stT.innerHTML = `<thead><tr><th>#</th><th class="l">Stasiun</th><th>${geo ? 'Lintang (°)' : 'X (m)'}</th><th>${geo ? 'Bujur (°)' : 'Y (m)'}</th><th>P (mm)</th></tr></thead><tbody>${raStations.map((s, i) => `<tr><td>${i + 1}</td><td class="l">${rmEsc(s.name || ('Stasiun ' + (i + 1)))}</td><td><input inputmode="decimal" value="${rmEsc(geo ? (s.y || '') : (s.x || ''))}" oninput="raStations[${i}].${geo ? 'y' : 'x'}=this.value;clearTimeout(RM._t.w);RM._t.w=setTimeout(rmWilRender,350)"></td><td><input inputmode="decimal" value="${rmEsc(geo ? (s.x || '') : (s.y || ''))}" oninput="raStations[${i}].${geo ? 'x' : 'y'}=this.value;clearTimeout(RM._t.w);RM._t.w=setTimeout(rmWilRender,350)"></td><td>${w.val === 'man' ? `<input inputmode="decimal" value="${rmEsc(w.man[i] || '')}" oninput="RM.w.man[${i}]=this.value;clearTimeout(RM._t.w);RM._t.w=setTimeout(rmWilRender,350)">` : rmF(vals[i], 1)}</td></tr>`).join('')}</tbody>`;
+  const VL = { amax: 'rerata CH maksimum tahunan', max: 'CH harian maksimum', date: 'CH tanggal ' + (w.date || '—'), man: 'nilai manual' };
+  const mn = rmEl('rm-w-mapname'); if (mn) mn.textContent = '— ' + ({ alg: 'Aritmatik', thi: 'Poligon Thiessen', iso: 'Isohyet' })[meth] + ', ' + VL[w.val];
+  rmWilMap(G, vals, meth);
+  rmWilResult(G, vals, meth);
+}
+function rmNiceStep(range, n) { const raw = range / n, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; }
+function rmIsoField(G, vals) {
+  const n = G.pts.length, N = G.nx * G.ny, F = new Float32Array(N).fill(NaN);
+  const pv = G.pts.map(p => vals[p.i]);
+  if (pv.some(v => !isFinite(v))) return null;
+  for (let id = 0; id < N; id++) { if (!G.inside[id]) continue; let s = 0; for (let j = 0; j < n; j++) s += G.iw[id * n + j] * pv[j]; F[id] = s; }
+  return F;
+}
+function rmIsoLevels(vals) {
+  const v = vals.filter(isFinite); if (!v.length) return [];
+  const lo = Math.min.apply(null, v), hi = Math.max.apply(null, v);
+  let st = rmNum(RM.w.int); if (!(st > 0)) st = rmNiceStep(Math.max(hi - lo, 1), 6);
+  const L = []; for (let x = Math.floor(lo / st) * st; x <= hi + st * 1e-9; x += st) L.push(+x.toFixed(6));
+  if (L[L.length - 1] < hi) L.push(+(L[L.length - 1] + st).toFixed(6));
+  if (L.length < 2) L.push(L[0] + st);
+  return L;
+}
+function rmWilMap(G, vals, meth) {
+  const svg = rmEl('rm-w-map'), leg = rmEl('rm-w-leg'); if (!svg) return;
+  const th = rmTheme(), W = 800, H = 600, M = 46;
+  if (!G.ok) { svg.innerHTML = `<text x="400" y="290" text-anchor="middle" fill="${th.muted}" font-size="15">Isi koordinat minimal 2 stasiun untuk menampilkan peta.</text><text x="400" y="318" text-anchor="middle" fill="${th.muted}" font-size="13">Tekan "Contoh koordinat" untuk melihat contoh.</text>`; if (leg) leg.innerHTML = ''; return; }
+  const sx = (W - 2 * M) / Math.max(G.x1 - G.x0, 1e-9), sy = (H - 2 * M) / Math.max(G.y1 - G.y0, 1e-9), s = Math.min(sx, sy);
+  const ox = (W - s * (G.x1 - G.x0)) / 2, oy = (H - s * (G.y1 - G.y0)) / 2;
+  const X = x => ox + (x - G.x0) * s, Y = y => H - oy - (y - G.y0) * s;
+  const path = P => 'M' + P.map(q => X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1)).join('L') + 'Z';
+  const stroke = th.dark ? '#cfe3ee' : '#1d3b50';
+  let g = `<defs><clipPath id="rm-clip"><path d="${path(G.bnd)}"/></clipPath></defs>`;
+  g += `<path d="${path(G.bnd)}" fill="${th.dark ? 'rgba(255,255,255,0.03)' : 'rgba(15,48,85,0.03)'}"/>`;
+  let legend = '';
+  if (meth === 'thi') {
+    g += '<g clip-path="url(#rm-clip)">' + G.cells.map((c, j) => c.length >= 3 ? `<path d="${path(c)}" fill="${RM_ST_COL[G.pts[j].i % RM_ST_COL.length]}" fill-opacity="0.20" stroke="${stroke}" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="6 4"/>` : '').join('') + '</g>';
+    legend = G.pts.map((p, j) => `<span><i style="background:${RM_ST_COL[p.i % RM_ST_COL.length]};opacity:.55"></i>${rmEsc(p.name)} — ${rmF(G.thiA[j], 2)} km² (${rmF(G.thiA[j] / G.area * 100, 1)} %)</span>`).join('');
+  } else if (meth === 'iso') {
+    const F = rmIsoField(G, vals), L = rmIsoLevels(vals);
+    if (F && L.length >= 2) {
+      const cv = document.createElement('canvas'); cv.width = G.nx; cv.height = G.ny; const cx = cv.getContext('2d'), im = cx.createImageData(G.nx, G.ny);
+      const nb = L.length - 1, col = b => RM_ISO_RAMP[Math.round(b / Math.max(1, nb - 1) * (RM_ISO_RAMP.length - 1))];
+      const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+      for (let r = 0; r < G.ny; r++) for (let c = 0; c < G.nx; c++) { const id = r * G.nx + c, v = F[id]; if (!isFinite(v)) continue; let b = 0; while (b < nb - 1 && v >= L[b + 1]) b++; const rgb = hex(col(b)), o = ((G.ny - 1 - r) * G.nx + c) * 4; im.data[o] = rgb[0]; im.data[o + 1] = rgb[1]; im.data[o + 2] = rgb[2]; im.data[o + 3] = 200; }
+      cx.putImageData(im, 0, 0);
+      g += `<image href="${cv.toDataURL()}" x="${X(G.x0).toFixed(1)}" y="${Y(G.y1).toFixed(1)}" width="${(s * (G.x1 - G.x0)).toFixed(1)}" height="${(s * (G.y1 - G.y0)).toFixed(1)}" preserveAspectRatio="none" style="image-rendering:auto" clip-path="url(#rm-clip)"/>`;
+      // garis isohyet — marching squares pada pusat sel
+      const at = (c, r) => F[r * G.nx + c], px = c => G.x0 + (c + 0.5) * G.dx, py = r => G.y0 + (r + 0.5) * G.dy;
+      let lines = '', labels = '';
+      L.slice(1, -1).forEach(lv => {
+        const segs = [];
+        for (let r = 0; r < G.ny - 1; r++) for (let c = 0; c < G.nx - 1; c++) {
+          const v = [at(c, r), at(c + 1, r), at(c + 1, r + 1), at(c, r + 1)]; if (v.some(z => !isFinite(z))) continue;
+          const P = [[px(c), py(r)], [px(c + 1), py(r)], [px(c + 1), py(r + 1)], [px(c), py(r + 1)]], e = [];
+          for (let k = 0; k < 4; k++) { const a = v[k], b = v[(k + 1) % 4]; if ((a < lv) !== (b < lv)) { const t = (lv - a) / (b - a); e.push([P[k][0] + t * (P[(k + 1) % 4][0] - P[k][0]), P[k][1] + t * (P[(k + 1) % 4][1] - P[k][1])]); } }
+          if (e.length === 2) segs.push(e); else if (e.length === 4) { segs.push([e[0], e[1]]); segs.push([e[2], e[3]]); }
+        }
+        if (!segs.length) return;
+        lines += `<path d="${segs.map(q => 'M' + X(q[0][0]).toFixed(1) + ',' + Y(q[0][1]).toFixed(1) + 'L' + X(q[1][0]).toFixed(1) + ',' + Y(q[1][1]).toFixed(1)).join('')}" stroke="${stroke}" stroke-width="1.1" fill="none" stroke-opacity="0.85"/>`;
+        const m = segs[Math.floor(segs.length / 2)][0];
+        labels += `<text x="${X(m[0]).toFixed(1)}" y="${Y(m[1]).toFixed(1)}" font-size="11" font-weight="600" text-anchor="middle" fill="${stroke}" stroke="${th.dark ? '#0f2230' : '#ffffff'}" stroke-width="3" paint-order="stroke">${rmF(lv, lv % 1 ? 1 : 0)}</text>`;
+      });
+      g += `<g clip-path="url(#rm-clip)">${lines}</g>${labels}`;
+      legend = L.slice(0, -1).map((lv, b) => `<span><i style="background:${col(b)}"></i>${rmF(lv, lv % 1 ? 1 : 0)} – ${rmF(L[b + 1], L[b + 1] % 1 ? 1 : 0)} mm</span>`).join('') + '<span>Garis: isohyet (mm)</span>';
+    } else legend = '<span>Nilai hujan belum lengkap untuk semua stasiun berkoordinat.</span>';
+  } else legend = G.pts.map(p => `<span><i style="background:${RM_ST_COL[p.i % RM_ST_COL.length]};border-radius:50%"></i>${rmEsc(p.name)}</span>`).join('');
+  g += `<path d="${path(G.bnd)}" fill="none" stroke="${stroke}" stroke-width="2"/>`;
+  G.pts.forEach(p => {
+    const x = X(p.x), y = Y(p.y), v = vals[p.i];
+    g += `<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="${RM_ST_COL[p.i % RM_ST_COL.length]}" stroke="${th.dark ? '#0f2230' : '#fff'}" stroke-width="2"/>`;
+    g += `<text x="${(x + 9).toFixed(1)}" y="${(y - 6).toFixed(1)}" font-size="12.5" font-weight="700" fill="${th.text}" stroke="${th.dark ? '#0f2230' : '#fff'}" stroke-width="3" stroke-opacity="0.55" paint-order="stroke">${rmEsc(p.name)}</text>`;
+    if (isFinite(v)) g += `<text x="${(x + 9).toFixed(1)}" y="${(y + 10).toFixed(1)}" font-size="11" fill="${th.muted}" stroke="${th.dark ? '#0f2230' : '#fff'}" stroke-width="3" stroke-opacity="0.55" paint-order="stroke">${rmF(v, 1)} mm</text>`;
+    g += '</g>';
+  });
+  // panah utara + skala
+  g += `<g transform="translate(${W - 34},40)"><path d="M0,-18 L7,6 L0,1 L-7,6 Z" fill="${stroke}"/><text y="20" font-size="11" font-weight="700" text-anchor="middle" fill="${stroke}">U</text></g>`;
+  const span = (G.x1 - G.x0) / 4, sl = rmNiceStep(span, 1), slp = sl * s;
+  g += `<g transform="translate(${M},${H - 20})"><rect width="${(slp / 2).toFixed(1)}" height="5" fill="${stroke}"/><rect x="${(slp / 2).toFixed(1)}" width="${(slp / 2).toFixed(1)}" height="5" fill="none" stroke="${stroke}"/><text x="0" y="-5" font-size="10.5" fill="${th.muted}">0</text><text x="${slp.toFixed(1)}" y="-5" font-size="10.5" text-anchor="end" fill="${th.muted}">${rmF(sl, sl < 1 ? 1 : 0)} km</text></g>`;
+  if (G.auto) g += `<text x="${W - M}" y="${H - 14}" text-anchor="end" font-size="10.5" fill="${th.muted}">Batas DAS: selubung stasiun +15 % (asumsi)</text>`;
+  svg.innerHTML = g;
+  if (leg) leg.innerHTML = legend;
+}
+function rmWilResult(G, vals, meth) {
+  const res = rmEl('rm-w-res'), kp = rmEl('rm-w-kpi'), eq = rmEl('rm-w-eq'), iso = rmEl('rm-w-iso');
+  const n = raStations.length;
+  const rows = [], name = i => rmEsc(raStations[i].name || ('Stasiun ' + (i + 1)));
+  let Pbar = NaN, eqTxt = '', At = NaN;
+  if (meth === 'alg') {
+    const v = vals.filter(isFinite); Pbar = v.length ? v.reduce((a, b) => a + b, 0) / v.length : NaN;
+    raStations.forEach((s, i) => rows.push(`<tr><td>${name(i)}</td><td>${rmF(vals[i], 2)}</td><td>${isFinite(vals[i]) ? rmF(1 / v.length, 4) : '—'}</td><td>${isFinite(vals[i]) ? rmF(vals[i] / v.length, 2) : '—'}</td></tr>`));
+    res.innerHTML = `<thead><tr><th>Stasiun</th><th>P<sub>i</sub> (mm)</th><th>Bobot 1/n</th><th>P<sub>i</sub>/n</th></tr></thead><tbody>${rows.join('')}</tbody>`;
+    eqTxt = `P̄ = (${v.map(x => rmF(x, 1)).join(' + ')}) / ${v.length} = <b style="color:var(--blue)">${rmF(Pbar, 2)} mm</b><span class="cl">pers. (75)</span>`;
+  } else if (meth === 'thi') {
+    const useMap = G.ok;
+    const A = raStations.map((s, i) => { if (useMap) { const j = G.pts.findIndex(p => p.i === i); return j >= 0 ? G.thiA[j] : NaN; } return typeof _raAreaKm2 === 'function' ? _raAreaKm2(s) : NaN; });
+    At = A.filter(isFinite).reduce((a, b) => a + b, 0);
+    let sAP = 0, sA = 0; raStations.forEach((s, i) => { if (isFinite(A[i]) && isFinite(vals[i])) { sAP += A[i] * vals[i]; sA += A[i]; } });
+    Pbar = sA > 0 ? sAP / sA : NaN;
+    raStations.forEach((s, i) => rows.push(`<tr><td>${name(i)}</td><td>${rmF(vals[i], 2)}</td><td>${rmF(A[i], 3)}</td><td>${rmF(A[i] / At, 4)}</td><td>${isFinite(A[i] * vals[i]) ? rmF(A[i] * vals[i], 2) : '—'}</td></tr>`));
+    res.innerHTML = `<thead><tr><th>Stasiun</th><th>P<sub>i</sub> (mm)</th><th>A<sub>i</sub> (km²)</th><th>Koefisien A<sub>i</sub>/ΣA</th><th>A<sub>i</sub>·P<sub>i</sub></th></tr></thead><tbody>${rows.join('')}</tbody><tfoot><tr><td>Jumlah</td><td></td><td>${rmF(At, 3)}</td><td>${rmF(1, 4)}</td><td>${rmF(sAP, 2)}</td></tr></tfoot>`;
+    eqTxt = `P̄ = Σ A<sub>i</sub>·P<sub>i</sub> / Σ A<sub>i</sub> = ${rmF(sAP, 2)} / ${rmF(sA, 3)} = <b style="color:var(--blue)">${rmF(Pbar, 2)} mm</b><span class="cl">pers. (76)</span>` + (useMap ? '' : '<br><span class="eq">Luas dari isian manual (belum ada koordinat).</span>');
+  } else {
+    let isoH = '';
+    if (G.ok) {
+      const F = rmIsoField(G, vals), L = rmIsoLevels(vals);
+      if (F) {
+        const nb = L.length - 1, Ab = new Array(nb).fill(0); let sF = 0, cF = 0;
+        for (let id = 0; id < F.length; id++) { const v = F[id]; if (!isFinite(v)) continue; sF += v; cF++; let b = 0; while (b < nb - 1 && v >= L[b + 1]) b++; Ab[b] += G.cellA; }
+        const sc = G.area / Math.max(1e-12, Ab.reduce((a, b) => a + b, 0)); for (let b = 0; b < nb; b++) Ab[b] *= sc;
+        let sAP = 0; const tr = Ab.map((a, b) => { const pm = (L[b] + L[b + 1]) / 2; sAP += a * pm; return `<tr><td>${rmF(L[b], 1)} – ${rmF(L[b + 1], 1)}</td><td>${rmF(pm, 2)}</td><td>${rmF(a, 3)}</td><td>${rmF(a * pm, 2)}</td></tr>`; });
+        At = G.area; Pbar = sAP / G.area;
+        isoH = `<div class="rm-tw"><table class="rm-t"><thead><tr><th>Pita isohyet P<sub>i</sub> – P<sub>i+1</sub> (mm)</th><th>(P<sub>i</sub> + P<sub>i+1</sub>)/2</th><th>A<sub>i</sub> (km²)</th><th>A<sub>i</sub>·P̄<sub>i</sub></th></tr></thead><tbody>${tr.join('')}</tbody><tfoot><tr><td>Jumlah</td><td></td><td>${rmF(G.area, 3)}</td><td>${rmF(sAP, 2)}</td></tr></tfoot></table></div>`;
+        eqTxt = `P̄ = Σ A<sub>i</sub>·(P<sub>i</sub> + P<sub>i+1</sub>)/2 / Σ A<sub>i</sub> = ${rmF(sAP, 2)} / ${rmF(G.area, 3)} = <b style="color:var(--blue)">${rmF(Pbar, 2)} mm</b><span class="cl">pers. (77)</span><br><span class="eq">Rata-rata permukaan interpolasi (tanpa pengelompokan pita) = ${rmF(sF / cF, 2)} mm. Bobot permukaan ini yang dipakai untuk deret hujan harian.</span>`;
+      }
+    }
+    raStations.forEach((s, i) => { const j = G.ok ? G.pts.findIndex(p => p.i === i) : -1; rows.push(`<tr><td>${name(i)}</td><td>${rmF(vals[i], 2)}</td><td>${j >= 0 ? rmF(G.isoW[j], 4) : '—'}</td></tr>`); });
+    res.innerHTML = `<thead><tr><th>Stasiun</th><th>P<sub>i</sub> (mm)</th><th>Bobot permukaan (deret harian)</th></tr></thead><tbody>${rows.join('')}</tbody>`;
+    if (!eqTxt) eqTxt = '<span class="eq">Isi koordinat semua stasiun dan pastikan setiap stasiun punya nilai hujan.</span>';
+    if (iso) iso.innerHTML = isoH;
+  }
+  if (meth !== 'iso' && iso) iso.innerHTML = '';
+  if (eq) eq.innerHTML = `<div class="s"><span class="i">=</span><div>${eqTxt}</div></div>`;
+  const nv = vals.filter(isFinite).length;
+  if (kp) kp.innerHTML = [['Hujan wilayah P̄', rmF(Pbar, 2), 'mm', 1], ['Stasiun dengan nilai', nv + ' / ' + n, ''], ['Luas DAS', rmF(G.ok ? G.area : At, 2), 'km²'], ['Metode', ({ alg: 'Aritmatik', thi: 'Thiessen', iso: 'Isohyet' })[meth], '']].map(x => `<div class="rm-kpi${x[3] ? ' hi' : ''}"><div class="k">${x[0]}</div><div class="v">${x[1]}<small>${x[2]}</small></div></div>`).join('');
+}
+
+/* ═══ MODUL 5 — PERBAIKAN DATA HUJAN HILANG ═══
+   Normal Ratio (Paulhus & Kohler, 1952): Px = (1/n)·Σ (Nx/Ni)·Pi
+   Inverse Square Distance:               Px = Σ (Pi/di²) / Σ (1/di²)
+   Tidak diatur dalam SNI 2415:2026; data yang sudah dilengkapi tetap diuji sesuai pasal 4.2.1 / Lampiran B. */
+function rmMisPick(k) { RM.m.method = k; rmMisRender(); }
+function rmNormalAnnual(p) {
+  if (!p || !p.n) return NaN;
+  const yt = {}, yc = {};
+  p.map.forEach((v, k) => { const y = Math.floor(k / 10000); yt[y] = (yt[y] || 0) + v; yc[y] = (yc[y] || 0) + 1; });
+  const full = Object.keys(yt).filter(y => yc[y] >= 0.9 * ((y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0)) ? 366 : 365));
+  if (full.length) return full.reduce((a, y) => a + yt[y], 0) / full.length;
+  let s = 0; p.map.forEach(v => { s += v; }); return s / p.n * 365.25;
+}
+function rmMisCompute() {
+  const m = RM.m, tg = +m.tg, n = raStations.length;
+  if (!(tg >= 0 && tg < n)) return null;
+  const P = raStations.map((_, i) => rmStParse(i));
+  const pt = P[tg]; if (!pt || !pt.n) return { tg, empty: true, P };
+  const W = rmWilPts(), ptg = W.pts[tg];
+  const refs = [];
+  for (let j = 0; j < n; j++) {
+    if (j === tg) continue;
+    const Nauto = rmNormalAnnual(P[j]), Nov = rmNum(m.N[j]);
+    const p = W.pts[j]; const dAuto = (isFinite(ptg.x) && isFinite(p.x)) ? Math.hypot(p.x - ptg.x, p.y - ptg.y) : NaN, dov = rmNum(m.d[j]);
+    refs.push({ j, name: String(raStations[j].name || '').trim() || ('Stasiun ' + (j + 1)), p: P[j], Nauto, N: Nov > 0 ? Nov : Nauto, Nman: Nov > 0, dAuto, d: dov > 0 ? dov : dAuto, dman: dov > 0, use: m.use[j] !== false && P[j] && P[j].n > 0 });
+  }
+  const NxAuto = rmNormalAnnual(pt), Nxo = rmNum(m.N[tg]), Nx = Nxo > 0 ? Nxo : NxAuto;
+  const isd = m.method === 'isd';
+  const miss = [];
+  let d = rmKeyDate(pt.min); const end = rmKeyDate(pt.max);
+  let total = 0;
+  while (d <= end) {
+    total++;
+    const k = rmDateKey(d);
+    if (!pt.map.has(k)) {
+      const av = refs.filter(r => r.use && r.p.map.has(k) && (isd ? r.d > 0 : r.N > 0));
+      let Px = null; const c = [];
+      if (av.length && (isd || Nx > 0)) {
+        if (isd) { let sw = 0, s = 0; av.forEach(r => { const w = 1 / (r.d * r.d), Pi = r.p.map.get(k); sw += w; s += Pi * w; c.push({ j: r.j, Pi, f: w }); }); Px = s / sw; c.forEach(x => { x.f /= sw; }); }
+        else { let s = 0; av.forEach(r => { const Pi = r.p.map.get(k), f = Nx / r.N / av.length; s += f * Pi; c.push({ j: r.j, Pi, f }); }); Px = s; }
+        Px = Math.round(Px * 10) / 10;
+      }
+      miss.push({ k, Px, c });
+    }
+    d.setDate(d.getDate() + 1);
+  }
+  return { tg, P, pt, refs, Nx, NxAuto, Nxman: Nxo > 0, miss, total, isd };
+}
+function rmMisRender() {
+  const m = RM.m; rmTabsOn('rm-p5-tabs', 'k', m.method);
+  const n = raStations.length;
+  if (+m.tg >= n) m.tg = '0';
+  const sel = rmEl('rm-m-tg'); if (sel) sel.innerHTML = raStations.map((s, i) => `<option value="${i}"${String(i) === String(m.tg) ? ' selected' : ''}>${rmEsc(s.name || ('Stasiun ' + (i + 1)))}</option>`).join('');
+  const mname = rmEl('rm-m-mname'); if (mname) mname.textContent = '— ' + (m.method === 'isd' ? 'Inverse Square Distance' : 'Normal Ratio');
+  const rn = rmEl('rm-m-refnote');
+  if (rn) rn.innerHTML = '<b>Rujukan.</b> SNI 2415:2026 tidak mengatur cara pengisian data hujan; standar mensyaratkan seri data diuji (pencilan, tren, homogenitas, independensi) sebelum dipakai (pasal 4.2.1, Lampiran B). Rumus: Normal Ratio P<sub>x</sub> = (1/n)·Σ(N<sub>x</sub>/N<sub>i</sub>)·P<sub>i</sub> (Paulhus &amp; Kohler, 1952); Inverse Square Distance P<sub>x</sub> = Σ(P<sub>i</sub>/d<sub>i</sub>²)/Σ(1/d<sub>i</sub>²). <b>Asumsi Hydrosan:</b> N = rerata hujan tahunan dari tahun yang ≥ 90 % harinya tercatat; tanggal hilang = tanggal di dalam periode stasiun target yang tidak memiliki nilai (baris kosong, "-", 8888/9999 ikut dihitung hilang); hanya stasiun acuan yang punya data pada tanggal itu yang dipakai.';
+  const R = rmMisCompute(); RM._mis = R;
+  const per = rmEl('rm-m-per'), ref = rmEl('rm-m-ref'), cond = rmEl('rm-m-cond'), kp = rmEl('rm-m-kpi'), tab = rmEl('rm-m-tab'), tn = rmEl('rm-m-tabnote');
+  if (!R || R.empty) {
+    const msg = n < 2 ? 'Butuh minimal 2 stasiun.' : 'Stasiun target belum punya data. Isi data harian di <a href="#" onclick="rmSetMod(4);return false">Modul 4</a> (tombol Contoh untuk data uji).';
+    if (per) per.innerHTML = msg;[ref, cond, tab, tn].forEach(e => { if (e) e.innerHTML = ''; });
+    if (kp) kp.innerHTML = `<div class="rm-empty" style="grid-column:1/-1">${msg}</div>`;
+    if (RM._ch['rm-m-chart']) { RM._ch['rm-m-chart'].destroy(); delete RM._ch['rm-m-chart']; }
+    rmQuickRows(true); return;
+  }
+  const filled = R.miss.filter(x => x.Px != null), unf = R.miss.length - filled.length;
+  if (per) per.innerHTML = `Periode data target: <b>${rmFmtKey(R.pt.min)}</b> s.d. <b>${rmFmtKey(R.pt.max)}</b> (${R.total.toLocaleString('id-ID')} hari). N<sub>x</sub> = <input inputmode="decimal" style="width:90px" value="${rmEsc(m.N[R.tg] || '')}" placeholder="${rmF(R.NxAuto, 0)}" oninput="RM.m.N[${R.tg}]=this.value;clearTimeout(RM._t.m);RM._t.m=setTimeout(rmMisRender,400)"> mm/tahun${R.Nxman ? '' : ' (otomatis)'}`;
+  if (ref) ref.innerHTML = `<thead><tr><th class="l">Pakai</th><th class="l">Stasiun acuan</th><th>N<sub>i</sub> (mm/th)</th><th>N<sub>i</sub>/N<sub>x</sub></th><th>d<sub>i</sub> (km)</th></tr></thead><tbody>${R.refs.map(r => `<tr><td class="l"><input type="checkbox" style="width:auto" ${r.use ? 'checked' : ''} ${r.p && r.p.n ? '' : 'disabled'} onchange="RM.m.use[${r.j}]=this.checked;rmMisRender()"></td><td class="l">${rmEsc(r.name)}${r.p && r.p.n ? '' : ' <span class="rm-tag no">tanpa data</span>'}</td><td><input inputmode="decimal" value="${rmEsc(m.N[r.j] || '')}" placeholder="${rmF(r.Nauto, 0)}" oninput="RM.m.N[${r.j}]=this.value;clearTimeout(RM._t.m);RM._t.m=setTimeout(rmMisRender,400)"></td><td>${rmF(r.N / R.Nx, 3)}</td><td><input inputmode="decimal" value="${rmEsc(m.d[r.j] || '')}" placeholder="${isFinite(r.dAuto) ? rmF(r.dAuto, 2) : 'isi'}" oninput="RM.m.d[${r.j}]=this.value;clearTimeout(RM._t.m);RM._t.m=setTimeout(rmMisRender,400)"></td></tr>`).join('')}</tbody>`;
+  if (cond) {
+    const dev = R.refs.filter(r => r.use && r.N > 0).map(r => Math.abs(r.N - R.Nx) / R.Nx);
+    const mx = dev.length ? Math.max.apply(null, dev) : NaN;
+    cond.innerHTML = R.isd
+      ? (R.refs.some(r => r.use && !(r.d > 0)) ? '<b>Jarak belum lengkap.</b> Isi koordinat di Modul 4 atau ketik jarak d<sub>i</sub>; stasiun tanpa jarak tidak dipakai.' : 'Bobot tiap stasiun = (1/d<sub>i</sub>²)/Σ(1/d<sub>i</sub>²); stasiun terdekat paling berpengaruh.')
+      : (isFinite(mx) ? (mx > 0.10 ? `Selisih hujan normal tahunan maksimum ${rmF(mx * 100, 1)} % (&gt; 10 %): Normal Ratio tepat dipakai.` : `Selisih hujan normal tahunan maksimum ${rmF(mx * 100, 1)} % (≤ 10 %): rata-rata aritmatik juga memadai, Normal Ratio memberi hasil yang mirip.`) : '');
+  }
+  const before = (R.total - R.miss.length) / R.total * 100, after = (R.total - unf) / R.total * 100;
+  if (kp) kp.innerHTML = [['Tanggal hilang', R.miss.length.toLocaleString('id-ID'), 'hari'], ['Berhasil diisi', filled.length.toLocaleString('id-ID'), 'hari', 1], ['Tidak dapat diisi', unf.toLocaleString('id-ID'), 'hari'], ['Kelengkapan', rmF(before, 1) + ' → ' + rmF(after, 1), '%']].map(x => `<div class="rm-kpi${x[3] ? ' hi' : ''}"><div class="k">${x[0]}</div><div class="v">${x[1]}<small>${x[2]}</small></div></div>`).join('');
+  // tabel
+  const refs = R.refs.filter(r => r.use);
+  const LIM = 1000, show = R.miss.slice(0, LIM);
+  if (tab) tab.innerHTML = R.miss.length ? `<thead><tr><th>Tanggal</th>${refs.map(r => `<th>${rmEsc(r.name)}<br>P<sub>i</sub> (mm)</th>`).join('')}<th>P<sub>x</sub> (mm)</th></tr></thead><tbody>${show.map(x => `<tr><td>${rmFmtKey(x.k)}</td>${refs.map(r => { const c = x.c.find(z => z.j === r.j); return `<td>${c ? rmF(c.Pi, 1) + ' <span style="color:var(--muted);font-size:10.5px">×' + rmF(c.f, 3) + '</span>' : '–'}</td>`; }).join('')}<td class="${x.Px == null ? '' : 'fill'}">${x.Px == null ? 'tidak ada acuan' : rmF(x.Px, 1)}</td></tr>`).join('')}</tbody>` : '<tbody><tr><td style="text-align:center;padding:18px;color:var(--muted)">Tidak ada tanggal hilang pada stasiun ini.</td></tr></tbody>';
+  if (tn) tn.innerHTML = (R.miss.length > LIM ? `Ditampilkan ${LIM} dari ${R.miss.length.toLocaleString('id-ID')} baris; unduh CSV untuk seluruhnya. ` : '') + (R.isd ? 'Angka kecil di samping P<sub>i</sub> = bobot (1/d²)/Σ(1/d²).' : 'Angka kecil di samping P<sub>i</sub> = faktor (1/n)·N<sub>x</sub>/N<sub>i</sub>; n = jumlah stasiun acuan yang punya data pada tanggal itu.');
+  // grafik
+  const yrs = []; for (let y = Math.floor(R.pt.min / 10000); y <= Math.floor(R.pt.max / 10000); y++) yrs.push(y);
+  if (m.yr !== 'all' && !yrs.includes(+m.yr)) m.yr = 'all';
+  const ys = rmEl('rm-m-yr'); if (ys) ys.innerHTML = `<option value="all">Semua (total tahunan)</option>` + yrs.map(y => `<option value="${y}"${String(y) === String(m.yr) ? ' selected' : ''}>${y}</option>`).join('');
+  const obs = {}, fil = {}, kk = m.yr === 'all' ? (k => Math.floor(k / 10000)) : (k => Math.floor(k / 10000) === +m.yr ? Math.floor(k / 100) % 100 : null);
+  R.pt.map.forEach((v, k) => { const g = kk(k); if (g != null) obs[g] = (obs[g] || 0) + v; });
+  filled.forEach(x => { const g = kk(x.k); if (g != null) fil[g] = (fil[g] || 0) + x.Px; });
+  const labels = m.yr === 'all' ? yrs : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  rmChart('rm-m-chart', { type: 'bar', data: { labels: m.yr === 'all' ? labels.map(String) : (typeof RA_BLN3 !== 'undefined' ? RA_BLN3 : labels), datasets: [
+    { label: 'Data tercatat', data: labels.map(g => +(obs[g] || 0).toFixed(1)), backgroundColor: 'rgba(47,127,184,0.80)', stack: 's' },
+    { label: 'Hasil pengisian', data: labels.map(g => +(fil[g] || 0).toFixed(1)), backgroundColor: 'rgba(209,127,46,0.90)', stack: 's' }] },
+    options: { scales: { x: rmAxis(m.yr === 'all' ? 'Tahun' : 'Bulan ' + m.yr, { stacked: true }), y: rmAxis('Curah hujan (mm)', { stacked: true, beginAtZero: true }) }, plugins: { tooltip: { callbacks: { label: c => ' ' + c.dataset.label + ': ' + rmF(c.parsed.y, 1) + ' mm' } } } } });
+  rmQuickRows(true);
+}
+function rmMisApply() {
+  const R = RM._mis; if (!R || R.empty) return;
+  const f = R.miss.filter(x => x.Px != null); if (!f.length) { if (typeof showToast === 'function') showToast('Tidak ada nilai yang dapat diisi', 'warn'); return; }
+  const st = raStations[R.tg];
+  st.text = String(st.text || '').replace(/\s+$/, '') + '\n# diisi Hydrosan, metode ' + (R.isd ? 'Inverse Square Distance' : 'Normal Ratio') + '\n' + f.map(x => rmFmtKey(x.k) + '\t' + String(x.Px).replace('.', ',')).join('\n');
+  if (typeof raMsRender === 'function') raMsRender();
+  rmMisRender();
+  if (typeof showToast === 'function') showToast(f.length.toLocaleString('id-ID') + ' nilai disimpan ke data ' + (st.name || 'stasiun'), 'success');
+}
+function rmMisSingle() {
+  const R = RM._mis; if (!R || R.empty) return;
+  const all = new Map(R.pt.map); R.miss.forEach(x => { if (x.Px != null) all.set(x.k, x.Px); });
+  const keys = Array.from(all.keys()).sort((a, b) => a - b);
+  const ta = rmEl('ra-input'); if (ta) ta.value = keys.map(k => rmFmtKey(k) + '\t' + String(all.get(k)).replace('.', ',')).join('\n');
+  if (typeof raSetInputMode === 'function') raSetInputMode('single');
+  rmSetMod(1); if (typeof raWizGoto === 'function') raWizGoto(1);
+  try { raAnalyze(); if (typeof raWizAfterAnalyze === 'function') raWizAfterAnalyze(); } catch (e) { console.error(e); }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function rmMisCSV() {
+  const R = RM._mis; if (!R || R.empty) return; const refs = R.refs.filter(r => r.use);
+  const rows = [['Tanggal'].concat(refs.map(r => r.name + ' Pi (mm)'), ['Px (mm)', 'Metode'])];
+  R.miss.forEach(x => rows.push([rmFmtKey(x.k)].concat(refs.map(r => { const c = x.c.find(z => z.j === r.j); return c ? rmCsvN(c.Pi, 1) : ''; }), [x.Px == null ? '' : rmCsvN(x.Px, 1), R.isd ? 'ISD' : 'Normal Ratio'])));
+  rmCSV(rows, 'Data_hilang_' + String(raStations[R.tg].name || 'stasiun').replace(/[^A-Za-z0-9]+/g, '_') + '.csv');
+}
+/* Kalkulator cepat */
+RM.q = { Nx: '', rows: [{ P: '', N: '', d: '' }, { P: '', N: '', d: '' }, { P: '', N: '', d: '' }] };
+function rmQuickRows(keep) {
+  const sel = rmEl('rm-q-n'), n = sel ? +sel.value : 3;
+  while (RM.q.rows.length < n) RM.q.rows.push({ P: '', N: '', d: '' });
+  RM.q.rows.length = n;
+  const t = rmEl('rm-q-t');
+  if (t && !(keep && t.querySelector('input') && t.querySelectorAll('tbody tr').length === n && t.contains(document.activeElement))) t.innerHTML = `<thead><tr><th class="l">Stasiun</th><th>P<sub>i</sub> (mm)</th><th>N<sub>i</sub> (mm/th)</th><th>d<sub>i</sub> (km)</th></tr></thead><tbody>${RM.q.rows.map((r, i) => `<tr><td class="l">${String.fromCharCode(65 + i)}</td>${['P', 'N', 'd'].map(k => `<td><input inputmode="decimal" value="${rmEsc(r[k])}" oninput="RM.q.rows[${i}].${k}=this.value;rmQuick()"></td>`).join('')}</tr>`).join('')}</tbody>`;
+  rmSetVal('rm-q-Nx', RM.q.Nx);
+  rmQuick();
+}
+function rmQuick() {
+  const nx = rmEl('rm-q-Nx'); if (nx) RM.q.Nx = nx.value;
+  const out = rmEl('rm-q-out'); if (!out) return;
+  const Nx = rmNum(RM.q.Nx), rows = RM.q.rows.map(r => ({ P: rmNum(r.P), N: rmNum(r.N), d: rmNum(r.d) }));
+  const nrOk = rows.filter(r => isFinite(r.P) && r.N > 0), isOk = rows.filter(r => isFinite(r.P) && r.d > 0);
+  let h = '';
+  if (RM.m.method === 'nr' || true) {
+    if (Nx > 0 && nrOk.length) { const s = nrOk.reduce((a, r) => a + Nx / r.N * r.P, 0) / nrOk.length; h += `<div class="s"><span class="i">NR</span><div>P<sub>x</sub> = (1/${nrOk.length})·[${nrOk.map(r => `(${rmF(Nx, 0)}/${rmF(r.N, 0)})·${rmF(r.P, 1)}`).join(' + ')}] = <b style="color:var(--blue)">${rmF(s, 2)} mm</b></div></div>`; }
+    else h += '<div class="s"><span class="i">NR</span><div class="eq">Isi N<sub>x</sub>, serta P<sub>i</sub> dan N<sub>i</sub> stasiun acuan.</div></div>';
+  }
+  if (isOk.length) { const sw = isOk.reduce((a, r) => a + 1 / (r.d * r.d), 0), s = isOk.reduce((a, r) => a + r.P / (r.d * r.d), 0) / sw; h += `<div class="s"><span class="i">ISD</span><div>P<sub>x</sub> = [${isOk.map(r => `${rmF(r.P, 1)}/${rmF(r.d, 2)}²`).join(' + ')}] / [${isOk.map(r => `1/${rmF(r.d, 2)}²`).join(' + ')}] = <b style="color:var(--blue)">${rmF(s, 2)} mm</b></div></div>`; }
+  else h += '<div class="s"><span class="i">ISD</span><div class="eq">Isi P<sub>i</sub> dan jarak d<sub>i</sub> stasiun acuan.</div></div>';
+  out.innerHTML = h;
+}
+
+/* ═══ Inisialisasi modul, simpan/muat ═══ */
+function rmExport() {
+  const pick = o => JSON.parse(JSON.stringify(o, (k, v) => (k && k[0] === '_') ? undefined : v));
+  return { v: 1, mod: RM.mod, e: pick(RM.e), h: pick(RM.h), w: pick(RM.w), m: pick(RM.m), q: pick(RM.q) };
+}
+function rmImport(o) {
+  if (!o || typeof o !== 'object') return;
+  ['e', 'h', 'w', 'm', 'q'].forEach(k => { if (o[k] && typeof o[k] === 'object') Object.assign(RM[k], o[k]); });
+  _rmGeo = null;
+  setTimeout(() => { try { rmSetMod(o.mod || 1); } catch (e) {} }, 0);
+}
+function rmMsLinkUpdate() {
+  const box = rmEl('rm-ms-link'); if (!box) return;
+  const multi = typeof raInputMode !== 'undefined' && raInputMode === 'multi';
+  box.style.display = multi ? '' : 'none';
+  if (multi) {
+    const n = raStations.filter(s => String(s.text || '').trim()).length;
+    const M = { alg: 'Aritmatik', thi: 'Thiessen', iso: 'Isohyet' }[raMsMethod] || 'Aritmatik';
+    box.innerHTML = `Data diambil dari <b>Modul 4 — Analisis Curah Hujan Wilayah</b>: ${n} stasiun berisi data, metode <b>${M}</b>. Atur stasiun, koordinat dan metode di sana, lalu tekan <b>Analisis</b> di sini.<div class="rm-btns" style="margin-top:8px"><button type="button" class="rm-btn sm" onclick="rmSetMod(4)">Buka Modul 4</button></div>`;
+  }
+}
+(function rmBoot() {
+  const boot = () => {
+    try {
+      const pg = rmEl('page-rainfall'); if (!pg) return;
+      pg.setAttribute('data-rm', '1');
+      // kartu tautan Multiple Station di langkah Input
+      const sw = rmEl('ra-single-wrap');
+      if (sw && !rmEl('rm-ms-link')) { const d = document.createElement('div'); d.id = 'rm-ms-link'; d.className = 'rm-ms-link'; d.style.display = 'none'; sw.parentNode.insertBefore(d, sw.nextSibling); }
+      const host = rmEl('rm-ms-host'), mw = rmEl('ra-multi-wrap');
+      if (host && mw && mw.parentNode !== host) host.appendChild(mw);
+      if (typeof raSetInputMode === 'function' && !raSetInputMode._rm) {
+        const orig = raSetInputMode;
+        raSetInputMode = function (m) { orig(m); const w = rmEl('ra-multi-wrap'); if (w && w.closest('#rm-ms-host')) w.style.display = ''; rmMsLinkUpdate(); };
+        raSetInputMode._rm = true;
+      }
+      if (typeof raMsRender === 'function' && !raMsRender._rm) {
+        const o2 = raMsRender;
+        raMsRender = function () { o2.apply(this, arguments); const w = rmEl('ra-multi-wrap'); if (w) { const sg = w.querySelector('.ra-seg'); if (sg && w.closest('#rm-ms-host')) sg.style.display = 'none'; } rmMsLinkUpdate(); if (RM.mod === 4) { clearTimeout(RM._t.w4); RM._t.w4 = setTimeout(() => { _rmGeo = null; rmWilRender(); }, 400); } };
+        raMsRender._rm = true;
+      }
+      const a = rmEl('ra-im-multi');
+      if (a) a.title = 'Data beberapa stasiun diatur di Modul 4 — Analisis Curah Hujan Wilayah';
+      rmMsLinkUpdate();
+      // perubahan distribusi di modul 1 → sorot submetode
+      const dd = rmEl('ra-fd-detdist'); if (dd) dd.addEventListener('change', rmFreqTabs);
+      rmFreqTabs();
+      // tema berubah → gambar ulang grafik modul aktif
+      let dk = document.body.classList.contains('dark');
+      new MutationObserver(() => { const d = document.body.classList.contains('dark'); if (d !== dk) { dk = d; if (RM.mod !== 1) rmRender(RM.mod); } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    } catch (e) { console.error('[rm] boot', e); }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+
 </script>
