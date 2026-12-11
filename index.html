@@ -3643,25 +3643,27 @@ header.hm-topbar{padding-top:env(safe-area-inset-top)}
 }
 </style>
 <style id="hm-boot-css">
-#hm-boot{position:fixed;inset:0;z-index:99999;background:radial-gradient(120% 90% at 70% 100%,#12476F 0%,#0A2E4D 55%,#071F35 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:#E6F1F8;font-family:Inter,system-ui,sans-serif;overflow:hidden;transition:opacity .9s cubic-bezier(.4,0,.2,1),visibility .9s,transform .9s cubic-bezier(.4,0,.2,1)}
-#hm-boot.hide{opacity:0;visibility:hidden;pointer-events:none;transform:scale(1.03)}
-#hm-boot svg.wv{position:absolute;right:0;bottom:0;width:min(100%,1100px);height:75%;color:#4DB8E8;opacity:.5;pointer-events:none}
-#hm-boot svg.wv path{stroke-dasharray:900;stroke-dashoffset:900;animation:hmdraw 3.4s cubic-bezier(.45,.05,.25,1) forwards !important}
-#hm-boot svg.wv path:nth-child(2){animation-delay:.2s !important}#hm-boot svg.wv path:nth-child(3){animation-delay:.4s !important}#hm-boot svg.wv path:nth-child(4){animation-delay:.6s !important}#hm-boot svg.wv path:nth-child(5){animation-delay:.8s !important}
-@keyframes hmdraw{to{stroke-dashoffset:0}}
+/* Splash: hanya opacity & transform (dikerjakan GPU) agar tetap mulus saat halaman besar sedang dimuat */
+#hm-boot{position:fixed;inset:0;z-index:99999;background:radial-gradient(120% 90% at 70% 100%,#12476F 0%,#0A2E4D 55%,#071F35 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:#E6F1F8;font-family:Inter,system-ui,sans-serif;overflow:hidden;will-change:opacity;transition:opacity .75s cubic-bezier(.4,0,.2,1),visibility 0s linear .75s}
+#hm-boot.hide{opacity:0;visibility:hidden;pointer-events:none}
+#hm-boot svg.wv{position:absolute;right:0;bottom:0;width:min(100%,1100px);height:75%;color:#4DB8E8;pointer-events:none;opacity:0;transform:translate3d(70px,36px,0);will-change:transform,opacity;animation:hmwave 2s cubic-bezier(.22,1,.36,1) both !important}
+#hm-boot svg.wv:nth-of-type(2){animation-delay:.12s !important}#hm-boot svg.wv:nth-of-type(3){animation-delay:.24s !important}#hm-boot svg.wv:nth-of-type(4){animation-delay:.36s !important}#hm-boot svg.wv:nth-of-type(5){animation-delay:.48s !important}
+@keyframes hmwave{to{opacity:.5;transform:translate3d(0,0,0)}}
 #hm-boot .bt{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px}
-#hm-boot .hmb-logo{width:clamp(88px,16vw,128px);height:auto;margin-bottom:8px;opacity:0;transform:scale(.82);filter:blur(6px) drop-shadow(0 0 0 rgba(77,184,232,0));animation:hmlogo 1.3s cubic-bezier(.2,.7,.2,1) .15s forwards,hmglow 2.8s ease-in-out 1.5s infinite !important}
-@keyframes hmlogo{to{opacity:1;transform:scale(1);filter:blur(0) drop-shadow(0 8px 24px rgba(77,184,232,.28))}}
-@keyframes hmglow{0%,100%{filter:drop-shadow(0 8px 24px rgba(77,184,232,.28))}50%{filter:drop-shadow(0 8px 34px rgba(77,184,232,.55))}}
-#hm-boot .hmb-in{opacity:0;transform:translateY(14px);animation:hmrise 1s cubic-bezier(.2,.7,.2,1) forwards !important}
+#hm-boot .bt::before{content:"";position:absolute;top:-34px;left:50%;width:240px;height:240px;margin-left:-120px;border-radius:50%;background:radial-gradient(closest-side,rgba(77,184,232,.34),rgba(77,184,232,0));opacity:0;transform:scale(.7);will-change:transform,opacity;animation:hmhalo 1.6s cubic-bezier(.22,1,.36,1) .1s forwards,hmpulse 3s ease-in-out 1.8s infinite !important;pointer-events:none}
+@keyframes hmhalo{to{opacity:.8;transform:scale(1)}}
+@keyframes hmpulse{0%,100%{opacity:.8;transform:scale(1)}50%{opacity:.45;transform:scale(1.12)}}
+#hm-boot .hmb-logo{position:relative;width:clamp(88px,16vw,128px);height:auto;margin-bottom:8px;opacity:0;transform:translate3d(0,10px,0) scale(.86);will-change:transform,opacity;animation:hmlogo 1.1s cubic-bezier(.22,1,.36,1) .1s forwards !important}
+@keyframes hmlogo{to{opacity:1;transform:none}}
+#hm-boot .hmb-in{opacity:0;transform:translate3d(0,12px,0);will-change:transform,opacity;animation:hmrise .9s cubic-bezier(.22,1,.36,1) forwards !important}
 @keyframes hmrise{to{opacity:1;transform:none}}
-#hm-boot .bk{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#4DB8E8;font-weight:600;animation-delay:.9s !important}
-#hm-boot b{font-family:Sora,Inter,sans-serif;font-size:clamp(34px,7vw,56px);letter-spacing:4px;font-weight:800;line-height:1;animation-delay:.7s !important}
-#hm-boot .bs{font-size:clamp(13px,2.4vw,17px);color:rgba(230,241,248,.85);animation-delay:1.15s !important}
-#hm-boot .hmb-bar{margin-top:20px;width:170px;height:3px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden;animation-delay:1.35s !important}
-#hm-boot .hmb-bar span{display:block;height:100%;width:100%;border-radius:3px;background:linear-gradient(90deg,#1F7A8C,#48B8E6,#5A9E85);transform-origin:left;transform:scaleX(0);animation:hmfill 2.6s cubic-bezier(.4,0,.2,1) 1.4s forwards !important}
+#hm-boot b{font-family:Sora,Inter,sans-serif;font-size:clamp(34px,7vw,56px);letter-spacing:4px;font-weight:800;line-height:1;animation-delay:.5s !important}
+#hm-boot .bk{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#4DB8E8;font-weight:600;animation-delay:.7s !important}
+#hm-boot .bs{font-size:clamp(13px,2.4vw,17px);color:rgba(230,241,248,.85);animation-delay:.9s !important}
+#hm-boot .hmb-bar{margin-top:20px;width:170px;height:3px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden;animation-delay:1.05s !important}
+#hm-boot .hmb-bar span{display:block;height:100%;width:100%;border-radius:3px;background:linear-gradient(90deg,#1F7A8C,#48B8E6,#5A9E85);transform-origin:left;transform:scaleX(0);will-change:transform;animation:hmfill 2.2s cubic-bezier(.45,.05,.25,1) 1.1s forwards !important}
 @keyframes hmfill{to{transform:scaleX(1)}}
-@media (prefers-reduced-motion:reduce){#hm-boot svg.wv path{animation:none !important;stroke-dashoffset:0}#hm-boot .hmb-logo,#hm-boot .hmb-in{animation:none !important;opacity:1;transform:none;filter:none}#hm-boot .hmb-bar span{animation:none !important;transform:none}}
+@media (prefers-reduced-motion:reduce){#hm-boot svg.wv{animation:none !important;opacity:.5;transform:none}#hm-boot .bt::before{animation:none !important;opacity:.6;transform:none}#hm-boot .hmb-logo,#hm-boot .hmb-in{animation:none !important;opacity:1;transform:none}#hm-boot .hmb-bar span{animation:none !important;transform:none}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style id="hm-topbar-v2">
@@ -4230,6 +4232,44 @@ i.kn{display:inline-flex;align-items:center;justify-content:center;min-width:1.4
 @media (max-width:1100px){ .rm-modbar { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media (max-width:640px){ .rm-modbar { grid-template-columns:repeat(2,minmax(0,1fr)); } .rm-mod-s{display:none} }
 
+
+/* Kontras teks pada latar biru di tema gelap (biru lebih terang) */
+body.dark .rm-btn.pri, body.dark .rm-btn.pri:hover, body.dark .rm-tabs button.on, body.dark .rm-mod.on .rm-mod-n, body.dark .rm-ai-steps b { color:#04243b; }
+/* Rekap per tahun (Modul 4) */
+.rm-yr-ctl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:6px}
+.rm-yr-ck{font-size:12.5px;display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.rm-yr-f{font-size:11.5px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.rm-yr-f select,.rm-yr-f input{font:500 12px var(--sans);padding:4px 7px;border:1px solid var(--border);border-radius:4px;background:var(--bg-input,var(--card));color:var(--text)}
+.rm-yr-hint{font-size:11.5px;color:var(--muted);line-height:1.5}
+.rm-yr-t td.na{color:var(--muted);opacity:.55;text-align:center}
+.rm-yr-t td.sm{color:var(--muted);font-style:italic}
+.rm-yr-t tr.sum td,.rm-yr-t tr.sum th{font-weight:700;border-top:2px solid var(--border)}
+.rm-yr-t tr.res td{color:var(--blue);font-weight:700}
+.rm-yr-t th:first-child,.rm-yr-t td:first-child{position:sticky;left:0;background:var(--card);z-index:1}
+.rm-yr-sel{font:500 11.5px var(--sans);padding:4px 7px;border:1px solid var(--border);border-radius:4px;background:var(--bg-input,var(--card));color:var(--text);margin-right:6px}
+/* Isi otomatis Modul 4 dengan AI */
+.rm-ai > summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:-2px 0 10px}
+.rm-ai > summary::-webkit-details-marker{display:none}
+.rm-ai:not([open]) > summary{margin-bottom:0}
+.rm-ai-t{font-size:14px;font-weight:700}
+.rm-ai-s{font-size:11.5px;color:var(--muted)}
+.rm-ai-steps{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;color:var(--muted);margin:0 0 10px}
+.rm-ai-steps b{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--blue);color:#fff;font-size:10.5px;margin-right:4px}
+.rm-ai-st{margin-top:8px;font-size:12px;line-height:1.55}
+.rm-ai-st.ok{color:var(--green,#2a9d6f)}.rm-ai-st.err{color:var(--red,#d9534f)}
+.rm-ai-st .w{display:block;color:var(--muted);font-size:11.5px}
+/* Penyederhanaan input Rainfall (v137) */
+.ra-adv{margin:0 0 10px}
+.ra-adv > summary{font-size:11.5px;font-weight:600;color:var(--muted);cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;padding:2px 0}
+.ra-adv > summary::-webkit-details-marker{display:none}
+.ra-adv > summary::before{content:"▸";font-size:10px;transition:transform .15s}
+.ra-adv[open] > summary::before{transform:rotate(90deg)}
+.ra-adv > summary:hover{color:var(--blue)}
+.ra-adv-body{margin-top:8px}
+.ra-ai-box > summary{list-style:none}
+.ra-ai-box > summary::-webkit-details-marker{display:none}
+.ra-ai-box[open] > summary{margin-bottom:6px}
+.rm-mod-s{font-weight:400}
 .rm-sub { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 12px; }
 .rm-sub-l { font-size:11.5px; font-weight:700; color:var(--muted); }
 .rm-tabs { display:inline-flex; border:1px solid var(--border); border-radius:5px; overflow:hidden; background:var(--card); }
@@ -4331,10 +4371,14 @@ details.rm-det > div { padding:0 12px 12px; }
 </head>
 <body>
 <div id="hm-boot" aria-hidden="true">
-<svg class="wv" viewBox="0 0 600 300" preserveAspectRatio="xMaxYMax slice" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M330 300C340 240 400 215 450 225S560 205 600 160"/><path d="M300 300C315 225 395 185 455 198S565 170 600 118"/><path d="M270 300C290 210 390 155 460 171S575 135 600 76"/><path d="M240 300C265 195 385 125 465 144S585 100 600 34"/><path d="M210 300C240 180 380 95 470 117S595 65 600 -6"/></svg>
+<svg class="wv" viewBox="0 0 600 300" preserveAspectRatio="xMaxYMax slice" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M330 300C340 240 400 215 450 225S560 205 600 160"/></svg>
+<svg class="wv" viewBox="0 0 600 300" preserveAspectRatio="xMaxYMax slice" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M300 300C315 225 395 185 455 198S565 170 600 118"/></svg>
+<svg class="wv" viewBox="0 0 600 300" preserveAspectRatio="xMaxYMax slice" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M270 300C290 210 390 155 460 171S575 135 600 76"/></svg>
+<svg class="wv" viewBox="0 0 600 300" preserveAspectRatio="xMaxYMax slice" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M240 300C265 195 385 125 465 144S585 100 600 34"/></svg>
+<svg class="wv" viewBox="0 0 600 300" preserveAspectRatio="xMaxYMax slice" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M210 300C240 180 380 95 470 117S595 65 600 -6"/></svg>
 <div class="bt"><img class="hmb-logo" id="hmb-logo" alt="" width="128" height="128"><span class="bk hmb-in">Analisis berbasis regulasi Indonesia · SNI 2415:2026</span><b class="hmb-in">HYDROSAN</b><span class="bs hmb-in">Mine Hydrology · Analysis &amp; Solutions</span><div class="hmb-bar hmb-in"><span></span></div></div>
 </div>
-<script>(function(){var d=document.getElementById("hm-boot"),t0=Date.now(),MIN=4200,loaded=false,gone=false;try{var im=document.getElementById("hmb-logo");if(im&&window.HM_LOGO_B64)im.src="data:image/png;base64,"+window.HM_LOGO_B64}catch(e){}function h(){if(gone||!d)return;gone=true;d.classList.add("hide");setTimeout(function(){d&&d.remove();d=null},1000)}function tryHide(){if(!loaded)return;var w=MIN-(Date.now()-t0);if(w<=0)h();else setTimeout(h,w)}window.addEventListener("load",function(){requestAnimationFrame(function(){loaded=true;tryHide()})});setTimeout(h,12000)})();</script>
+<script>(function(){var d=document.getElementById("hm-boot"),t0=Date.now(),MIN=3500,loaded=false,gone=false;try{var im=document.getElementById("hmb-logo");if(im&&window.HM_LOGO_B64)im.src="data:image/png;base64,"+window.HM_LOGO_B64}catch(e){}function h(){if(gone||!d)return;gone=true;d.classList.add("hide");setTimeout(function(){d&&d.remove();d=null},900)}function tryHide(){if(!loaded)return;var w=MIN-(Date.now()-t0);if(w<=0)h();else setTimeout(h,w)}window.addEventListener("load",function(){requestAnimationFrame(function(){loaded=true;tryHide()})});setTimeout(h,12000)})();</script>
 
 <!-- Ambient particle canvas -->
 <canvas id="hm-canvas"></canvas>
@@ -4654,38 +4698,25 @@ details.rm-det > div { padding:0 12px 12px; }
   <!-- ══ PEMILIH MODUL ANALISIS (v135) ══ -->
   <div class="rm-modbar" id="rm-modbar" role="tablist" aria-label="Modul analisis curah hujan">
     <button type="button" class="rm-mod on" data-m="1" onclick="rmSetMod(1)" role="tab">
-      <span class="rm-mod-h"><span class="rm-mod-n">1</span><span class="rm-mod-t">Analisis Frekuensi</span><span class="rm-mod-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15c3-1 4-8 7-8s3 5 6 5"/></svg></span></span>
-      <span class="rm-mod-s">Gumbel, Normal, Log Normal, Log Pearson III</span>
+      <span class="rm-mod-h"><span class="rm-mod-n">1</span><span class="rm-mod-t">Hujan Rencana</span><span class="rm-mod-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15c3-1 4-8 7-8s3 5 6 5"/></svg></span></span>
+      <span class="rm-mod-s">Hitung hujan kala ulang dari data harian</span>
     </button>
     <button type="button" class="rm-mod" data-m="2" onclick="rmSetMod(2)" role="tab">
-      <span class="rm-mod-h"><span class="rm-mod-n">2</span><span class="rm-mod-t">Debit Banjir Metode Empiris</span><span class="rm-mod-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17c3 0 3-2 6-2s3 2 6 2 3-2 6-2"/><path d="M12 3v9"/><path d="M8.5 8.5 12 12l3.5-3.5"/></svg></span></span>
-      <span class="rm-mod-s">Hasper, Weduwen, Melchior</span>
+      <span class="rm-mod-h"><span class="rm-mod-n">2</span><span class="rm-mod-t">Debit Banjir Cepat</span><span class="rm-mod-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17c3 0 3-2 6-2s3 2 6 2 3-2 6-2"/><path d="M12 3v9"/><path d="M8.5 8.5 12 12l3.5-3.5"/></svg></span></span>
+      <span class="rm-mod-s">Perkiraan debit puncak dengan rumus empiris</span>
     </button>
     <button type="button" class="rm-mod" data-m="3" onclick="rmSetMod(3)" role="tab">
-      <span class="rm-mod-h"><span class="rm-mod-n">3</span><span class="rm-mod-t">Hidrograf Satuan Sintetis</span><span class="rm-mod-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 20c2-1 3-13 6-13 4 0 5 10 10 12"/></svg></span></span>
-      <span class="rm-mod-s">Snyder, Nakayasu, SCS</span>
+      <span class="rm-mod-h"><span class="rm-mod-n">3</span><span class="rm-mod-t">Hidrograf Banjir</span><span class="rm-mod-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 20c2-1 3-13 6-13 4 0 5 10 10 12"/></svg></span></span>
+      <span class="rm-mod-s">Grafik debit banjir terhadap waktu</span>
     </button>
     <button type="button" class="rm-mod" data-m="4" onclick="rmSetMod(4)" role="tab">
-      <span class="rm-mod-h"><span class="rm-mod-n">4</span><span class="rm-mod-t">Analisis Curah Hujan Wilayah</span><span class="rm-mod-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5l6-2 6 2 4-1v15l-4 1-6-2-6 2-0-15z"/><path d="M10 3v15M16 5v15"/></svg></span></span>
-      <span class="rm-mod-s">Aritmatik, Thiessen, Isohyet</span>
+      <span class="rm-mod-h"><span class="rm-mod-n">4</span><span class="rm-mod-t">Hujan Rata-rata Wilayah</span><span class="rm-mod-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5l6-2 6 2 4-1v15l-4 1-6-2-6 2-0-15z"/><path d="M10 3v15M16 5v15"/></svg></span></span>
+      <span class="rm-mod-s">Gabungkan data beberapa stasiun</span>
     </button>
     <button type="button" class="rm-mod" data-m="5" onclick="rmSetMod(5)" role="tab">
-      <span class="rm-mod-h"><span class="rm-mod-n">5</span><span class="rm-mod-t">Perbaikan Data Hujan Hilang</span><span class="rm-mod-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 9h18M8 4v16"/><path d="M13 14h5M15.5 11.5v5"/></svg></span></span>
-      <span class="rm-mod-s">Normal Ratio, Inverse Square Distance</span>
+      <span class="rm-mod-h"><span class="rm-mod-n">5</span><span class="rm-mod-t">Isi Data Hujan Kosong</span><span class="rm-mod-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 9h18M8 4v16"/><path d="M13 14h5M15.5 11.5v5"/></svg></span></span>
+      <span class="rm-mod-s">Perbaiki data yang hilang dari stasiun terdekat</span>
     </button>
-  </div>
-
-  <div class="rm-panel" id="rm-p1">
-    <div class="rm-sub">
-      <span class="rm-sub-l">Submetode</span>
-      <div class="rm-tabs" id="rm-p1-tabs">
-        <button type="button" data-d="Gumbel" onclick="rmFreqPick('Gumbel')">Gumbel</button>
-        <button type="button" data-d="Normal" onclick="rmFreqPick('Normal')">Normal</button>
-        <button type="button" data-d="Log-Normal" onclick="rmFreqPick('Log-Normal')">Log Normal</button>
-        <button type="button" data-d="Log-Pearson III" onclick="rmFreqPick('Log-Pearson III')">Log Pearson III</button>
-      </div>
-      <span class="rm-sub-l" style="font-weight:500">Memilih submetode membuka rincian perhitungannya di langkah 4. GEV dan Pearson III tetap dihitung sebagai pembanding (SNI 2415:2026 pasal 5.1.2, Lampiran C).</span>
-    </div>
   </div>
 
   <!-- ══════════════════════════════════════════
@@ -4695,22 +4726,18 @@ details.rm-det > div { padding:0 12px 12px; }
 
     <div class="card" style="max-width:620px;margin:0 auto 14px">
       <div class="section-title"><div class="dot"></div>Input Data Curah Hujan</div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
-        <span style="font-size:11.5px;font-weight:700;color:var(--muted)">Sumber data:</span>
-        <div class="ra-seg" role="group">
-          <button type="button" id="ra-im-single" class="active" onclick="raSetInputMode('single')">Single Station</button>
-          <button type="button" id="ra-im-multi" onclick="raSetInputMode('multi')">Multiple Station</button>
+      <details id="ra-adv" class="ra-adv">
+        <summary>Data dari lebih dari satu stasiun?</summary>
+        <div class="ra-adv-body">
+          <div class="ra-seg" role="group">
+            <button type="button" id="ra-im-single" class="active" onclick="raSetInputMode('single')">Satu stasiun</button>
+            <button type="button" id="ra-im-multi" onclick="raSetInputMode('multi')">Beberapa stasiun</button>
+          </div>
         </div>
-      </div>
+      </details>
       <div id="ra-single-wrap">
       <div class="input-hint" style="font-size:11.5px;line-height:1.6;margin-bottom:8px">
-        <strong>📋 Paste dari Excel</strong> — 2 kolom: Tanggal &amp; CH (mm), dipisah TAB.
-        <div class="fmt-tags" style="margin-top:6px">
-          <span class="fmt-tag">DD/MM/YYYY ⇥ 12.5</span>
-          <span class="fmt-tag">YYYY-MM-DD ⇥ 0</span>
-          <span class="fmt-tag">DD-MM-YYYY ⇥ 45.2</span>
-        </div>
-        <div style="margin-top:5px;font-size:10.5px;color:var(--muted)">Hari hujan = CH &gt; 0,5 mm</div>
+        <strong>📋 Paste dari Excel</strong> — 2 kolom: Tanggal &amp; CH (mm). Contoh: <code>25/12/2020 &#9; 12,5</code>. Hari hujan = CH &gt; 0,5 mm.
       </div>
       <textarea id="ra-input" rows="10" placeholder="01/01/1990&#9;0&#10;02/01/1990&#9;5,2&#10;03/01/1990&#9;22,8&#10;..." style="font-size:12px;font-family:var(--mono)"></textarea>
       </div>
@@ -4746,8 +4773,8 @@ details.rm-det > div { padding:0 12px 12px; }
         <span class="status-pill" id="ra-status"></span>
         <span class="error-pill" id="ra-error"></span>
       </div>
-      <div class="ra-ai-box" id="ra-ai-box" style="margin-top:12px;padding:12px;border:1px dashed var(--border);border-radius:10px;background:var(--bg-secondary)">
-        <div style="font-weight:700;font-size:12.5px">🤖 Data mentah / berantakan? Rapikan dengan AI</div>
+      <details class="ra-ai-box" id="ra-ai-box" style="margin-top:12px;padding:10px 12px;border:1px dashed var(--border);border-radius:10px;background:var(--bg-secondary)">
+        <summary style="font-weight:700;font-size:12.5px;cursor:pointer">🤖 Data mentah / berantakan? Rapikan dengan AI</summary>
         <div class="input-hint" style="font-size:11px;line-height:1.6;margin:4px 0 8px">
           <b>1.</b> Tekan <b>Salin Prompt AI</b> &nbsp;·&nbsp; <b>2.</b> Tempel di AI lain (ChatGPT, Gemini, dll.) <u>sambil melampirkan file data hujan</u> &nbsp;·&nbsp; <b>3.</b> Jika AI memberi <b>file</b> (.txt/.csv), tekan <b>📂 Buka file hasil AI</b>; jika memberi teks, salin lalu tempel di kotak data di atas (boleh bertahap: hasil tiap balasan digabung otomatis, tanggal ganda dihapus). Lalu tekan <b>Analisis</b>.
         </div>
@@ -4759,7 +4786,7 @@ details.rm-det > div { padding:0 12px 12px; }
           <input type="file" id="ra-ai-file" accept=".txt,.csv,.tsv,.text,text/plain,text/csv" multiple style="display:none" onchange="raLoadAIFiles(this.files); this.value=''">
         </div>
         <textarea id="ra-ai-prompt" readonly rows="12" style="display:none;margin-top:8px;font-size:11px;font-family:var(--mono);width:100%;box-sizing:border-box"></textarea>
-      </div>
+      </details>
     </div>
 
     <!-- Mini stat pills -->
@@ -5128,6 +5155,16 @@ details.rm-det > div { padding:0 12px 12px; }
        STEP 4 — DISTRIBUSI FREKUENSI PROBABILITAS
   ══════════════════════════════════════════ -->
   <div class="eva-wiz-step" id="ra-step-4">
+    <div class="rm-sub" id="rm-p1-sub" style="max-width:900px;margin:0 auto 14px">
+      <span class="rm-sub-l">Submetode</span>
+      <div class="rm-tabs" id="rm-p1-tabs">
+        <button type="button" data-d="Gumbel" onclick="rmFreqPick('Gumbel')">Gumbel</button>
+        <button type="button" data-d="Normal" onclick="rmFreqPick('Normal')">Normal</button>
+        <button type="button" data-d="Log-Normal" onclick="rmFreqPick('Log-Normal')">Log Normal</button>
+        <button type="button" data-d="Log-Pearson III" onclick="rmFreqPick('Log-Pearson III')">Log Pearson III</button>
+      </div>
+      <span class="rm-sub-l" style="font-weight:500">Pilih submetode untuk menampilkan rincian perhitungannya di bagian bawah. GEV dan Pearson III tetap dihitung sebagai pembanding (SNI 2415:2026 pasal 5.1.2, Lampiran C).</span>
+    </div>
     
     <div class="card" style="max-width:900px;margin:0 auto 14px">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
@@ -5288,7 +5325,7 @@ details.rm-det > div { padding:0 12px 12px; }
 
       <div id="ra-dur-content" style="display:none">
         <!-- Tabel 10 Tertinggi per Durasi -->
-        <div class="section-title" style="font-size:12px"><div class="dot" style="background:#16a085"></div>10 Data CH Tertinggi per Durasi (mm)</div>
+        <div class="section-title" style="font-size:12px;flex-wrap:wrap;gap:8px"><div class="dot" style="background:#16a085"></div>10 Data CH Tertinggi per Durasi (mm)<span style="flex:1"></span><label style="font-size:11px;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:6px">Angka di belakang koma <select id="ra-dur-dec" onchange="raDurSetDec(this.value)" style="padding:3px 6px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:inherit;font-size:11px"><option value="0">0 (12)</option><option value="1">1 (12,3)</option><option value="2">2 (12,34)</option><option value="3">3 (12,345)</option><option value="4">4 (12,3456)</option></select></label></div>
         <div class="scrollable" style="overflow-x:auto">
           <table id="ra-dur-table" style="width:100%;min-width:680px;border-collapse:collapse">
             <thead>
@@ -6099,9 +6136,44 @@ details.rm-det > div { padding:0 12px 12px; }
       </div>
       <span class="rm-sub-l" style="font-weight:500" id="rm-w-mhint"></span>
     </div>
+    <details class="rm-card rm-ai" id="rm-w-ai" open style="margin-bottom:14px">
+      <summary><span class="rm-ai-t">🤖 Isi otomatis dari file dengan AI</span><span class="rm-ai-s">Excel · PDF · foto tabel — data hujan, koordinat, dan batas DAS</span></summary>
+      <div class="rm-ai-steps"><span><b>1</b> Salin prompt</span><span><b>2</b> Kirim ke AI bersama file Anda</span><span><b>3</b> Tempel hasilnya di bawah</span><span><b>4</b> Terapkan</span></div>
+      <div class="rm-f c1" style="margin-bottom:8px"><label>Luas pengaruh / bobot stasiun<select id="rm-ai-wsrc" onchange="rmAiBuildPrompt()"><option value="file">Ambil dari file (Excel/PDF) jika sudah ada pembobotan</option><option value="koord">Hitung dari koordinat stasiun (abaikan bobot di file)</option></select></label></div>
+      <div class="rm-f c1" style="margin-bottom:8px"><label>Catatan untuk AI (opsional)<input id="rm-ai-note" type="text" placeholder="mis. DAS Cisadane, 4 stasiun, koordinat UTM zona 48S" oninput="rmAiBuildPrompt()"></label></div>
+      <div class="rm-btns">
+        <button type="button" class="rm-btn pri" onclick="rmAiCopy()">📋 Salin Prompt AI</button>
+        <button type="button" class="rm-btn" onclick="rmAiTogglePrompt()">👁 Lihat prompt</button>
+      </div>
+      <textarea id="rm-ai-prompt" class="rm-ta" readonly rows="12" style="display:none;margin-top:8px;font-family:var(--mono);font-size:11px"></textarea>
+      <div class="rm-f c1" style="margin-top:12px"><label>Tempel hasil dari AI di sini
+        <textarea class="rm-ta" id="rm-ai-in" rows="6" placeholder="SISTEM=xy&#10;[STASIUN]&#10;Nama;Luas_km2;X;Y&#10;Stasiun A;150;452300;9876400&#10;[HUJAN]&#10;Tanggal;Stasiun A&#10;01/01/2020;12.5&#10;[BATAS_DAS]&#10;X;Y&#10;446000;9868000"></textarea></label></div>
+      <div class="rm-btns" style="margin-top:8px">
+        <button type="button" class="rm-btn pri" onclick="rmAiApply()">✓ Terapkan ke aplikasi</button>
+        <button type="button" class="rm-btn" onclick="document.getElementById('rm-ai-file').click()" title="Buka file .txt / .csv hasil AI">📂 Buka file hasil AI</button>
+        <button type="button" class="rm-btn" onclick="document.getElementById('rm-ai-in').value='';rmAiStatus('')">Kosongkan</button>
+        <input type="file" id="rm-ai-file" accept=".txt,.csv,.tsv,.text,text/plain,text/csv" multiple style="display:none" onchange="rmAiLoadFiles(this.files);this.value=''">
+      </div>
+      <div class="rm-ai-st" id="rm-ai-status" aria-live="polite"></div>
+    </details>
     <div class="rm-card" style="margin-bottom:14px">
       <h3>Data hujan harian per stasiun<span class="rm-h-r"><button class="rm-btn sm" onclick="raMsSample();rmWilRefresh()">Contoh</button><button class="rm-btn sm" onclick="raMsClearAll();rmWilRefresh()">Hapus semua</button><button class="rm-btn sm pri" onclick="rmWilUse()">Gunakan untuk Analisis Frekuensi</button></span></h3>
       <div id="rm-ms-host"></div>
+    </div>
+    <div class="rm-card" id="rm-yr" style="margin-bottom:14px">
+      <h3>Rekap per tahun<span class="rm-h-r"><button class="rm-btn sm" onclick="rmYrCSV()">Unduh CSV</button></span></h3>
+      <div class="rm-yr-ctl">
+        <label class="rm-yr-ck"><input type="checkbox" id="rm-yr-on" onchange="rmYrToggle(this.checked)"> Luas pengaruh <b>berubah tiap tahun</b> (jaringan stasiun berbeda tiap tahun) — metode Thiessen</label>
+        <label class="rm-yr-f" id="rm-yr-src-w">Sumber luas<select id="rm-yr-src" onchange="rmYrSet('yrSrc',this.value)"><option value="auto">Hitung dari koordinat stasiun aktif</option><option value="man">Tempel tabel luas per tahun</option></select></label>
+        <label class="rm-yr-f" id="rm-yr-min-w">Stasiun aktif bila data ≥<input id="rm-yr-min" inputmode="numeric" style="width:54px" oninput="rmYrSet('yrMin',this.value)"> hari/tahun</label>
+        <label class="rm-yr-f">Tampilkan<select id="rm-yr-view" onchange="rmYrSet('yrView',this.value)"><option value="coef">Koefisien Thiessen</option><option value="area">Luas pengaruh (km²)</option><option value="days">Jumlah hari data</option></select></label>
+      </div>
+      <div class="rm-yr-hint" id="rm-yr-hint"></div>
+      <div id="rm-yr-paste-w" style="display:none;margin:8px 0">
+        <textarea class="rm-ta" id="rm-yr-paste" rows="5" placeholder="Tempel dari Excel — baris pertama tahun, kolom pertama nama stasiun:&#10;Stasiun&#9;2013&#9;2014&#9;2015&#10;RF_PM&#9;15,1&#9;15,1&#9;6,37&#10;RF_KATAK&#9;&#9;&#9;8,74"></textarea>
+        <div class="rm-btns" style="margin-top:6px"><button class="rm-btn pri sm" onclick="rmYrApplyPaste()">Terapkan tabel</button><span class="rm-yr-hint" id="rm-yr-msg" style="margin-left:6px"></span></div>
+      </div>
+      <div class="rm-tw"><table class="rm-t rm-yr-t" id="rm-yr-tbl"></table></div>
     </div>
     <div class="rm-grid">
       <div class="rm-col">
@@ -6121,7 +6193,7 @@ details.rm-det > div { padding:0 12px 12px; }
       </div>
       <div class="rm-col">
         <div class="rm-card">
-          <h3>Peta <span id="rm-w-mapname"></span><span class="rm-h-r"><button class="rm-btn sm" onclick="rmSvgPng('rm-w-map','peta-hujan-wilayah')">Unduh PNG</button></span></h3>
+          <h3>Peta <span id="rm-w-mapname"></span><span class="rm-h-r"><select id="rm-w-year" class="rm-yr-sel" onchange="rmWilSetYear(this.value)" title="Tampilkan peta untuk jaringan stasiun pada tahun tertentu"><option value="">Semua stasiun</option></select><button class="rm-btn sm" onclick="rmSvgPng('rm-w-map','peta-hujan-wilayah')">Unduh PNG</button></span></h3>
           <svg class="rm-map" id="rm-w-map" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet"></svg>
           <div class="rm-legend" id="rm-w-leg"></div>
         </div>
@@ -9682,6 +9754,8 @@ let _raDurTop = { 24: [], 48: [], 72: [], 96: [] };
 let _raDurDayMap = new Map();
 let _raDurDays   = []; // array { date, value, key } terurut ascending
 
+let raDurDec = (() => { try { const v = parseInt(localStorage.getItem('hs_dur_dec')); return v >= 0 && v <= 4 ? v : 1; } catch (e) { return 1; } })();
+function raDurSetDec(v) { raDurDec = Math.max(0, Math.min(4, parseInt(v) || 0)); try { localStorage.setItem('hs_dur_dec', raDurDec); } catch (e) {} raDurasiCalc(); }
 function raDurasiCalc() {
   const warnEl   = document.getElementById('ra-dur-warning');
   const contentEl= document.getElementById('ra-dur-content');
@@ -9694,6 +9768,7 @@ function raDurasiCalc() {
   }
   if (warnEl)    warnEl.style.display   = 'none';
   if (contentEl) contentEl.style.display= 'block';
+  { const ds = document.getElementById('ra-dur-dec'); if (ds) ds.value = String(raDurDec); }
 
   // Sort data by date ascending
   const sorted = [...raData].sort((a, b) => a.date - b.date);
@@ -9768,17 +9843,27 @@ function raDurasiCalc() {
     const r96 = _raDurTop[96][i];
     rows += `<tr style="${i % 2 === 1 ? 'background:var(--card2)' : ''}">
       <td style="text-align:center;padding:6px 10px;font-size:11.5px;border:1px solid var(--border);font-weight:600">${i+1}</td>
-      <td style="text-align:right;padding:6px 10px;font-size:11.5px;border:1px solid var(--border);font-family:var(--mono);color:#3598B0">${r24 ? fmtID(r24.total,1) : '—'}</td>
+      <td style="text-align:right;padding:6px 10px;font-size:11.5px;border:1px solid var(--border);font-family:var(--mono);color:#3598B0">${r24 ? fmtID(r24.total,raDurDec) : '—'}</td>
       <td style="text-align:left;padding:6px 8px;font-size:10px;border:1px solid var(--border);color:var(--muted)">${r24 ? fmtRange(r24) : ''}</td>
-      <td style="text-align:right;padding:6px 10px;font-size:11.5px;border:1px solid var(--border);font-family:var(--mono);color:#16a085">${r48 ? fmtID(r48.total,1) : '—'}</td>
+      <td style="text-align:right;padding:6px 10px;font-size:11.5px;border:1px solid var(--border);font-family:var(--mono);color:#16a085">${r48 ? fmtID(r48.total,raDurDec) : '—'}</td>
       <td style="text-align:left;padding:6px 8px;font-size:10px;border:1px solid var(--border);color:var(--muted)">${r48 ? fmtRange(r48) : ''}</td>
-      <td style="text-align:right;padding:6px 10px;font-size:11.5px;border:1px solid var(--border);font-family:var(--mono);color:#e67e22">${r72 ? fmtID(r72.total,1) : '—'}</td>
+      <td style="text-align:right;padding:6px 10px;font-size:11.5px;border:1px solid var(--border);font-family:var(--mono);color:#e67e22">${r72 ? fmtID(r72.total,raDurDec) : '—'}</td>
       <td style="text-align:left;padding:6px 8px;font-size:10px;border:1px solid var(--border);color:var(--muted)">${r72 ? fmtRange(r72) : ''}</td>
-      <td style="text-align:right;padding:6px 10px;font-size:11.5px;border:1px solid var(--border);font-family:var(--mono);color:#9b59b6">${r96 ? fmtID(r96.total,1) : '—'}</td>
+      <td style="text-align:right;padding:6px 10px;font-size:11.5px;border:1px solid var(--border);font-family:var(--mono);color:#9b59b6">${r96 ? fmtID(r96.total,raDurDec) : '—'}</td>
       <td style="text-align:left;padding:6px 8px;font-size:10px;border:1px solid var(--border);color:var(--muted)">${r96 ? fmtRange(r96) : ''}</td>
     </tr>`;
   }
 
+  { // Peringatan: data hanya ~1 nilai per tahun (maks tahunan) → durasi 48/72/96 jam mustahil dihitung
+    let nt = document.getElementById('ra-dur-annual-note');
+    if (!nt) { nt = document.createElement('div'); nt.id = 'ra-dur-annual-note'; nt.style.cssText = 'font-size:11.5px;color:#b35900;background:rgba(243,156,18,.12);border-left:3px solid #f39c12;border-radius:5px;padding:8px 11px;margin-bottom:10px'; const c = document.getElementById('ra-dur-content'); c.insertBefore(nt, c.firstChild); }
+    const miss = [48, 72, 96].filter(k => !_raDurTop[k].length);
+    if (miss.length) {
+      const ann = (typeof raIsAnnualInput === 'function') && raIsAnnualInput();
+      nt.innerHTML = '<b>CH ' + miss.join(' / ') + ' jam tidak bisa dihitung.</b> ' + (ann ? 'Data yang dimasukkan hanya ±1 nilai per tahun (maksimum tahunan), sehingga tidak ada hari berurutan. ' : 'Tidak ada ' + (miss[0] / 24) + ' hari berurutan yang lengkap di data. ') + 'Durasi 48–96 jam butuh <b>data harian</b> (semua hari). Pada Modul 4 / mode beberapa stasiun, masukkan seri harian wilayah atau data harian tiap stasiun, bukan tabel maksimum tahunan.';
+      nt.style.display = 'block';
+    } else nt.style.display = 'none';
+  }
   if (!rows) rows = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px;font-size:12px">Data tidak cukup untuk dihitung</td></tr>';
   if (tbodyEl) tbodyEl.innerHTML = rows;
 
@@ -9887,14 +9972,14 @@ function raDurRasioCalc() {
     rows += `<tr style="${bgColor}">
       <td style="text-align:center;padding:6px 10px;font-size:11.5px;border:1px solid var(--border);font-weight:${dipakai?'700':'400'}">${i+1}</td>
       <td style="text-align:left;padding:6px 10px;font-size:11px;border:1px solid var(--border);color:var(--muted)">${tglStr}</td>
-      <td style="text-align:right;padding:6px 10px;font-size:11.5px;border:1px solid var(--border);font-family:var(--mono);color:#3598B0">${fmtID(numVal,1)}</td>
-      <td style="text-align:right;padding:6px 10px;font-size:11.5px;border:1px solid var(--border);font-family:var(--mono);color:#16a085">${denVal !== null ? fmtID(denVal,1) : '<span style="color:var(--muted)">—</span>'}</td>
+      <td style="text-align:right;padding:6px 10px;font-size:11.5px;border:1px solid var(--border);font-family:var(--mono);color:#3598B0">${fmtID(numVal,raDurDec)}</td>
+      <td style="text-align:right;padding:6px 10px;font-size:11.5px;border:1px solid var(--border);font-family:var(--mono);color:#16a085">${denVal !== null ? fmtID(denVal,raDurDec) : '<span style="color:var(--muted)">—</span>'}</td>
       <td style="text-align:right;padding:6px 10px;font-size:12.5px;border:1px solid var(--border);font-family:var(--mono);color:#e67e22;font-weight:${dipakai?'700':'400'}">${rasioStr}</td>
       <td style="text-align:center;padding:6px 10px;font-size:13px;border:1px solid var(--border)">${dipakaiMark}</td>
     </tr>`;
 
     if (dipakai && rasio !== null) {
-      rasioCalcStr += `  Baris ${i+1}: Rasio = ${fmtID(numVal,1)} ÷ ${denVal !== null ? fmtID(denVal,1) : '?'} = ${rasioStr}\n`;
+      rasioCalcStr += `  Baris ${i+1}: Rasio = ${fmtID(numVal,raDurDec)} ÷ ${denVal !== null ? fmtID(denVal,raDurDec) : '?'} = ${rasioStr}\n`;
     }
   });
 
@@ -11361,6 +11446,7 @@ function raSetInputMode(m) {
   if (a) a.classList.toggle('active', raInputMode === 'single');
   if (b) b.classList.toggle('active', raInputMode === 'multi');
   { const st1 = document.getElementById('ra-step-1'); if (st1) st1.classList.toggle('ra-ms-on', raInputMode === 'multi'); }
+  { const adv = document.getElementById('ra-adv'); if (adv && raInputMode === 'multi') adv.open = true; }
   if (raInputMode === 'multi') raMsRender();
 }
 function raMsSetMethod(m) { raMsMethod = (m === 'thi' || m === 'iso') ? m : 'alg'; raMsRender(); if (typeof rmWilRender === 'function' && document.getElementById('rm-p4')) { try { rmTabsOn('rm-p4-tabs', 'k', raMsMethod); } catch (e) {} } }
@@ -11401,8 +11487,8 @@ function raMsRender() {
     <div class="ra-ms-r" style="grid-template-columns:${cols}">
       <span class="ra-ms-n">${i + 1}</span>
       <input type="text" value="${_raEsc(st.name)}" oninput="raMsSet(${i},'name',this.value)" placeholder="Nama stasiun" style="font-weight:700">
-      ${thi ? `<input type="text" inputmode="decimal" value="${_raEsc(st.area)}" oninput="raMsSet(${i},'area',this.value)" placeholder="mis. 150">
-      <select onchange="raMsSet(${i},'unit',this.value)">${Object.keys(RA_AREA_UNITS).map(u => `<option value="${u}"${st.unit === u ? ' selected' : ''}>${RA_AREA_UNITS[u].l}</option>`).join('')}</select>
+      ${thi ? `<input type="text" inputmode="decimal" value="${_raEsc(st.area)}" oninput="raMsSet(${i},'area',this.value)" placeholder="${RM.w.yrOn ? 'per tahun' : 'mis. 150'}"${RM.w.yrOn ? ' disabled' : ''}>
+      <select onchange="raMsSet(${i},'unit',this.value)"${RM.w.yrOn ? ' disabled' : ''}>${Object.keys(RA_AREA_UNITS).map(u => `<option value="${u}"${st.unit === u ? ' selected' : ''}>${RA_AREA_UNITS[u].l}</option>`).join('')}</select>
       <span class="ra-ms-coef" data-coef="${i}"></span>` : ''}
       <span class="ra-ms-info" data-info="${i}"></span>
       <span style="display:flex;gap:4px;justify-content:flex-end">
@@ -11430,10 +11516,10 @@ function raMsRefreshInfo() {
       }
     }
     const c = document.querySelector('[data-coef="' + i + '"]');
-    if (c) { const a = _raAreaKm2(st); c.textContent = (thi && tot > 0 && a > 0) ? 'Koef. = ' + fN(a / tot, 4) + '  (' + fN(a, 2) + ' km²)' : ''; }
+    if (c) { const a = _raAreaKm2(st); c.textContent = (thi && RM.w.yrOn) ? 'per tahun ↓' : (thi && tot > 0 && a > 0) ? 'Koef. = ' + fN(a / tot, 4) + '  (' + fN(a, 2) + ' km²)' : ''; }
   });
   const te = document.getElementById('ra-ms-total');
-  if (te) te.innerHTML = thi ? (tot > 0 ? '<b>Luas total = ' + fN(tot, 2) + ' km²</b> · Σ koefisien = ' + fN(raStations.reduce((a, st) => a + _raAreaKm2(st) / tot, 0), 4) : 'Luas total belum diisi') : '';
+  if (te) te.innerHTML = (thi && RM.w.yrOn) ? 'Luas pengaruh dihitung <b>per tahun</b> — lihat kartu “Rekap per tahun” (Modul 4).' : thi ? (tot > 0 ? '<b>Luas total = ' + fN(tot, 2) + ' km²</b> · Σ koefisien = ' + fN(raStations.reduce((a, st) => a + _raAreaKm2(st) / tot, 0), 4) : 'Luas total belum diisi') : '';
 }
 
 /* Hitung deret harian gabungan. Return { results, skipped, ignored, info } atau { error } */
@@ -11452,7 +11538,9 @@ function raMultiBuild() {
   if (used.length < 2) return { error: 'Mode Multiple Station butuh data valid minimal di 2 stasiun.' };
   const w = used.map(u => 1);
   if (raMsMethod === 'iso') { const iw = (typeof rmIsoWeightsFor === 'function') ? rmIsoWeightsFor(used) : { error: 'Modul isohyet belum siap' }; if (iw.error) return { error: iw.error }; iw.w.forEach((x, k) => { w[k] = x; }); }
-  if (thi) {
+  const YR = (thi && RM.w.yrOn && typeof rmYrAll === 'function') ? rmYrAll() : null;
+  if (YR && YR.err) return { error: YR.err };
+  if (thi && !YR) {
     for (let k = 0; k < used.length; k++) {
       const a = _raAreaKm2(used[k].st);
       if (!(a > 0)) return { error: 'Isi luas pengaruh (> 0) untuk "' + used[k].name + '" — dibutuhkan metode Thiessen.' };
@@ -11462,20 +11550,25 @@ function raMultiBuild() {
   const dates = new Map();
   used.forEach(u => u.map.forEach((r, k) => { if (!dates.has(k)) dates.set(k, r.date); }));
   const keys = Array.from(dates.keys()).sort((a, b) => a - b);
-  const results = [], detail = []; let partial = 0, dropped = 0;
+  const results = [], detail = []; let partial = 0, dropped = 0, noW = 0;
   keys.forEach(k => {
+    const wd = YR ? used.map(u => (YR.byYear[Math.floor(k / 10000)] || {})[u.i] || 0) : w, nAct = YR ? wd.filter(x => x > 0).length : used.length;
     let sw = 0, sv = 0, n = 0;
-    used.forEach((u, j) => { const r = u.map.get(k); if (r) { sw += w[j]; sv += w[j] * r.value; n++; } });
-    if (n < used.length) { if (raMsMissing === 'strict') { dropped++; return; } partial++; }
+    used.forEach((u, j) => { const r = u.map.get(k); if (r && wd[j] > 0) { sw += wd[j]; sv += wd[j] * r.value; n++; } });
+    if (!(sw > 0)) { noW++; return; }
+    if (n < nAct) { if (raMsMissing === 'strict') { dropped++; return; } partial++; }
     const v = Math.round(sv / sw * 100) / 100;
     results.push({ date: dates.get(k), value: v });
     const pv = used.map(u => { const r = u.map.get(k); return r ? r.value : null; });
-    detail.push({ date: dates.get(k), p: pv, c: pv.map((x, j) => x == null ? null : x * w[j] / sw), v, partial: n < used.length });
+    detail.push({ date: dates.get(k), p: pv, c: pv.map((x, j) => (x == null || !(wd[j] > 0)) ? null : x * wd[j] / sw), v, partial: n < nAct });
   });
-  if (!results.length) return { error: 'Tidak ada tanggal yang cocok antar stasiun. Periksa periode data tiap stasiun.' };
+  if (!results.length) return { error: YR ? 'Tidak ada tanggal yang punya stasiun aktif. Periksa luas per tahun atau batas minimal hari data.' : 'Tidak ada tanggal yang cocok antar stasiun. Periksa periode data tiap stasiun.' };
   const sumW = w.reduce((a, b) => a + b, 0);
   const info = 'gabungan ' + used.length + ' stasiun (' + (raMsMethod === 'iso' ? 'Isohyet' : thi ? 'Thiessen' : 'Aritmatik') + ')' + (partial ? ' · ' + partial + ' tanggal tak lengkap (bobot disesuaikan)' : '') + (dropped ? ' · ' + dropped + ' tanggal dilewati' : '');
-  return { results, skipped, ignored, info, used, detail, weights: w.map(x => x / sumW), thi: thi || raMsMethod === 'iso', iso: raMsMethod === 'iso' };
+  let wByYear = null;
+  if (YR) { wByYear = {}; YR.years.forEach(y => { const m = YR.byYear[y] || {}, t = Object.values(m).reduce((a, b) => a + b, 0); wByYear[y] = used.map(u => t > 0 && m[u.i] > 0 ? m[u.i] / t : null); }); }
+  const info2 = info + (YR ? ' · luas pengaruh dihitung per tahun' + (noW ? ' · ' + noW + ' tanggal tanpa stasiun aktif dilewati' : '') : '');
+  return { results, skipped, ignored, info: info2, used, detail, weights: YR ? null : w.map(x => x / sumW), yearly: !!YR, wByYear, thi: thi || raMsMethod === 'iso', iso: raMsMethod === 'iso' };
 }
 
 /* Tabel hasil per tanggal (Pi × Wi → CH wilayah) + rekap bulanan */
@@ -11489,7 +11582,8 @@ function raMsDrawTable() {
   const rows = mb.detail.filter(d => _raMsYear === 'all' || String(d.date.getFullYear()) === String(_raMsYear));
   const f = v => v == null ? '–' : fN(v, 2);
   let h = `<table class="ra-ms-t"><thead><tr><th style="min-width:92px">Tanggal</th>${names.map(n => `<th>${thi ? 'Kontribusi ' + n + '<br>(Pi × Wi) mm' : n + '<br>(Pi) mm'}</th>`).join('')}<th>${mb.iso ? 'CH Wilayah<br>Isohyet (mm)' : thi ? 'CH Wilayah<br>Thiessen (mm)' : 'CH Rata-rata<br>Aritmatik (mm)'}</th></tr>`;
-  h += `<tr class="wi"><th>${thi ? 'Wi (koefisien)' : 'Wi = 1 ÷ n'}</th>${mb.weights.map(x => `<th>${fN(x, 4)}</th>`).join('')}<th>Σ = ${fN(mb.weights.reduce((a, b) => a + b, 0), 4)}</th></tr></thead><tbody>`;
+  const wts = mb.yearly ? (_raMsYear !== 'all' ? mb.wByYear[_raMsYear] : null) : mb.weights;
+  h += wts ? `<tr class="wi"><th>${thi ? 'Wi (koefisien)' + (mb.yearly ? ' ' + _raMsYear : '') : 'Wi = 1 ÷ n'}</th>${wts.map(x => `<th>${x == null ? '–' : fN(x, 4)}</th>`).join('')}<th>Σ = ${fN(wts.reduce((a, b) => a + (b || 0), 0), 4)}</th></tr></thead><tbody>` : `<tr class="wi"><th colspan="${names.length + 2}" style="text-align:left">Wi berubah tiap tahun — pilih satu tahun di atas untuk melihat koefisiennya (lihat juga “Rekap per tahun”).</th></tr></thead><tbody>`;
   h += rows.map(d => `<tr><td>${_raDt(d.date)}</td>${(thi ? d.c : d.p).map(x => `<td>${f(x)}</td>`).join('')}<td class="res">${fN(d.v, 2)}</td></tr>`).join('');
   h += '</tbody></table>';
   el.innerHTML = h;
@@ -11500,7 +11594,7 @@ function raMsDownloadCSV() {
   const thi = mb.thi, q = v => String(v).replace(/;/g, ',');
   const f = v => v == null ? '' : String(Math.round(v * 10000) / 10000).replace('.', ',');
   const lines = [['Tanggal'].concat(mb.used.map(u => q(u.name) + (thi ? ' (Pi x Wi) mm' : ' (Pi) mm')), [mb.iso ? 'CH Wilayah Isohyet (mm)' : thi ? 'CH Wilayah Thiessen (mm)' : 'CH Rata-rata Aritmatik (mm)']).join(';')];
-  lines.push(['Wi'].concat(mb.weights.map(x => f(x)), ['']).join(';'));
+  if (mb.weights) lines.push(['Wi'].concat(mb.weights.map(x => f(x)), ['']).join(';'));
   mb.detail.forEach(d => lines.push([_raDt(d.date)].concat((thi ? d.c : d.p).map(f), [f(d.v)]).join(';')));
   const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'CH_Gabungan_' + (mb.iso ? 'Isohyet' : thi ? 'Thiessen' : 'Aritmatik') + '.csv';
@@ -11523,8 +11617,9 @@ function raMsRenderPreview(mb) {
   const common = Object.keys(mons[0]).filter(k => mons.every(o => o[k] != null)).sort()[0];
   if (common) {
     const yy = +common.slice(0, 4), mm = +common.slice(4) - 1, vals = mons.map(o => o[common]), f2 = v => fN(v, 2);
+    const WW = mb.yearly ? ((mb.wByYear || {})[yy] || []) : mb.weights;
     ex = mb.thi
-      ? `${RA_BLN[mm]} ${yy} = ${vals.map((v, j) => `(${f2(v)} × ${fN(mb.weights[j], 2)})`).join(' + ')} = <b>${f2(vals.reduce((a, v, j) => a + v * mb.weights[j], 0))}</b>`
+      ? `${RA_BLN[mm]} ${yy} = ${vals.map((v, j) => `(${f2(v)} × ${fN(WW[j] || 0, 2)})`).join(' + ')} = <b>${f2(vals.reduce((a, v, j) => a + v * (WW[j] || 0), 0))}</b>`
       : `${RA_BLN[mm]} ${yy} = (${vals.map(f2).join(' + ')}) ÷ ${vals.length} = <b>${f2(vals.reduce((a, v) => a + v, 0) / vals.length)}</b>`;
   }
   el.innerHTML = `<div style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -11568,12 +11663,12 @@ function raMsClearAll() {
   raMsRender(); raMsRenderPreview(null);
 }
 function raMsExport() {
-  return { mode: raInputMode, method: raMsMethod, missing: raMsMissing, stations: raStations.map(st => ({ name: st.name, text: st.text, area: st.area, unit: st.unit, x: st.x || '', y: st.y || '' })), rm: (typeof rmExport === 'function') ? rmExport() : null };
+  return { mode: raInputMode, method: raMsMethod, missing: raMsMissing, stations: raStations.map(st => ({ name: st.name, text: st.text, area: st.area, unit: st.unit, x: st.x || '', y: st.y || '', areaY: st.areaY || null })), rm: (typeof rmExport === 'function') ? rmExport() : null };
 }
 function raMsImport(o) {
   if (!o || typeof o !== 'object') return;
   if (Array.isArray(o.stations) && o.stations.length) raStations = o.stations.map((st, i) => ({ name: st.name || ('Stasiun ' + (i + 1)), text: st.text || '', area: st.area || '', unit: RA_AREA_UNITS[st.unit] ? st.unit : 'km2', _open: !String(st.text || '').trim() }));
-  if (Array.isArray(o.stations)) o.stations.forEach((st, i) => { if (raStations[i]) { raStations[i].x = st.x || ''; raStations[i].y = st.y || ''; } }); if (o.rm && typeof rmImport === 'function') rmImport(o.rm);
+  if (Array.isArray(o.stations)) o.stations.forEach((st, i) => { if (raStations[i]) { raStations[i].x = st.x || ''; raStations[i].y = st.y || ''; if (st.areaY) raStations[i].areaY = st.areaY; } }); if (o.rm && typeof rmImport === 'function') rmImport(o.rm);
   raMsMethod = (o.method === 'thi' || o.method === 'iso') ? o.method : 'alg'; raMsMissing = o.missing === 'strict' ? 'strict' : 'renorm';
   raSetInputMode(o.mode === 'multi' ? 'multi' : 'single'); raMsRender();
 }
@@ -38610,7 +38705,7 @@ const RM = {
   mod: 1,
   e: { A: '', L: '', H: '', S: '', F: '', aM: '0,52', src: 'ra', dist: '', T: '25', man: {}, method: 'hasper', catch: '' },
   h: { A: '', L: '', Lc: '', Tr: '1', Ct: '1', n: '0,3', Cp: '0,69', aN: '2', nkTr: 'sni', src: 'ra', dist: '', T: '25', R: '', pe: '', pat: 'psa', td: '6', loss: 'c', lp: '0,7', Q0: '0', k: '1', arf: false, uhv: 'dim', method: 'scs', catch: '' },
-  w: { crs: 'xy', val: 'amax', date: '', bnd: '', int: '', man: {} },
+  w: { crs: 'xy', val: 'amax', date: '', bnd: '', int: '', man: {}, yrOn: false, yrSrc: 'auto', yrMin: '30', yrView: 'coef', year: '' },
   m: { method: 'nr', tg: '0', yr: 'all', N: {}, d: {}, use: {} },
   _ch: {}, _t: {}
 };
@@ -39214,9 +39309,9 @@ function rmKeyDate(k) { return new Date(Math.floor(k / 10000), Math.floor(k / 10
 function rmDateKey(d) { return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
 function rmFmtKey(k) { return String(k % 100).padStart(2, '0') + '/' + String(Math.floor(k / 100) % 100).padStart(2, '0') + '/' + Math.floor(k / 10000); }
 
-function rmWilPts() {
-  const geo = RM.w.crs === 'geo';
-  const raw = raStations.map((s, i) => ({ i, name: String(s.name || '').trim() || ('Stasiun ' + (i + 1)), X: rmNum(s.x), Y: rmNum(s.y) }));
+function rmWilPts(view) {
+  const geo = RM.w.crs === 'geo', vset = view ? rmYrViewSet() : null;
+  const raw = raStations.map((s, i) => ({ i, name: String(s.name || '').trim() || ('Stasiun ' + (i + 1)), X: rmNum(s.x), Y: rmNum(s.y), act: vset ? vset.has(i) : true }));
   const ok = raw.filter(p => isFinite(p.X) && isFinite(p.Y));
   let lat0 = 0; if (geo && ok.length) lat0 = ok.reduce((a, p) => a + p.Y, 0) / ok.length;
   const lon0 = geo && ok.length ? ok.reduce((a, p) => a + p.X, 0) / ok.length : 0;
@@ -39257,10 +39352,7 @@ function rmClipHalf(poly, a, b, c) {   // simpan sisi a·x + b·y ≤ c
 }
 /* Geometri + raster (cache) */
 let _rmGeo = null;
-function rmWilGeo() {
-  const W = rmWilPts(), pts = W.pts.filter(p => isFinite(p.x));
-  const key = JSON.stringify([RM.w.crs, RM.w.bnd, pts.map(p => [p.i, p.x, p.y])]);
-  if (_rmGeo && _rmGeo.key === key) return _rmGeo;
+function rmWilBnd(W, pts) {
   let bnd = rmParseBnd(RM.w.bnd, W.prj, W.geo), auto = false;
   if (!bnd && pts.length >= 2) {
     auto = true;
@@ -39270,6 +39362,13 @@ function rmWilGeo() {
     const cx = h.reduce((a, q) => a + q[0], 0) / h.length, cy = h.reduce((a, q) => a + q[1], 0) / h.length;
     bnd = h.map(q => [cx + (q[0] - cx) * 1.15, cy + (q[1] - cy) * 1.15]);
   }
+  return { bnd, auto };
+}
+function rmWilGeo(view) {
+  const W = rmWilPts(view), all = W.pts.filter(p => isFinite(p.x)), pts = all.filter(p => p.act !== false);
+  const key = JSON.stringify([RM.w.crs, RM.w.bnd, pts.map(p => [p.i, p.x, p.y])]);
+  if (_rmGeo && _rmGeo.key === key) return _rmGeo;
+  const B = rmWilBnd(W, all); let bnd = B.bnd, auto = B.auto;
   const G = { key, pts, bnd, auto, ok: !!bnd && pts.length >= 1 };
   if (G.ok) {
     const xs = bnd.map(q => q[0]).concat(pts.map(p => p.x)), ys = bnd.map(q => q[1]).concat(pts.map(p => p.y));
@@ -39300,14 +39399,16 @@ function rmWilGeo() {
   _rmGeo = G; return G;
 }
 function rmWilValues() {
-  const v = RM.w.val, out = [];
+  const v = RM.w.val, out = [], vy = +RM.w.year || 0, vset = rmYrViewSet();
   raStations.forEach((st, i) => {
     let x = NaN;
+    if (vset && !vset.has(i)) { out.push(NaN); return; }
     if (v === 'man') x = rmNum(RM.w.man[i]);
     else {
       const p = rmStParse(i);
       if (p && p.n) {
-        if (v === 'max') { let m = -Infinity; p.map.forEach(z => { if (z > m) m = z; }); x = m; }
+        if (vy && (v === 'max' || v === 'amax')) { let m = -Infinity; p.map.forEach((z, k) => { if (Math.floor(k / 10000) === vy && z > m) m = z; }); x = isFinite(m) ? m : NaN; }
+        else if (v === 'max') { let m = -Infinity; p.map.forEach(z => { if (z > m) m = z; }); x = m; }
         else if (v === 'date') { const d = RM.w.date ? RM.w.date.split('-') : null; if (d) { const z = p.map.get(+d[0] * 10000 + +d[1] * 100 + +d[2]); x = z == null ? NaN : z; } }
         else { const ym = {}; p.map.forEach((z, k) => { const y = Math.floor(k / 10000); if (ym[y] === undefined || z > ym[y]) ym[y] = z; }); const a = Object.values(ym); x = a.length ? a.reduce((s, q) => s + q, 0) / a.length : NaN; }
       }
@@ -39339,6 +39440,353 @@ function rmWilApplyThiessen() {
   rmWilRender();
   if (typeof showToast === 'function') showToast('Luas pengaruh Thiessen dari peta dipakai untuk deret harian', 'success');
 }
+/* ═══ MODUL 4 — ISI OTOMATIS DENGAN AI ═══
+   Prompt → AI membaca file (Excel/PDF/gambar) → hasil ditempel di sini → mengisi stasiun,
+   data hujan harian, koordinat, luas pengaruh, dan batas DAS sekaligus.
+   Format hasil: SISTEM=xy|geo · [STASIUN] · [HUJAN] (tabel lebar) · [BATAS_DAS] */
+function rmAiBuildPrompt() {
+  const note = ((rmEl('rm-ai-note') || {}).value || '').trim();
+  const t = [
+'PERAN: Kamu analis data hidrologi yang teliti. Terlampir file saya — bisa Excel (banyak sheet), CSV, PDF, foto/screenshot tabel, atau laporan — berisi data curah hujan HARIAN dari satu atau beberapa stasiun hujan, dan mungkin juga koordinat stasiun, luas pengaruh (Thiessen), atau titik batas DAS. Tugasmu: membaca SEMUA yang relevan di file itu, lalu menyusunnya menjadi SATU teks baku untuk aplikasi Hydrosan (modul Hujan Rata-rata Wilayah).',
+'',
+'LANGKAH 1 — PETAKAN FILE (lakukan dulu, jangan langsung menulis hasil):',
+'a. Daftar semua sheet/halaman/gambar. Tentukan stasiun apa saja yang ada (tulis nama PERSIS seperti di file) dan bagian mana yang berisi data HARIAN. Abaikan rekap/ringkasan/grafik/jumlah bulanan atau tahunan agar tidak terhitung dua kali.',
+'b. Kenali polanya: kolom tanggal + CH; matriks tanggal 1–31 × bulan; satu sheet per stasiun / per bulan / per tahun; beberapa stasiun berdampingan dalam satu tabel. Ambil tahun/bulan dari kolom tanggal, judul tabel, nama sheet, atau header (judul yang digabung berlaku untuk seluruh blok di bawahnya).',
+'c. Cari KOORDINAT tiap stasiun (tabel koordinat, kop laporan, lampiran), LUAS PENGARUH tiap stasiun bila ada (Thiessen), dan daftar titik BATAS DAS bila ada.',
+'d. Tulis di luar kotak kode satu paragraf pendek tentang pola yang kamu temukan.',
+'',
+'LANGKAH 2 — FORMAT KELUARAN (wajib, persis). Tulis seluruhnya di DALAM SATU code block teks polos, tanpa komentar di dalamnya:',
+'',
+'SISTEM=xy',
+'[STASIUN]',
+'Nama;Luas_km2;X;Y',
+'Stasiun A;150;452300;9876400',
+'Stasiun B;55;471800;9884900',
+'[HUJAN]',
+'Tanggal;Stasiun A;Stasiun B',
+'01/01/2020;0;3.5',
+'02/01/2020;12.5;',
+'[BATAS_DAS]',
+'X;Y',
+'446000;9868000',
+'455000;9858500',
+'[LUAS_TAHUN]',
+'Stasiun;2013;2014;2015',
+'Stasiun A;15.1;15.1;6.4',
+'Stasiun B;;;8.7',
+'',
+'ATURAN FORMAT:',
+'1. Pemisah kolom adalah titik koma (;). Desimal pakai TITIK, tanpa pemisah ribuan, tanpa satuan.',
+'2. SISTEM=xy bila koordinat berupa meter (UTM atau lokal): kolom X = easting, Y = northing. SISTEM=geo bila berupa derajat: header menjadi "Nama;Luas_km2;Lintang;Bujur" dan "[BATAS_DAS]" berisi "Lintang;Bujur" — desimal, Selatan/Barat bernilai negatif (ubah dari derajat-menit-detik bila perlu).',
+'3. Nama stasiun di [STASIUN] dan di header [HUJAN] HARUS persis sama.',
+'4. Luas_km2 = luas pengaruh stasiun dalam km² (ubah dari ha/m² bila perlu); kosongkan bila file tidak memuatnya.',
+'5. Koordinat, luas, dan batas DAS HANYA boleh dari angka yang tertulis di file. JANGAN menebak, mengambil dari ingatan, atau memperkirakan dari gambar peta. Yang tidak ada: kosongkan selnya (atau hilangkan bagiannya) dan beri tahu saya di ringkasan.',
+'6. [BATAS_DAS]: titik berurutan mengelilingi batas; jangan mengulang titik pertama di akhir. Hilangkan bagian ini bila file tidak memuat titik batas.',
+'7. [HUJAN]: satu baris per tanggal, format DD/MM/YYYY, urut dari paling lama ke paling baru, satu kolom per stasiun. Gabungkan semua sheet/blok/tahun. Sertakan tanggal yang punya data di minimal satu stasiun.',
+'8. [LUAS_TAHUN] (opsional): jaringan stasiun sering berbeda tiap tahun (stasiun baru dipasang, lama dipensiunkan). Jika file memuat tabel luas pengaruh atau koefisien Thiessen PER TAHUN, salin ke bagian ini: satu baris per stasiun, satu kolom per tahun, sel KOSONG = stasiun tidak aktif pada tahun itu. Tulis luas dalam km² bila ada; bila file hanya memuat koefisien, salin koefisien apa adanya dan sebutkan di ringkasan (jangan dicampur dengan luas). Jangan menghitung sendiri; hilangkan bagian ini bila file tidak memuatnya. Pada [HUJAN], stasiun yang belum ada di suatu tahun cukup dikosongkan.',
+'',
+'ATURAN DATA HUJAN:',
+'- Hujan nol tetap ditulis 0 (data sah). Hari tanpa data (sel kosong, "-", "NA", "TTU", "TAD", 8888, 9999) → kosongkan SEL itu (jangan 0, jangan diinterpolasi). Bedakan tegas antara "0 mm" dan "tidak diukur".',
+'- Salin angka apa adanya; jangan membulatkan, menjumlah ulang, atau menebak angka yang tidak terbaca (foto/PDF scan) — tandai di ringkasan beserta lokasinya. "T"/trace → 0 dan sebutkan.',
+'- Abaikan baris/kolom JUMLAH, TOTAL, RERATA, MAKS, MIN, dan catatan. Tanggal yang tidak ada di kalender diabaikan; perhatikan tahun kabisat.',
+'- Satuan bukan mm → ubah ke mm. Data per jam → jumlahkan menjadi harian dan sebutkan aturannya. Data hanya per dekade/bulanan TIDAK boleh dipecah menjadi harian — beri tahu saya.',
+'- Tanggal ganda dengan nilai berbeda: laporkan, jangan pilih diam-diam. Satu stasiun yang punya dua alat (manual vs otomatis): tanyakan yang mana yang dipakai.',
+'',
+'LANGKAH 3 — PERIKSA DIRIMU SENDIRI sebelum menjawab:',
+'- Hitung jumlah hari per stasiun dan periodenya; tandai stasiun yang periodenya berbeda atau bulan yang tidak lengkap.',
+'- Cocokkan dengan total bulanan/tahunan di file bila ada, dan laporkan selisih yang berarti.',
+'- Tandai nilai janggal (negatif, di atas 300 mm, deretan angka sama) TANPA mengubahnya. Pastikan tidak ada sheet yang terlewat atau terhitung dua kali.',
+'',
+'CARA MENYAJIKAN HASIL (data bisa ribuan baris):',
+'A. Jika kamu bisa menjalankan kode / membuat file: proses SELURUH data dengan kode, simpan satu file teks bernama hujan_wilayah.txt berisi format di atas, lalu berikan sebagai unduhan. Di chat cukup tampilkan ringkasan dan 5 baris pertama tiap bagian.',
+'B. Hanya jika benar-benar tidak bisa membuat file: tulis di chat. [STASIUN] dan [BATAS_DAS] cukup di balasan pertama. Tiap balasan memuat satu code block yang diawali baris "[HUJAN]" dan "Tanggal;..." (header yang sama), lanjut ke tanggal berikutnya, dan diakhiri tulisan "LANJUT dari <tanggal berikutnya>" di luar kotak. Jangan memakai "..." atau ringkasan pengganti baris.',
+'',
+'SETELAH KOTAK KODE tulis ringkasan maksimal 8 baris: pola file yang dikenali; daftar stasiun (nama, periode, jumlah hari); koordinat/luas/batas DAS ditemukan atau tidak (dan di bagian file mana); sistem koordinat (zona UTM/datum bila ada); serta hal yang perlu saya periksa.'
+  ];
+  const wsrc = ((rmEl('rm-ai-wsrc') || {}).value) || 'file';
+  t.push('', wsrc === 'koord'
+    ? 'PILIHAN BOBOT: aplikasi akan menghitung luas pengaruh sendiri dari KOORDINAT stasiun. Jadi abaikan tabel luas/koefisien/bobot Thiessen di file: kosongkan kolom Luas_km2 dan JANGAN buat bagian [LUAS_TAHUN]. Fokus pada data hujan harian dan koordinat semua stasiun (termasuk yang tak punya data hujan sama sekali jangan dimasukkan).'
+    : 'PILIHAN BOBOT: jika file sudah memuat luas pengaruh / koefisien Thiessen per stasiun atau per tahun, SALIN apa adanya ke Luas_km2 dan/atau [LUAS_TAHUN] (jangan hitung ulang). Jika file tidak memuatnya, kosongkan dan sebutkan di ringkasan bahwa bobot tidak ditemukan.');
+  if (note) t.push('', 'CATATAN SAYA: ' + note);
+  const txt = t.join('\n'), ta = rmEl('rm-ai-prompt'); if (ta) ta.value = txt;
+  return txt;
+}
+function rmAiTogglePrompt() { const ta = rmEl('rm-ai-prompt'); if (!ta) return; rmAiBuildPrompt(); ta.style.display = ta.style.display === 'none' ? 'block' : 'none'; }
+function rmAiCopy() {
+  const txt = rmAiBuildPrompt(), ok = () => showToast('📋 Prompt disalin — tempel di AI bersama file Anda', 'success');
+  const fb = () => { const ta = rmEl('rm-ai-prompt'); if (!ta) return; const was = ta.style.display; ta.style.display = 'block'; ta.focus(); ta.select();
+    try { document.execCommand('copy'); ok(); } catch (e) { showToast('Salin manual: blok teks prompt lalu Ctrl+C', 'warn'); } if (was === 'none') ta.style.display = 'none'; };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, fb); else fb();
+}
+function rmAiStatus(html, cls) { const el = rmEl('rm-ai-status'); if (!el) return; el.className = 'rm-ai-st' + (cls ? ' ' + cls : ''); el.innerHTML = html || ''; }
+function rmAiLoadFiles(files) {
+  const list = Array.from(files || []).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })); if (!list.length) return;
+  Promise.all(list.map(f => f.text().catch(() => ''))).then(texts => {
+    const ta = rmEl('rm-ai-in'); if (!ta) return;
+    ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, '') + '\n' : '') + texts.join('\n');
+    rmAiApply();
+  });
+}
+/* Baca teks hasil AI → { crs, st:[{name,area,a,b}], rain:{kunci:{name,map}}, bnd:[[a,b]], skipped } */
+function rmAiParse(raw) {
+  const out = { crs: null, st: [], rain: {}, bnd: [], ly: [], skipped: 0 };
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  let sec = null, hdr = null, blk = null;
+  const num = v => { const s = String(v == null ? '' : v).replace(/\s*mm\b/i, '').trim(); return s ? rmNum(s) : NaN; };
+  const put = (name, key, val) => { const k = norm(name); if (!k) return; (out.rain[k] = out.rain[k] || { name: String(name).trim(), map: new Map() }).map.set(key, val); };
+  String(raw || '').replace(/[ ​﻿]/g, ' ').split(/\r?\n/).forEach(line => {
+    let ln = line.trim(); if (!ln || /^```/.test(ln) || /^[\s|:+\-=]+$/.test(ln)) return;
+    if (ln.indexOf('|') >= 0) ln = ln.replace(/^\||\|$/g, '').split('|').map(x => x.trim()).join('\t');
+    ln = ln.replace(/[`*]/g, '').trim(); if (!ln) return;
+    let m = ln.match(/^SISTEM\s*[=:]\s*(xy|geo)/i); if (m) { out.crs = m[1].toLowerCase(); return; }
+    m = ln.match(/^\[\s*(STASIUN|HUJAN|BATAS[_ ]?DAS|LUAS[_ ]?TAHUN)\s*(?:[:=]\s*([^\]]+))?\]/i);
+    if (m) { sec = /^B/i.test(m[1]) ? 'bnd' : /^L/i.test(m[1]) ? 'ly' : m[1].toLowerCase() === 'hujan' ? 'rain' : 'st'; blk = m[2] ? m[2].trim() : null; hdr = null; return; }
+    if (!sec && /^nama\b/i.test(ln) && /(luas|\bx\b|lintang)/i.test(ln)) sec = 'st';
+    if (!sec) return;
+    let c = ln.split(/[;\t]/).map(x => x.trim());
+    if (c.length < 2) c = ln.split(/\s{2,}/).map(x => x.trim());
+    if (sec === 'st') {
+      if (/^(nama|stasiun|name)\b/i.test(c[0]) && !isFinite(num(c[2]))) return;
+      if (c[0]) out.st.push({ name: c[0], area: num(c[1]), a: num(c[2]), b: num(c[3]) });
+    } else if (sec === 'ly') {
+      out.ly.push(c);
+    } else if (sec === 'bnd') {
+      const a = num(c[0]), b = num(c[1]); if (isFinite(a) && isFinite(b)) out.bnd.push([a, b]);
+    } else {
+      if (!hdr && !blk && /^(tanggal|tgl|date)/i.test(c[0])) { hdr = c.slice(1); return; }
+      const d = parseDate(c[0]); if (!d) { if (/^\d/.test(c[0])) out.skipped++; return; }
+      const key = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+      const take = (name, raw) => { const v = num(raw); if (isFinite(v) && v >= 0 && v < 8888) put(name, key, v); };
+      if (blk) take(blk, c[1]);
+      else if (hdr) hdr.forEach((nm, j) => { if (nm && c[1 + j] != null && c[1 + j] !== '') take(nm, c[1 + j]); });
+      else out.skipped++;
+    }
+  });
+  return out;
+}
+function rmAiApply() {
+  const ta = rmEl('rm-ai-in'), P = rmAiParse(ta ? ta.value : '');
+  const nRain = Object.keys(P.rain).length;
+  if (!P.st.length && !nRain && P.bnd.length < 3) { rmAiStatus('⚠ Tidak ada data yang dikenali. Pastikan hasil AI memuat bagian <b>[STASIUN]</b>, <b>[HUJAN]</b>, atau <b>[BATAS_DAS]</b>.', 'err'); return; }
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const isEmpty = s => !String(s.text || '').trim() && !String(s.area || '').trim() && !s.x && !s.y;
+  const warn = [];
+  // sistem koordinat
+  let crs = P.crs;
+  if (!crs) { const pts = P.st.filter(s => isFinite(s.a) && isFinite(s.b)); if (pts.length && pts.every(s => Math.abs(s.a) <= 90 && Math.abs(s.b) <= 180)) { crs = 'geo'; warn.push('Sistem koordinat tidak disebut — dikenali sebagai derajat (Lintang, Bujur).'); } }
+  if (crs) RM.w.crs = crs;
+  const geo = RM.w.crs === 'geo';
+  // daftar nama (urut: [STASIUN], lalu yang hanya ada di [HUJAN])
+  const names = []; P.st.forEach(s => { if (!names.some(n => norm(n) === norm(s.name))) names.push(s.name); });
+  Object.keys(P.rain).forEach(k => { if (!names.some(n => norm(n) === k)) names.push(P.rain[k].name); });
+  const lyHdr = r => r.slice(1).some(c => /^(19|20)\d{2}$/.test(String(c).trim()));
+  P.ly.forEach(r => { const nm = String(r[0] || '').trim(); if (nm && !lyHdr(r) && !/^(total|jumlah|luas total)/i.test(nm) && !names.some(n => norm(n) === norm(nm))) names.push(nm); });
+  let dropped = [];
+  if (P.st.length) {   // daftar [STASIUN] baru = rangkaian stasiun baru; stasiun lama yang tidak ada di daftar dilepas
+    dropped = raStations.filter(s => !isEmpty(s) && !names.some(n => norm(n) === norm(s.name))).map(s => s.name);
+    raStations = raStations.filter(s => names.some(n => norm(n) === norm(s.name)));
+    if (P.bnd.length < 3) RM.w.bnd = '';
+  } else if (names.length) raStations = raStations.filter(s => !isEmpty(s) || names.some(n => norm(n) === norm(s.name)));
+  const idx = {};
+  names.forEach(n => {
+    let i = raStations.findIndex(s => norm(s.name) === norm(n));
+    if (i < 0) { raStations.push({ name: n, text: '', area: '', unit: 'km2', _open: false }); i = raStations.length - 1; }
+    idx[norm(n)] = i;
+  });
+  while (raStations.length < 2) raStations.push({ name: 'Stasiun ' + String.fromCharCode(65 + raStations.length), text: '', area: '', unit: 'km2', _open: true });
+  // luas + koordinat
+  const AIK = (((rmEl('rm-ai-wsrc') || {}).value) || 'file') === 'koord';
+  let nCoord = 0, nArea = 0;
+  P.st.forEach(s => {
+    const st = raStations[idx[norm(s.name)]]; if (!st) return;
+    if (!AIK && isFinite(s.area) && s.area > 0) { st.area = rmIn2(s.area); st.unit = 'km2'; nArea++; }
+    if (isFinite(s.a) && isFinite(s.b)) { if (geo) { st.y = rmIn2(s.a); st.x = rmIn2(s.b); } else { st.x = rmIn2(s.a); st.y = rmIn2(s.b); } nCoord++; }
+  });
+  // luas pengaruh per tahun (jaringan stasiun berubah tiap tahun)
+  let nLy = 0;
+  if (AIK) { raStations.forEach(st => { st.areaY = null; st.area = ''; }); RM.w.yrOn = true; RM.w.yrSrc = 'auto'; _rmYrMemo = null; warn.push('Bobot dihitung dari koordinat (sesuai pilihan Anda); luas di file diabaikan.'); }
+  else if (P.ly.length) { const rr = rmYrImportRows(P.ly); if (rr.err) warn.push('[LUAS_TAHUN]: ' + rr.err); else nLy = rr.years; }
+  if (!AIK && !nArea && !nLy) { RM.w.yrOn = true; RM.w.yrSrc = 'auto'; _rmYrMemo = null; warn.push('File tidak memuat luas/bobot — bobot dihitung dari koordinat stasiun.'); }
+  // data hujan (gabung per tanggal; nilai baru menimpa)
+  let rows = 0, dates = null;
+  const pad = n => String(n).padStart(2, '0');
+  Object.keys(P.rain).forEach(k => {
+    const st = raStations[idx[k]]; if (!st) return;
+    const map = new Map();
+    if (String(st.text || '').trim()) parseInput(st.text).results.forEach(r => map.set(r.date.getFullYear() * 10000 + (r.date.getMonth() + 1) * 100 + r.date.getDate(), r.value));
+    P.rain[k].map.forEach((v, key) => map.set(key, v));
+    const keys = Array.from(map.keys()).sort((a, b) => a - b);
+    st.text = keys.map(key => pad(key % 100) + '/' + pad(Math.floor(key / 100) % 100) + '/' + Math.floor(key / 10000) + '\t' + map.get(key)).join('\n');
+    st._open = false; rows += P.rain[k].map.size;
+    if (keys.length) { const lo = keys[0], hi = keys[keys.length - 1]; dates = dates ? [Math.min(dates[0], lo), Math.max(dates[1], hi)] : [lo, hi]; }
+  });
+  // batas DAS
+  let nB = 0;
+  if (P.bnd.length >= 3) { RM.w.bnd = P.bnd.map(p => p[0] + ' ' + p[1]).join('\n'); nB = P.bnd.length; }
+  else if (P.bnd.length) warn.push('Batas DAS hanya ' + P.bnd.length + ' titik (minimal 3) — diabaikan.');
+  if (P.skipped) warn.push(P.skipped + ' baris tanggal tidak terbaca dan dilewati.');
+  if (dropped.length) warn.push('Stasiun lama yang tidak ada di daftar baru dihapus: ' + dropped.join(', ') + '.');
+  const noCoord = raStations.filter(s => !(isFinite(rmNum(s.x)) && isFinite(rmNum(s.y)))).map(s => s.name);
+  if (nCoord && noCoord.length) warn.push('Belum ada koordinat: ' + noCoord.join(', ') + '.');
+  if (P.st.length && nRain) { const lost = P.st.filter(s => !P.rain[norm(s.name)]).map(s => s.name); if (lost.length) warn.push('Tidak ada data hujan untuk: ' + lost.join(', ') + ' (cek kesamaan nama dengan header [HUJAN]).'); }
+  if (typeof raSetInputMode === 'function') raSetInputMode('multi');
+  raMsRender(); rmWilRefresh();
+  const fd = key => pad(key % 100) + '/' + pad(Math.floor(key / 100) % 100) + '/' + Math.floor(key / 10000);
+  const parts = [];
+  if (names.length) parts.push('<b>' + names.length + '</b> stasiun');
+  if (rows) parts.push('<b>' + rows.toLocaleString('id-ID') + '</b> data hujan' + (dates ? ' (' + fd(dates[0]) + ' – ' + fd(dates[1]) + ')' : ''));
+  if (nCoord) parts.push('koordinat <b>' + nCoord + '</b> stasiun');
+  if (nArea) parts.push('luas pengaruh <b>' + nArea + '</b> stasiun');
+  if (nLy) parts.push('luas per tahun <b>' + nLy + '</b> tahun');
+  if (nB) parts.push('batas DAS <b>' + nB + '</b> titik');
+  rmAiStatus('✓ Diterapkan: ' + parts.join(' · ') + '.' + warn.map(w => '<span class="w">⚠ ' + rmEsc(w) + '</span>').join(''), 'ok');
+  showToast('✓ Hasil AI diterapkan', 'success');
+}
+
+/* ═══ MODUL 4 — LUAS PENGARUH & HASIL PER TAHUN ═══
+   Jaringan stasiun bisa berbeda tiap tahun. Stasiun "aktif" pada tahun Y bila punya data ≥ N hari
+   (atau, pada mode tabel, bila luasnya diisi). Luas Thiessen dihitung ulang per tahun dari stasiun aktif. */
+function rmYrCount(i) {
+  const p = rmStParse(i); if (!p) return {};
+  if (!p._y) { const o = {}; p.map.forEach((v, k) => { const y = Math.floor(k / 10000); o[y] = (o[y] || 0) + 1; }); p._y = o; }
+  return p._y;
+}
+function rmYrYears() {
+  const s = new Set();
+  raStations.forEach((st, i) => { Object.keys(rmYrCount(i)).forEach(y => s.add(+y)); if (st.areaY) Object.keys(st.areaY).forEach(y => { if (rmNum(st.areaY[y]) > 0) s.add(+y); }); });
+  return Array.from(s).sort((a, b) => a - b);
+}
+function rmYrManual() { return !!(RM.w.yrOn && RM.w.yrSrc === 'man'); }
+function rmYrIsAct(i, y) {
+  const st = raStations[i]; if (!st) return false;
+  if (rmYrManual()) return !!(st.areaY && rmNum(st.areaY[y]) > 0);
+  return (rmYrCount(i)[y] || 0) >= Math.max(1, rmNum(RM.w.yrMin) || 1);
+}
+function rmYrViewSet() { const y = +RM.w.year; if (!y) return null; const s = new Set(); raStations.forEach((st, i) => { if (rmYrIsAct(i, y)) s.add(i); }); return s; }
+/* Luas Thiessen (km²) tiap titik untuk himpunan stasiun bagian; raster sel-dalam-poligon dipakai ulang */
+let _rmYrCells = null;
+function rmYrCells(bnd) {
+  const key = JSON.stringify(bnd); if (_rmYrCells && _rmYrCells.key === key) return _rmYrCells;
+  const xs = bnd.map(q => q[0]), ys = bnd.map(q => q[1]), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+  const w = Math.max(x1 - x0, 1e-6), h = Math.max(y1 - y0, 1e-6), nx = Math.max(20, Math.round(Math.sqrt(30000 * w / h))), ny = Math.max(20, Math.round(30000 / nx)), dx = w / nx, dy = h / ny;
+  const c = []; for (let r = 0; r < ny; r++) for (let q = 0; q < nx; q++) { const x = x0 + (q + 0.5) * dx, y = y0 + (r + 0.5) * dy; if (rmInPoly(x, y, bnd)) c.push(x, y); }
+  _rmYrCells = { key, c, area: rmPolyArea(bnd) }; return _rmYrCells;
+}
+function rmThiSubset(pts, bnd) {
+  const R = rmYrCells(bnd), n = pts.length, a = new Array(n).fill(0), cnt = R.c.length / 2;
+  if (!n) return a; if (n === 1) return [R.area];
+  for (let k = 0; k < R.c.length; k += 2) { let best = 0, bd = Infinity; for (let j = 0; j < n; j++) { const d = (R.c[k] - pts[j].x) ** 2 + (R.c[k + 1] - pts[j].y) ** 2; if (d < bd) { bd = d; best = j; } } a[best]++; }
+  const sc = cnt ? R.area / cnt : 0; return a.map(v => v * sc);
+}
+/* { years, byYear:{tahun:{indeksStasiun: luas}}, err } — memo */
+let _rmYrMemo = null;
+function rmYrAll() {
+  const w = RM.w, years = rmYrYears(), man = w.yrSrc === 'man', W = rmWilPts(false);
+  const act = years.map(y => raStations.map((s, i) => rmYrIsAct(i, y) ? 1 : 0).join(''));
+  const key = JSON.stringify([w.yrSrc, w.yrMin, w.crs, w.bnd, years, act, raStations.map(s => [s.x, s.y, man ? s.areaY || null : 0])]);
+  if (_rmYrMemo && _rmYrMemo.key === key) return _rmYrMemo.v;
+  const out = { years, byYear: {}, err: '' };
+  if (man) {
+    years.forEach(y => { const m = {}; raStations.forEach((st, i) => { const a = st.areaY ? rmNum(st.areaY[y]) : NaN; if (a > 0) m[i] = a; }); out.byYear[y] = m; });
+  } else {
+    const all = W.pts.filter(p => isFinite(p.x));
+    const bnd = all.length ? rmWilBnd(W, all).bnd : null;
+    if (!bnd) out.err = 'Isi koordinat stasiun (Modul 4 → Koordinat stasiun & batas DAS) agar luas Thiessen per tahun dapat dihitung.';
+    else for (const y of years) {
+      const idx = raStations.map((s, i) => i).filter(i => rmYrIsAct(i, y)), miss = idx.filter(i => !isFinite(W.pts[i].x));
+      if (miss.length) { out.err = 'Koordinat belum lengkap untuk ' + miss.map(i => raStations[i].name || ('Stasiun ' + (i + 1))).join(', ') + ' (aktif pada ' + y + ').'; break; }
+      const A = rmThiSubset(idx.map(i => W.pts[i]), bnd), m = {}; idx.forEach((i, j) => { m[i] = A[j]; }); out.byYear[y] = m;
+    }
+  }
+  _rmYrMemo = { key, v: out }; return out;
+}
+function rmYrToggle(on) {
+  RM.w.yrOn = !!on; _rmYrMemo = null;
+  if (on && typeof raMsMethod !== 'undefined' && raMsMethod !== 'thi') raMsSetMethod('thi');
+  raMsRender(); rmWilRender();
+}
+function rmYrSet(k, v) { RM.w[k] = v; _rmYrMemo = null; clearTimeout(RM._t.yr); RM._t.yr = setTimeout(() => { if (k === 'yrSrc' || k === 'yrView') raMsRender(); rmWilRender(); }, k === 'yrMin' ? 400 : 0); }
+function rmWilSetYear(v) { RM.w.year = v || ''; rmWilRender(); }
+/* Tabel Stasiun × Tahun (tempel dari Excel / hasil AI): baris judul berisi tahun, kolom pertama nama stasiun */
+function rmYrImportRows(rows) {
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  let hi = rows.findIndex(r => r.slice(1).filter(c => /^(19|20)\d{2}$/.test(String(c).trim())).length >= 1);
+  if (hi < 0) return { err: 'Baris judul tahun (mis. 2013, 2014, …) tidak ditemukan.' };
+  const yrs = rows[hi].map(c => /^(19|20)\d{2}$/.test(String(c).trim()) ? +c : null);
+  raStations.forEach(s => { s.areaY = {}; });
+  let n = 0, added = [];
+  rows.slice(hi + 1).forEach(r => {
+    const nm = String(r[0] || '').trim(); if (!nm || /^(total|jumlah|luas total)/i.test(nm)) return;
+    let i = raStations.findIndex(s => norm(s.name) === norm(nm));
+    if (i < 0) { raStations.push({ name: nm, text: '', area: '', unit: 'km2', _open: false }); i = raStations.length - 1; added.push(nm); }
+    const o = raStations[i].areaY = raStations[i].areaY || {};
+    yrs.forEach((y, j) => { if (y == null) return; const a = rmNum(r[j]); if (a > 0) { o[y] = a; n++; } });
+  });
+  while (raStations.length < 2) raStations.push({ name: 'Stasiun ' + String.fromCharCode(65 + raStations.length), text: '', area: '', unit: 'km2', _open: true });
+  RM.w.yrOn = true; RM.w.yrSrc = 'man'; _rmYrMemo = null;
+  if (typeof raMsMethod !== 'undefined' && raMsMethod !== 'thi') raMsSetMethod('thi');
+  return { n, years: yrs.filter(Boolean).length, added };
+}
+function rmYrApplyPaste() {
+  const ta = rmEl('rm-yr-paste'), msg = rmEl('rm-yr-msg'); if (!ta) return;
+  const rows = ta.value.split(/\r?\n/).map(l => l.replace(/\|/g, '\t').trim()).filter(l => l && !/^[\s:\-+=]+$/.test(l)).map(l => (/[\t;]/.test(l) ? l.split(/[\t;]/) : l.split(/\s{2,}/)).map(x => x.trim()));
+  const r = rmYrImportRows(rows);
+  if (r.err) { if (msg) msg.textContent = '⚠ ' + r.err; return; }
+  raMsRender(); rmWilRender();
+  const m2 = rmEl('rm-yr-msg'); if (m2) m2.textContent = '✓ ' + r.n + ' nilai luas dibaca (' + r.years + ' tahun)' + (r.added.length ? ' · stasiun baru ditambahkan: ' + r.added.join(', ') : '') + '.';
+  showToast('✓ Luas pengaruh per tahun diterapkan', 'success');
+}
+let _rmYrLast = null;
+function rmYrRender() {
+  const tb = rmEl('rm-yr-tbl'); if (!tb) return;
+  const w = RM.w, thi = (typeof raMsMethod !== 'undefined' ? raMsMethod : 'alg') === 'thi', on = !!w.yrOn && thi, man = w.yrSrc === 'man';
+  const set = (id, v) => { const e = rmEl(id); if (e && document.activeElement !== e) { if (e.type === 'checkbox') e.checked = !!v; else e.value = v; } };
+  set('rm-yr-on', w.yrOn); set('rm-yr-src', w.yrSrc); set('rm-yr-min', w.yrMin); set('rm-yr-view', on ? w.yrView : 'days');
+  const vs = rmEl('rm-yr-view'); if (vs) vs.disabled = !on;
+  const show = (id, f) => { const e = rmEl(id); if (e) e.style.display = f ? '' : 'none'; };
+  show('rm-yr-src-w', !!w.yrOn); show('rm-yr-min-w', !!w.yrOn && !man); show('rm-yr-paste-w', !!w.yrOn && man);
+  const years = rmYrYears(), hint = rmEl('rm-yr-hint');
+  // pilihan tahun pada peta
+  const ys = rmEl('rm-w-year'); if (ys) { const cur = String(w.year || ''); ys.innerHTML = '<option value="">Semua stasiun</option>' + years.map(y => `<option value="${y}"${String(y) === cur ? ' selected' : ''}>Tahun ${y}</option>`).join(''); if (cur && !years.includes(+cur)) { w.year = ''; ys.value = ''; } }
+  if (!years.length) { tb.innerHTML = ''; _rmYrLast = null; if (hint) hint.textContent = 'Isi data hujan stasiun terlebih dahulu — ketersediaan data tiap tahun akan tampil di sini.'; return; }
+  const Y = on ? rmYrAll() : null, view = on ? w.yrView : 'days', ok = Y && !Y.err;
+  if (hint) hint.innerHTML = !w.yrOn ? 'Tabel menunjukkan jumlah hari data tiap stasiun per tahun. Centang kotak di atas bila luas pengaruh Thiessen harus dihitung ulang tiap tahun mengikuti stasiun yang aktif.'
+    : !thi ? 'Pilih submetode <b>Thiessen</b> agar luas pengaruh per tahun dipakai.'
+    : Y.err ? '⚠ ' + rmEsc(Y.err)
+    : man ? 'Luas diambil dari tabel yang ditempel; sel kosong = stasiun tidak aktif pada tahun itu.' : 'Stasiun aktif pada tahun tertentu bila datanya ≥ ' + Math.max(1, rmNum(w.yrMin) || 1) + ' hari; luas Thiessen dihitung ulang dari koordinat stasiun aktif dan batas DAS.';
+  const nm = i => rmEsc(raStations[i].name || ('Stasiun ' + (i + 1)));
+  const head = ['Stasiun'].concat(years.map(String)), rows = [];
+  const tot = {}; years.forEach(y => { tot[y] = ok ? Object.values(Y.byYear[y] || {}).reduce((a, b) => a + b, 0) : 0; });
+  const act = years.map(y => raStations.filter((s, i) => on && ok ? !!(Y.byYear[y] || {})[i] : rmYrIsAct(i, y)).length);
+  let html = '<thead><tr><th class="l">Stasiun</th>' + years.map(y => `<th>${y}</th>`).join('') + '</tr></thead><tbody>';
+  raStations.forEach((st, i) => {
+    const csv = [raStations[i].name || ('Stasiun ' + (i + 1))];
+    html += `<tr><td class="l">${nm(i)}</td>` + years.map(y => {
+      const d = rmYrCount(i)[y] || 0;
+      if (view === 'days') { const a = on && ok ? !!(Y.byYear[y] || {})[i] : rmYrIsAct(i, y); csv.push(d || ''); return d ? `<td class="${a ? '' : 'sm'}">${d}</td>` : '<td class="na">–</td>'; }
+      const a = ok ? (Y.byYear[y] || {})[i] : NaN;
+      if (!(a > 0)) { csv.push(''); return '<td class="na">–</td>'; }
+      const v = view === 'coef' ? a / tot[y] : a; csv.push(rmCsvN(v, view === 'coef' ? 4 : 3)); return `<td title="${rmF(a, 3)} km² · ${d} hari data">${rmF(v, view === 'coef' ? 4 : 2)}</td>`;
+    }).join('') + '</tr>'; rows.push(csv);
+  });
+  html += '</tbody><tfoot>';
+  html += '<tr class="sum"><th class="l">Stasiun aktif</th>' + years.map((y, k) => `<th>${act[k]}</th>`).join('') + '</tr>'; rows.push(['Stasiun aktif'].concat(act));
+  if (ok) {
+    html += '<tr class="sum"><th class="l">' + (man ? 'Jumlah luas / koefisien' : 'Luas total (km²)') + '</th>' + years.map(y => `<th>${rmF(tot[y], 2)}</th>`).join('') + '</tr>'; rows.push(['Luas total'].concat(years.map(y => rmCsvN(tot[y], 3))));
+    let mb = null; try { mb = raMultiBuild(); } catch (e) { mb = { error: e.message }; }
+    if (mb && !mb.error) {
+      const S = {}; mb.results.forEach(r => { const y = r.date.getFullYear(), s = S[y] = S[y] || { n: 0, t: 0, m: -Infinity }; s.n++; s.t += r.value; if (r.value > s.m) s.m = r.value; });
+      const cell = (f) => years.map(y => S[y] ? f(S[y]) : '–');
+      html += '<tr class="res"><th class="l">CH wilayah maks harian (mm)</th>' + cell(s => rmF(s.m, 2)).map(x => `<td>${x}</td>`).join('') + '</tr>';
+      html += '<tr class="res"><th class="l">CH wilayah total tahunan (mm)</th>' + cell(s => rmF(s.t, 1)).map(x => `<td>${x}</td>`).join('') + '</tr>';
+      html += '<tr class="sum"><th class="l">Jumlah hari (deret wilayah)</th>' + cell(s => s.n).map(x => `<th>${x}</th>`).join('') + '</tr>';
+      rows.push(['CH wilayah maks harian (mm)'].concat(cell(s => rmCsvN(s.m, 2)))); rows.push(['CH wilayah total tahunan (mm)'].concat(cell(s => rmCsvN(s.t, 2)))); rows.push(['Jumlah hari'].concat(cell(s => s.n)));
+    } else if (mb && mb.error && hint) hint.innerHTML += '<br>⚠ Hasil wilayah belum dapat dihitung: ' + rmEsc(mb.error);
+  }
+  tb.innerHTML = html + '</tfoot>'; _rmYrLast = { head, rows };
+}
+function rmYrCSV() { if (!_rmYrLast) { showToast('Belum ada data untuk diunduh', 'warn'); return; } rmCSV([_rmYrLast.head].concat(_rmYrLast.rows), 'rekap-per-tahun.csv'); }
+
 function rmWilSampleCoords() {
   if (!raStations.some(s => String(s.text || '').trim())) { try { raMsSample(); } catch (e) {} }
   const base = [[452300, 9876400], [471800, 9884900], [466200, 9861700], [480400, 9870300], [458900, 9893200], [487600, 9889500]];
@@ -39361,14 +39809,15 @@ function rmWilRender() {
   const ta = rmEl('rm-w-thi-apply'); if (ta) ta.style.display = meth === 'thi' ? '' : 'none';
   const ref = rmEl('rm-w-ref');
   if (ref) ref.innerHTML = '<b>Rujukan.</b> SNI 2415:2026 pasal 6.1.2 (pers. 75–77). Bila HHMT dihitung dari hujan rata-rata harian seluruh pos dengan periode pencatatan sama, hujan rencana tidak perlu dikoreksi ARF (pasal 6.1.4). <b>Asumsi Hydrosan:</b> luas Thiessen dan pita isohyet dihitung dari raster ±52.000 sel di dalam batas DAS; isohyet digambar dari interpolasi IDW (pangkat 2). Tanpa batas DAS, dipakai selubung stasiun yang diperbesar 15 %.';
-  const vals = rmWilValues(), G = rmWilGeo();
+  const vals = rmWilValues(), G = rmWilGeo(true);
   // tabel koordinat
   const stT = rmEl('rm-w-st');
   if (stT) stT.innerHTML = `<thead><tr><th>#</th><th class="l">Stasiun</th><th>${geo ? 'Lintang (°)' : 'X (m)'}</th><th>${geo ? 'Bujur (°)' : 'Y (m)'}</th><th>P (mm)</th></tr></thead><tbody>${raStations.map((s, i) => `<tr><td>${i + 1}</td><td class="l">${rmEsc(s.name || ('Stasiun ' + (i + 1)))}</td><td><input inputmode="decimal" value="${rmEsc(geo ? (s.y || '') : (s.x || ''))}" oninput="raStations[${i}].${geo ? 'y' : 'x'}=this.value;clearTimeout(RM._t.w);RM._t.w=setTimeout(rmWilRender,350)"></td><td><input inputmode="decimal" value="${rmEsc(geo ? (s.x || '') : (s.y || ''))}" oninput="raStations[${i}].${geo ? 'x' : 'y'}=this.value;clearTimeout(RM._t.w);RM._t.w=setTimeout(rmWilRender,350)"></td><td>${w.val === 'man' ? `<input inputmode="decimal" value="${rmEsc(w.man[i] || '')}" oninput="RM.w.man[${i}]=this.value;clearTimeout(RM._t.w);RM._t.w=setTimeout(rmWilRender,350)">` : rmF(vals[i], 1)}</td></tr>`).join('')}</tbody>`;
   const VL = { amax: 'rerata CH maksimum tahunan', max: 'CH harian maksimum', date: 'CH tanggal ' + (w.date || '—'), man: 'nilai manual' };
-  const mn = rmEl('rm-w-mapname'); if (mn) mn.textContent = '— ' + ({ alg: 'Aritmatik', thi: 'Poligon Thiessen', iso: 'Isohyet' })[meth] + ', ' + VL[w.val];
+  const mn = rmEl('rm-w-mapname'); if (mn) mn.textContent = '— ' + ({ alg: 'Aritmatik', thi: 'Poligon Thiessen', iso: 'Isohyet' })[meth] + ', ' + VL[w.val] + (w.year ? ' · jaringan stasiun tahun ' + w.year : '');
   rmWilMap(G, vals, meth);
   rmWilResult(G, vals, meth);
+  try { rmYrRender(); } catch (e) { console.error('[rm] yr', e); }
 }
 function rmNiceStep(range, n) { const raw = range / n, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; }
 function rmIsoField(G, vals) {

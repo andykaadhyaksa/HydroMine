@@ -1,7 +1,8 @@
 /* Hydrosan service worker — app shell offline + cache library CDN */
-const VER = 'hydrosan-v135';
-const SHARE = 'hydrosan-share';
-const SHELL = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+importScripts('share-handler.js');   /* penerima file dari menu "Bagikan" Android (Web Share Target) */
+const VER = 'hydrosan-v143';
+const SHARE = 'hydrosan-shared-v1';  /* harus sama dengan HM_SHARE_CACHE di share-handler.js */
+const SHELL = ['./', './index.html', './manifest.json', './share-handler.js', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VER).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
@@ -10,22 +11,8 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
+  if (req.method !== 'GET') return;  /* POST share-target ditangani share-handler.js */
   const url = new URL(req.url);
-  /* File dibagikan dari aplikasi lain (WhatsApp, File Manager, dll.) → simpan lalu buka di app */
-  if (req.method === 'POST' && /\/share-target\/?$/.test(url.pathname)) {
-    e.respondWith((async () => {
-      try {
-        const fd = await req.formData();
-        const f = fd.getAll('file').find(x => x && typeof x.text === 'function');
-        const c = await caches.open(SHARE);
-        if (f) await c.put('./__shared__', new Response(await f.text(), { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-File-Name': encodeURIComponent(f.name || 'proyek.hydromine') } }));
-        else await c.delete('./__shared__');
-      } catch (err) { }
-      return Response.redirect('./index.html?shared=1', 303);
-    })());
-    return;
-  }
-  if (req.method !== 'GET') return;
   const sameOrigin = url.origin === location.origin;
   const isDoc = req.mode === 'navigate' || (sameOrigin && /\/(index\.html)?$/.test(url.pathname));
   if (isDoc) {                       // halaman: jaringan dulu (agar update cepat), cadangan dari cache
