@@ -8185,6 +8185,7 @@ function updateHeroDiagramTheme(dark) {
    NAV
 ═══════════════════════════════════ */
 function nav(page) {
+  try { if (typeof flushAutoSave === 'function') flushAutoSave(); } catch (e) {}
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-item, .nav-dd-item').forEach(n => n.classList.remove('active'));
   const pageEl = document.getElementById('page-' + page);
@@ -8364,12 +8365,22 @@ const fd  = d => d.toLocaleDateString('id-ID', { day:'2-digit', month:'short', y
    ═══════════════════════════════════════════════════════════ */
 function parseID(str) {
   if (str === null || str === undefined) return NaN;
-  const s = String(str).trim();
+  if (typeof str === 'number') return str;
+  const s = String(str).trim().replace(/\s/g, '');
   if (s === '' || s === '—') return NaN;
-  // Format Indonesia: titik=ribuan, koma=desimal
-  // Hapus titik ribuan, ganti koma desimal → titik
-  const normalized = s.replace(/\./g, '').replace(',', '.');
-  return parseFloat(normalized);
+  // Format Indonesia: titik=ribuan, koma=desimal.
+  // Angka berformat JS (mis. "1234.5", "101.31", "0.25") BUKAN format ribuan → dibaca sebagai desimal,
+  // agar nilai yang tampil ulang dari state tidak berubah 10×/100× saat dibaca kembali.
+  if (s.indexOf(',') >= 0) return parseFloat(s.replace(/\./g, '').replace(',', '.'));
+  if (/^[-+]?[1-9]\d{0,2}(\.\d{3})+$/.test(s)) return parseFloat(s.replace(/\./g, ''));   // 1.234 / 12.345.678 → ribuan ("0.125" bukan ribuan)
+  return parseFloat(s);
+}
+// Angka (number) → teks untuk isi kolom input: koma desimal, tanpa pemisah ribuan (aman dibaca balik oleh parseID)
+function numAttr(v, maxDec) {
+  if (v === null || v === undefined || v === '') return '';
+  if (typeof v !== 'number') return String(v);
+  if (!isFinite(v)) return '';
+  return String(+v.toFixed(maxDec == null ? 6 : maxDec)).replace('.', ',');
 }
 
 function fmtID(v, dec) {
@@ -11643,7 +11654,7 @@ let raStations  = [
 const RA_AREA_UNITS = { m2: { l: 'm²', f: 1e-6 }, ha: { l: 'Ha', f: 0.01 }, km2: { l: 'km²', f: 1 }, mi2: { l: 'mi²', f: 2.589988 } };  // f = faktor ke km²
 const RA_BLN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 function _raEsc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-function _raNum(v) { const x = parseFloat(String(v == null ? '' : v).replace(/\./g, m => m).replace(',', '.')); return isNaN(x) ? NaN : x; }
+function _raNum(v) { const x = parseID(v == null ? '' : v); return isNaN(x) ? NaN : x; }
 function _raAreaKm2(st) { const a = _raNum(st.area); const u = RA_AREA_UNITS[st.unit] || RA_AREA_UNITS.km2; return (isNaN(a) || a <= 0) ? 0 : a * u.f; }
 
 function raSetInputMode(m) {
@@ -14062,7 +14073,7 @@ function getCH() {
     return isNaN(r.chEquivalent) ? '0' : String(r.chEquivalent);
   }
   // Kembalikan string yang sudah di-normalize untuk parseFloat compatibility
-  return String(document.getElementById('ro-ch').value || '').replace(/\./g, '').replace(',', '.');
+  { const _n = parseID(document.getElementById('ro-ch').value); return isNaN(_n) ? '' : String(_n); }
 }
 
 // ── Mode: CH vs Intensitas (I) ──────────────────────────────
@@ -14377,7 +14388,7 @@ function roSrcCtx(id) {
   const rn = s.runoff || {};
   return {
     live: false, rows: rn.rows || [], mode: rn.calcMode || 'ch',
-    ch: parseFloat(String(rn.ch || '0').replace(/\./g, '').replace(',', '.')) || 0,
+    ch: parseID(rn.ch || '0') || 0,
     eva: evaCurrAktual({ temp: fv('eva-temp'), rh: fv('eva-rh'), press: fv('eva-press'), factor: fv('eva-factor') }) || 0,
     gw: (s.groundwater && s.groundwater.data) || {},
     chEq: (s.roQ && s.roQ.chEq) || 0, rowChEq: (s.roQ && s.roQ.rowChEq) || {}
@@ -16284,7 +16295,7 @@ async function exportExcel(part) {
 
     // ─── Params ─────────────────────────────────────────────
     const roChGlobR = parseFloat(
-      String(document.getElementById('ro-ch')?.value||'0').replace(/\./g,'').replace(',','.')
+      String(parseID(document.getElementById('ro-ch')?.value||'0')||0)
     )||0;
     const aktRO    = evaCurrAktual()||0;
     const idfKalaR = parseInt(document.getElementById('ra-ih-kala')?.value)||25;
@@ -19773,7 +19784,7 @@ function hxRoCtx(eva, fq, idf) {
   const akt = eva.ref.akt;
   const mode = (typeof rekapDebitMode !== 'undefined') ? rekapDebitMode : ((typeof roCalcMode !== 'undefined') ? roCalcMode : 'ch');
   let sep = false; try { sep = mode === 'i' && typeof roIsSepMode === 'function' ? !!roIsSepMode() : false; } catch (e) {}
-  const chG = parseFloat(String((document.getElementById('ro-ch') && document.getElementById('ro-ch').value) || '0').replace(/\./g, '').replace(',', '.')) || 0;
+  const chG = parseID((document.getElementById('ro-ch') && document.getElementById('ro-ch').value) || '0') || 0;
   let ic = { I: NaN, tHour: NaN, chEquivalent: NaN };
   if (mode === 'i' && !sep && typeof roGetIntensityCalc === 'function') { try { ic = roGetIntensityCalc(); } catch (e) {} }
   const rows = (typeof roRows !== 'undefined' ? roRows : []).filter(r => parseID(r.a) > 0);
@@ -21478,12 +21489,12 @@ async function _buildDocxXml(D, JSZip) {
   // Semua angka dibulatkan 2 desimal SEBELUM masuk ke Word
   const fID=(v,dec=2)=>{
     if(v===null||v===undefined||v===''||v==='—') return '—';
-    const n=typeof v==='string'?parseFloat(v.replace(/\./g,'').replace(',','.')):Number(v);
+    const n=typeof v==='string'?parseID(v):Number(v);
     if(isNaN(n)) return String(v);
     return n.toLocaleString('id-ID',{minimumFractionDigits:dec,maximumFractionDigits:dec});
   };
   const fSci=(v)=>{ // untuk laju aktual evaporasi (sangat kecil)
-    const n=typeof v==='string'?parseFloat(v.replace(/\./g,'').replace(',','.')):Number(v);
+    const n=typeof v==='string'?parseID(v):Number(v);
     if(isNaN(n)) return String(v);
     if(Math.abs(n)<0.001) return n.toExponential(4).replace('e','×10^').replace('+','').replace('-','−');
     return n.toLocaleString('id-ID',{minimumFractionDigits:7,maximumFractionDigits:10});
@@ -23937,339 +23948,382 @@ function collectState() {
 }
 
 // ── Pulihkan semua state dari objek tersimpan ──
+/* Pemulihan state tahan-galat: satu bagian yang error TIDAK menggagalkan bagian lain (dulu: satu error → semua data
+   modul sesudahnya tidak ikut dipulihkan, lalu autosave menimpa data lama dengan keadaan setengah kosong). */
+window.__restoreErrors = [];
+function _rsErr(label, e) { try { console.error('[restoreState] bagian "' + label + '" gagal:', e); window.__restoreErrors.push(label + ': ' + ((e && e.message) || e)); } catch (x) {} }
 function restoreState(state) {
+  window.__restoreErrors = [];
   if (!state || ![1,2,3,4].includes(state.version)) { showToast('❌ Format file tidak dikenali', 'error'); return; }
 
   // Pengaturan Flow Diagram (nama badan air, kapasitas, pilihan kolam, desimal)
-  if (state.flowCfg) {
-    try { if (state.flowCfg.drawio && typeof state.flowCfg.drawio === 'object') { _drawioCfgMem = state.flowCfg.drawio; try { localStorage.setItem(DRAWIO_CFG_KEY, JSON.stringify(_drawioCfgMem)); } catch (e) {} } } catch (e) {}
-    try { const dv = parseInt(state.flowCfg.dec); if (!isNaN(dv) && dv >= 0 && dv <= 4) { _flowDecMem = dv; try { localStorage.setItem(FLOW_DEC_KEY, String(dv)); } catch (e) {} } } catch (e) {}
-  }
+  try {
+    if (state.flowCfg) {
+      try { if (state.flowCfg.drawio && typeof state.flowCfg.drawio === 'object') { _drawioCfgMem = state.flowCfg.drawio; try { localStorage.setItem(DRAWIO_CFG_KEY, JSON.stringify(_drawioCfgMem)); } catch (e) {} } } catch (e) {}
+      try { const dv = parseInt(state.flowCfg.dec); if (!isNaN(dv) && dv >= 0 && dv <= 4) { _flowDecMem = dv; try { localStorage.setItem(FLOW_DEC_KEY, String(dv)); } catch (e) {} } } catch (e) {}
+    }
+  } catch (e) { _rsErr('if state.flowCfg ', e); }
 
   // Dark mode
-  if (state.dark && !isDark) toggleDarkMode();
+  try {
+    if (state.dark && !isDark) toggleDarkMode();
+  } catch (e) { _rsErr('if state.dark isDark toggleDarkMode ', e); }
 
   // Rainfall
   // Proyek lama (tanpa exclIncompleteV) mengikuti bawaan baru: tahun tidak lengkap dikeluarkan
-  raExclIncomplete = state.rainfall ? ((state.rainfall.exclIncompleteV === 2) ? !!state.rainfall.exclIncomplete : true) : (state._partial ? raExclIncomplete : true);
-  if (state.rainfall && state.rainfall.multi) { try { raMsImport(state.rainfall.multi); } catch (e) { console.warn(e); } }
-  if (state.rainfall && state.rainfall.multi && state.rainfall.multi.mode === 'multi') {
-    if (state.rainfall.rawInput) document.getElementById('ra-input').value = state.rainfall.rawInput;
-    try { raAnalyze(); } catch (e) { console.warn(e); }
-  } else
-  if (state.rainfall && state.rainfall.rawInput) {
-    document.getElementById('ra-input').value = state.rainfall.rawInput;
-    raExclSuspect = !!state.rainfall.exclSuspect;
-    raFDRoundG = !!state.rainfall.fdRoundG; raFDMethod = state.rainfall.fdMethod === 'std' ? 'std' : 'sni'; { const ms = document.getElementById('ra-fd-method'); if (ms) ms.value = raFDMethod; }
-    if (state.rainfall.rawInput.trim()) raAnalyze();
-  }
+  try {
+    raExclIncomplete = state.rainfall ? ((state.rainfall.exclIncompleteV === 2) ? !!state.rainfall.exclIncomplete : true) : (state._partial ? raExclIncomplete : true);
+  } catch (e) { _rsErr('raExclIncomplete state.rainfall state.rainfall.e', e); }
+  try {
+    if (state.rainfall && state.rainfall.multi) { try { raMsImport(state.rainfall.multi); } catch (e) { console.warn(e); } }
+  } catch (e) { _rsErr('if state.rainfall state.rainfall.multi try raMsI', e); }
+  try {
+    if (state.rainfall && state.rainfall.multi && state.rainfall.multi.mode === 'multi') {
+      if (state.rainfall.rawInput) document.getElementById('ra-input').value = state.rainfall.rawInput;
+      try { raAnalyze(); } catch (e) { console.warn(e); }
+    } else
+    if (state.rainfall && state.rainfall.rawInput) {
+      document.getElementById('ra-input').value = state.rainfall.rawInput;
+      raExclSuspect = !!state.rainfall.exclSuspect;
+      raFDRoundG = !!state.rainfall.fdRoundG; raFDMethod = state.rainfall.fdMethod === 'std' ? 'std' : 'sni'; { const ms = document.getElementById('ra-fd-method'); if (ms) ms.value = raFDMethod; }
+      if (state.rainfall.rawInput.trim()) raAnalyze();
+    }
+  } catch (e) { _rsErr('if state.rainfall state.rainfall.multi state.rai', e); }
   // Rainfall Step 4–7 settings
-  if (state.rainfall) {
-    const ra = state.rainfall;
-    const setV = (id, v) => { const el = document.getElementById(id); if (el && v != null && v !== '') el.value = v; };
-    setV('ra-fd-detdist', ra.fdDetDist);
-    setV('ra-ih-kala',    ra.ihKala);
-    setV('ra-ih-dist',    ra.ihDist);
-    raIhFollowS5 = ra.ihFollow5 !== false;
-    setV('ra-ih-source',  ra.ihSource);
-    setV('ra-ih-manual',  ra.ihManual);
-    setV('ra-tc-l',       ra.tcL);
-    setV('ra-tc-dh',      ra.tcDH);
-    setV('ra-tc-s',       ra.tcS);
-    setV('ra-tc-a',       ra.tcA);
-    setV('ra-tc-lsrc',    ra.tcLsrc);
-    setV('ra-tc-asrc',    ra.tcAsrc);
-    // Terapkan via setter resmi agar tombol/tampilan UI ikut ter-update
-    // dan kalkulasi Tc/Intensitas dijalankan ulang dengan nilai yang baru dipulihkan.
-    if (ra.tcMethod   && typeof raTcSetMethod   === 'function') raTcSetMethod(ra.tcMethod);
-    if (ra.tcAreaMode && typeof raTcSetAreaMode === 'function') raTcSetAreaMode(ra.tcAreaMode);
-    // Mode analisis (Semua/Hari Hujan/CH Maks Tahunan), tampilan IDF, jenis grafik, erosivitas
-    if (ra.calcMode && typeof raSetCalcMode === 'function') raSetCalcMode(ra.calcMode);
-    if (ra.idfViewMax && typeof raSetIDFView === 'function') raSetIDFView(ra.idfViewMax === 5040 ? 84 : 24);
-    setV('ra-chart-type',  ra.chartType);
-    setV('ra-chart-style', ra.chartStyle);
-    if (Array.isArray(ra.erosivity) && typeof raErosivityData !== 'undefined') {
-      raErosivityData = ra.erosivity.map(e => ({ rain: e.rain ?? '', days: e.days ?? '', maxp: e.maxp ?? '' }));
+  try {
+    if (state.rainfall) {
+      const ra = state.rainfall;
+      const setV = (id, v) => { const el = document.getElementById(id); if (el && v != null && v !== '') el.value = v; };
+      setV('ra-fd-detdist', ra.fdDetDist);
+      setV('ra-ih-kala',    ra.ihKala);
+      setV('ra-ih-dist',    ra.ihDist);
+      raIhFollowS5 = ra.ihFollow5 !== false;
+      setV('ra-ih-source',  ra.ihSource);
+      setV('ra-ih-manual',  ra.ihManual);
+      setV('ra-tc-l',       ra.tcL);
+      setV('ra-tc-dh',      ra.tcDH);
+      setV('ra-tc-s',       ra.tcS);
+      setV('ra-tc-a',       ra.tcA);
+      setV('ra-tc-lsrc',    ra.tcLsrc);
+      setV('ra-tc-asrc',    ra.tcAsrc);
+      // Terapkan via setter resmi agar tombol/tampilan UI ikut ter-update
+      // dan kalkulasi Tc/Intensitas dijalankan ulang dengan nilai yang baru dipulihkan.
+      if (ra.tcMethod   && typeof raTcSetMethod   === 'function') raTcSetMethod(ra.tcMethod);
+      if (ra.tcAreaMode && typeof raTcSetAreaMode === 'function') raTcSetAreaMode(ra.tcAreaMode);
+      // Mode analisis (Semua/Hari Hujan/CH Maks Tahunan), tampilan IDF, jenis grafik, erosivitas
+      if (ra.calcMode && typeof raSetCalcMode === 'function') raSetCalcMode(ra.calcMode);
+      if (ra.idfViewMax && typeof raSetIDFView === 'function') raSetIDFView(ra.idfViewMax === 5040 ? 84 : 24);
+      setV('ra-chart-type',  ra.chartType);
+      setV('ra-chart-style', ra.chartStyle);
+      if (Array.isArray(ra.erosivity) && typeof raErosivityData !== 'undefined') {
+        raErosivityData = ra.erosivity.map(e => ({ rain: e.rain ?? '', days: e.days ?? '', maxp: e.maxp ?? '' }));
+      }
+      if (typeof raErosMethod !== 'undefined') {
+        raErosMethod = ra.erosMethod === 'lenvain' ? 'lenvain' : 'bols';
+        raErosAuto   = !!ra.erosAuto;
+      }
+      if (typeof raErosivityRenderTable === 'function') raErosivityRenderTable();
+      if (typeof raRender === 'function' && typeof raData !== 'undefined' && raData && raData.length) raRender();
+      if (typeof raIntensityCalc === 'function') raIntensityCalc();
+      if (typeof raTcCalc === 'function') raTcCalc();
     }
-    if (typeof raErosMethod !== 'undefined') {
-      raErosMethod = ra.erosMethod === 'lenvain' ? 'lenvain' : 'bols';
-      raErosAuto   = !!ra.erosAuto;
-    }
-    if (typeof raErosivityRenderTable === 'function') raErosivityRenderTable();
-    if (typeof raRender === 'function' && typeof raData !== 'undefined' && raData && raData.length) raRender();
-    if (typeof raIntensityCalc === 'function') raIntensityCalc();
-    if (typeof raTcCalc === 'function') raTcCalc();
-  }
+  } catch (e) { _rsErr('if state.rainfall ', e); }
 
   // BMKG / Multi-source rainfall fetch
-  if (state.bmkg) {
-    const bm = state.bmkg;
-    if (typeof chSource !== 'undefined' && bm.source) {
-      if (typeof chSetSource === 'function') chSetSource(bm.source); else chSource = bm.source;
+  try {
+    if (state.bmkg) {
+      const bm = state.bmkg;
+      if (typeof chSource !== 'undefined' && bm.source) {
+        if (typeof chSetSource === 'function') chSetSource(bm.source); else chSource = bm.source;
+      }
+      if (typeof chSelected !== 'undefined') chSelected = bm.selected || null;
+      if (typeof chData     !== 'undefined') chData     = bm.data     || null;
+      const dsEl = document.getElementById('ch-date-start');
+      const deEl = document.getElementById('ch-date-end');
+      if (dsEl && bm.dateStart) dsEl.value = bm.dateStart;
+      if (deEl && bm.dateEnd)   deEl.value = bm.dateEnd;
+      if (typeof chUIBuilt !== 'undefined') chUIBuilt = true; // cegah chBuildUI menimpa dgn default saat halaman BMKG pertama dibuka
+      if (typeof chRestorePending !== 'undefined' && chSelected) chRestorePending = true;
     }
-    if (typeof chSelected !== 'undefined') chSelected = bm.selected || null;
-    if (typeof chData     !== 'undefined') chData     = bm.data     || null;
-    const dsEl = document.getElementById('ch-date-start');
-    const deEl = document.getElementById('ch-date-end');
-    if (dsEl && bm.dateStart) dsEl.value = bm.dateStart;
-    if (deEl && bm.dateEnd)   deEl.value = bm.dateEnd;
-    if (typeof chUIBuilt !== 'undefined') chUIBuilt = true; // cegah chBuildUI menimpa dgn default saat halaman BMKG pertama dibuka
-    if (typeof chRestorePending !== 'undefined' && chSelected) chRestorePending = true;
-  }
+  } catch (e) { _rsErr('if state.bmkg ', e); }
 
   // Evaporation
-  if (state.evaporation) {
-    const ev = state.evaporation;
-    const setV = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== '') el.value = v; };
-    setV('eva-temp',   ev.temp);
-    setV('eva-rh',     ev.rh);
-    setV('eva-press',  ev.press);
-    setV('eva-factor', ev.factor);
-    if (typeof evaCalc === 'function') evaCalc();
-  }
+  try {
+    if (state.evaporation) {
+      const ev = state.evaporation;
+      const setV = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== '') el.value = v; };
+      setV('eva-temp',   ev.temp);
+      setV('eva-rh',     ev.rh);
+      setV('eva-press',  ev.press);
+      setV('eva-factor', ev.factor);
+      if (typeof evaCalc === 'function') evaCalc();
+    }
+  } catch (e) { _rsErr('if state.evaporation ', e); }
 
   // Runoff
-  if (state.runoff) {
-    const ro = state.runoff;
+  try {
+    if (state.runoff) {
+      const ro = state.runoff;
 
-    // CH
-    document.getElementById('ro-ch').value = ro.ch || '';
-    roChSource = (ro.chSource === 'kala' || ro.chSource === 'manual') ? ro.chSource : 'aktual';
-    roChDur = [24, 48, 72, 96].includes(ro.chDur) ? ro.chDur : null;
-    { const _d = document.getElementById('ro-ch-dur'); if (_d && roChDur) _d.value = String(roChDur); }
-    { const _s = document.getElementById('ro-ch-source'); if (_s) _s.value = roChSource; }
-    { const _c = document.getElementById('ro-ch'); if (_c) _c.readOnly = (roChSource !== 'manual'); }
+      // CH
+      document.getElementById('ro-ch').value = ro.ch || '';
+      roChSource = (ro.chSource === 'kala' || ro.chSource === 'manual') ? ro.chSource : 'aktual';
+      roChDur = [24, 48, 72, 96].includes(ro.chDur) ? ro.chDur : null;
+      { const _d = document.getElementById('ro-ch-dur'); if (_d && roChDur) _d.value = String(roChDur); }
+      { const _s = document.getElementById('ro-ch-source'); if (_s) _s.value = roChSource; }
+      { const _c = document.getElementById('ro-ch'); if (_c) _c.readOnly = (roChSource !== 'manual'); }
 
-    // Mode Runoff (CH / Intensitas) — pakai setter resmi agar card, formula,
-    // dan tombol toggle ikut ter-update dengan benar (bukan hanya variabelnya).
-    if (ro.durSource && typeof roDurSource !== 'undefined') roDurSource = ro.durSource;
-    if (ro.iDurManual != null) {
-      const el = document.getElementById('ro-i-dur-manual');
-      if (el) el.value = ro.iDurManual;
+      // Mode Runoff (CH / Intensitas) — pakai setter resmi agar card, formula,
+      // dan tombol toggle ikut ter-update dengan benar (bukan hanya variabelnya).
+      if (ro.durSource && typeof roDurSource !== 'undefined') roDurSource = ro.durSource;
+      if (ro.iDurManual != null) {
+        const el = document.getElementById('ro-i-dur-manual');
+        if (el) el.value = ro.iDurManual;
+      }
+      if (ro.calcMode && typeof roSetCalcMode === 'function') {
+        roSetCalcMode(ro.calcMode);
+      }
+      if (ro.durSource && typeof roSetDurSource === 'function') {
+        roSetDurSource(ro.durSource);
+      }
+
+      // WTP
+      wtpList = (ro.wtpList || []).map(w => ({ id: w.id, name: w.name }));
+      wtpId   = ro.wtpId || 0;
+      wtpRender();
+      pondList = (ro.pondList || []).map(p => ({ id: p.id, name: p.name }));
+      pondId   = ro.pondId || 0;
+      pondRender();
+
+      // Restore custom groups
+      roGroupList = (ro.groupList || []);
+      roGroupId   = ro.groupId || 0;
+      roGroupBy   = ro.groupBy || 'wtp';
+      roGroupRender();
+      roSetGroupBy(roGroupBy);
+
+      // Bersihkan baris lama
+      roRows  = [];
+      roRowId = ro.roRowId || 0;
+      document.getElementById('ro-catchment-list').innerHTML = '';
+
+      // Bangun ulang baris
+      (ro.rows || []).forEach(r => {
+        roRows.push({ id: r.id, name: r.name || '', c: r.c || '', a: r.a || '',
+          wtpId: r.wtpId || null, pondLocId: r.pondLocId || null, groupId: r.groupId||null, evaActive: r.evaActive !== false,
+          tcL: r.tcL||'', tcDH: r.tcDH||'', tcS: r.tcS||'', tcA: r.tcA||'' });
+        roBuildRow(r.id);
+      });
+
+      // Pulihkan nilai input setiap baris
+      roRows.forEach(r => {
+        const nameEl = document.getElementById(`cr-name-${r.id}`);
+        const cEl    = document.getElementById(`cr-c-${r.id}`);
+        const aEl    = document.getElementById(`cr-a-${r.id}`);
+        if (nameEl) nameEl.value = r.name;
+        if (cEl)    cEl.value    = r.c;
+        if (aEl)    aEl.value    = r.a;
+        // Tc params
+        const tcLEl  = document.getElementById(`cr-tc-l-${r.id}`);
+        const tcDHEl = document.getElementById(`cr-tc-dh-${r.id}`);
+        const tcSEl  = document.getElementById(`cr-tc-s-${r.id}`);
+        const tcAEl  = document.getElementById(`cr-tc-a-${r.id}`);
+        if (tcLEl  && r.tcL)  tcLEl.value  = r.tcL;
+        if (tcDHEl && r.tcDH) tcDHEl.value = r.tcDH;
+        if (tcSEl  && r.tcS)  tcSEl.value  = r.tcS;
+        if (tcAEl  && r.tcA)  tcAEl.value  = r.tcA;
+        wtpUpdateSelect(r.id);
+        const sel = document.getElementById(`wtp-sel-${r.id}`);
+        if (sel && r.wtpId) sel.value = r.wtpId;
+        pondUpdateSelect(r.id);
+        const pondSel = document.getElementById(`pond-sel-${r.id}`);
+        if (pondSel && r.pondLocId) pondSel.value = r.pondLocId;
+        roGroupUpdateSelect(r.id);
+        const grpSel = document.getElementById(`grp-sel-${r.id}`);
+        if (grpSel && r.groupId) grpSel.value = r.groupId;
+      });
+
+      if (!roRows.length) {
+        document.getElementById('ro-catchment-list').innerHTML =
+          `<div class="ro-empty-msg" style="padding:16px;text-align:center;color:var(--muted);font-size:13px">Belum ada catchment — klik "Tambah Catchment"</div>`;
+      }
+
+      roRecalcAll();
     }
-    if (ro.calcMode && typeof roSetCalcMode === 'function') {
-      roSetCalcMode(ro.calcMode);
-    }
-    if (ro.durSource && typeof roSetDurSource === 'function') {
-      roSetDurSource(ro.durSource);
-    }
-
-    // WTP
-    wtpList = (ro.wtpList || []).map(w => ({ id: w.id, name: w.name }));
-    wtpId   = ro.wtpId || 0;
-    wtpRender();
-    pondList = (ro.pondList || []).map(p => ({ id: p.id, name: p.name }));
-    pondId   = ro.pondId || 0;
-    pondRender();
-
-    // Restore custom groups
-    roGroupList = (ro.groupList || []);
-    roGroupId   = ro.groupId || 0;
-    roGroupBy   = ro.groupBy || 'wtp';
-    roGroupRender();
-    roSetGroupBy(roGroupBy);
-
-    // Bersihkan baris lama
-    roRows  = [];
-    roRowId = ro.roRowId || 0;
-    document.getElementById('ro-catchment-list').innerHTML = '';
-
-    // Bangun ulang baris
-    (ro.rows || []).forEach(r => {
-      roRows.push({ id: r.id, name: r.name || '', c: r.c || '', a: r.a || '',
-        wtpId: r.wtpId || null, pondLocId: r.pondLocId || null, groupId: r.groupId||null, evaActive: r.evaActive !== false,
-        tcL: r.tcL||'', tcDH: r.tcDH||'', tcS: r.tcS||'', tcA: r.tcA||'' });
-      roBuildRow(r.id);
-    });
-
-    // Pulihkan nilai input setiap baris
-    roRows.forEach(r => {
-      const nameEl = document.getElementById(`cr-name-${r.id}`);
-      const cEl    = document.getElementById(`cr-c-${r.id}`);
-      const aEl    = document.getElementById(`cr-a-${r.id}`);
-      if (nameEl) nameEl.value = r.name;
-      if (cEl)    cEl.value    = r.c;
-      if (aEl)    aEl.value    = r.a;
-      // Tc params
-      const tcLEl  = document.getElementById(`cr-tc-l-${r.id}`);
-      const tcDHEl = document.getElementById(`cr-tc-dh-${r.id}`);
-      const tcSEl  = document.getElementById(`cr-tc-s-${r.id}`);
-      const tcAEl  = document.getElementById(`cr-tc-a-${r.id}`);
-      if (tcLEl  && r.tcL)  tcLEl.value  = r.tcL;
-      if (tcDHEl && r.tcDH) tcDHEl.value = r.tcDH;
-      if (tcSEl  && r.tcS)  tcSEl.value  = r.tcS;
-      if (tcAEl  && r.tcA)  tcAEl.value  = r.tcA;
-      wtpUpdateSelect(r.id);
-      const sel = document.getElementById(`wtp-sel-${r.id}`);
-      if (sel && r.wtpId) sel.value = r.wtpId;
-      pondUpdateSelect(r.id);
-      const pondSel = document.getElementById(`pond-sel-${r.id}`);
-      if (pondSel && r.pondLocId) pondSel.value = r.pondLocId;
-      roGroupUpdateSelect(r.id);
-      const grpSel = document.getElementById(`grp-sel-${r.id}`);
-      if (grpSel && r.groupId) grpSel.value = r.groupId;
-    });
-
-    if (!roRows.length) {
-      document.getElementById('ro-catchment-list').innerHTML =
-        `<div class="ro-empty-msg" style="padding:16px;text-align:center;color:var(--muted);font-size:13px">Belum ada catchment — klik "Tambah Catchment"</div>`;
-    }
-
-    roRecalcAll();
-  }
+  } catch (e) { _rsErr('if state.runoff ', e); }
 
   // ── Restore Sediment Pond ────────────────────────────────
-  if (state.sedpond) {
-    const sp = state.sedpond;
-    const setV = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined) el.value = v; };
-    setV('sp-sf',    sp.sf);
-    setV('sp-depth', sp.depth);
-    setV('sp-hrt',   sp.hrt);
-    spNeedRetPond = { ...(sp.needRetPond || {}) };
-    if (Array.isArray(sp.manual)) {
-      spManual = sp.manual;
-      spManualSeq = sp.manualSeq || spManual.reduce((mx,m)=>Math.max(mx,m.id||0), 900000);
-    }
-    if (sp.criteria) {
-      Object.entries(sp.criteria).forEach(([k,v]) => { spCriteria[+k] = v; });
-    }
-    if (sp.chem) {
-      Object.entries(sp.chem).forEach(([k,v]) => { spChem[+k] = v; });
-    }
-    if (sp.sludge) {
-      Object.entries(sp.sludge).forEach(([k,v]) => { spSludge[+k] = v; });
-    }
-    if (sp.design) {
-      spDesign = {};
-      Object.entries(sp.design).forEach(([k,v]) => {
-        spDesign[+k] = { open: false, comps: v.comps || [] };
-      });
-    }
-    // Restore spUnits (sistem baru paralel RP)
-    if (Array.isArray(sp.spUnits)) {
-      spUnits = sp.spUnits;
-      spUnitCid = spUnits.reduce((mx, u) => Math.max(mx, u.id || 0), 0);
-    }
-  }
-  if (state.rpUnitsSaved && Array.isArray(state.rpUnitsSaved)) {
-    rpUnits = state.rpUnitsSaved;
-    rpUnitCid = rpUnits.reduce((mx,u)=>Math.max(mx,u.id||0),0);
-  }
-
-  // ── Restore Retention Pond ───────────────────────────────
-  if (state.retpond) {
-    const rp = state.retpond;
-    const setV = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined) el.value = v; };
-    setV('rp-sf-val',  rp.sfVal);
-    setV('rp-factor',  rp.factor);
-    setV('rp-depth',   rp.depth);
-    if (rp.sfMode) {
-      const radio = document.querySelector(`input[name="rp-sf-radio"][value="${rp.sfMode}"]`);
-      if (radio) { radio.checked = true; }
-      const sfInp = document.getElementById('rp-sf-val');
-      if (sfInp && rp.sfMode !== 'manual') {
-        sfInp.value = rp.sfMode;
-        sfInp.setAttribute('readonly', '');
+  try {
+    if (state.sedpond) {
+      const sp = state.sedpond;
+      const setV = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined) el.value = v; };
+      setV('sp-sf',    sp.sf);
+      setV('sp-depth', sp.depth);
+      setV('sp-hrt',   sp.hrt);
+      spNeedRetPond = { ...(sp.needRetPond || {}) };
+      if (Array.isArray(sp.manual)) {
+        spManual = sp.manual;
+        spManualSeq = sp.manualSeq || spManual.reduce((mx,m)=>Math.max(mx,m.id||0), 900000);
+      }
+      if (sp.criteria) {
+        Object.entries(sp.criteria).forEach(([k,v]) => { spCriteria[+k] = v; });
+      }
+      if (sp.chem) {
+        Object.entries(sp.chem).forEach(([k,v]) => { spChem[+k] = v; });
+      }
+      if (sp.sludge) {
+        Object.entries(sp.sludge).forEach(([k,v]) => { spSludge[+k] = v; });
+      }
+      if (sp.design) {
+        spDesign = {};
+        Object.entries(sp.design).forEach(([k,v]) => {
+          spDesign[+k] = { open: false, comps: v.comps || [] };
+        });
+      }
+      // Restore spUnits (sistem baru paralel RP)
+      if (Array.isArray(sp.spUnits)) {
+        spUnits = sp.spUnits;
+        spUnitCid = spUnits.reduce((mx, u) => Math.max(mx, u.id || 0), 0);
       }
     }
-    // rpManual
-    if (Array.isArray(rp.rpManual)) {
-      rpManual = rp.rpManual;
-      rpManualSeq = rp.rpManualSeq || rpManual.reduce((mx,m)=>Math.max(mx,m.id||0), 800000);
+  } catch (e) { _rsErr('if state.sedpond ', e); }
+  try {
+    if (state.rpUnitsSaved && Array.isArray(state.rpUnitsSaved)) {
+      rpUnits = state.rpUnitsSaved;
+      rpUnitCid = rpUnits.reduce((mx,u)=>Math.max(mx,u.id||0),0);
     }
-  }
+  } catch (e) { _rsErr('if state.rpUnitsSaved Array.isArray state.rpUnit', e); }
+
+  // ── Restore Retention Pond ───────────────────────────────
+  try {
+    if (state.retpond) {
+      const rp = state.retpond;
+      const setV = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined) el.value = v; };
+      setV('rp-sf-val',  rp.sfVal);
+      setV('rp-factor',  rp.factor);
+      setV('rp-depth',   rp.depth);
+      if (rp.sfMode) {
+        const radio = document.querySelector(`input[name="rp-sf-radio"][value="${rp.sfMode}"]`);
+        if (radio) { radio.checked = true; }
+        const sfInp = document.getElementById('rp-sf-val');
+        if (sfInp && rp.sfMode !== 'manual') {
+          sfInp.value = rp.sfMode;
+          sfInp.setAttribute('readonly', '');
+        }
+      }
+      // rpManual
+      if (Array.isArray(rp.rpManual)) {
+        rpManual = rp.rpManual;
+        rpManualSeq = rp.rpManualSeq || rpManual.reduce((mx,m)=>Math.max(mx,m.id||0), 800000);
+      }
+    }
+  } catch (e) { _rsErr('if state.retpond ', e); }
 
   // Paksa render ulang panel Retention Pond (termasuk hasil DXF per unit)
   // agar data yang baru dipulihkan langsung tampil, tidak menunggu pindah halaman.
-  if (typeof rpRender === 'function') rpRender();
+  try {
+    if (typeof rpRender === 'function') rpRender();
+  } catch (e) { _rsErr('if typeof rpRender function rpRender ', e); }
 
   // ── Restore ID Counters ──────────────────────────────────────
-  if (state.idCounters) {
-    const ic = state.idCounters;
-    if (typeof rpUnitCid     !== 'undefined' && ic.rpUnitCid    != null) rpUnitCid     = ic.rpUnitCid;
-    if (typeof rpCompCid     !== 'undefined' && ic.rpCompCid    != null) rpCompCid     = ic.rpCompCid;
-    if (typeof spUnitCid     !== 'undefined' && ic.spUnitCid    != null) spUnitCid     = ic.spUnitCid;
-    if (typeof spUnitCompCid !== 'undefined' && ic.spUnitCompCid!= null) spUnitCompCid = ic.spUnitCompCid;
-    if (typeof spDesignCid   !== 'undefined' && ic.spDesignCid  != null) spDesignCid   = ic.spDesignCid;
-  }
+  try {
+    if (state.idCounters) {
+      const ic = state.idCounters;
+      if (typeof rpUnitCid     !== 'undefined' && ic.rpUnitCid    != null) rpUnitCid     = ic.rpUnitCid;
+      if (typeof rpCompCid     !== 'undefined' && ic.rpCompCid    != null) rpCompCid     = ic.rpCompCid;
+      if (typeof spUnitCid     !== 'undefined' && ic.spUnitCid    != null) spUnitCid     = ic.spUnitCid;
+      if (typeof spUnitCompCid !== 'undefined' && ic.spUnitCompCid!= null) spUnitCompCid = ic.spUnitCompCid;
+      if (typeof spDesignCid   !== 'undefined' && ic.spDesignCid  != null) spDesignCid   = ic.spDesignCid;
+    }
+  } catch (e) { _rsErr('if state.idCounters ', e); }
   // ── Restore Tc Last Result ──────────────────────────────────────
-  if (state.raTcLastResult) {
-    raTcLastResult = { tcMin: state.raTcLastResult.tcMin, tcHour: state.raTcLastResult.tcHour };
-  }
+  try {
+    if (state.raTcLastResult) {
+      raTcLastResult = { tcMin: state.raTcLastResult.tcMin, tcHour: state.raTcLastResult.tcHour };
+    }
+  } catch (e) { _rsErr('if state.raTcLastResult ', e); }
 
   // ── Restore Groundwater ──────────────────────────────────────
-  if (state.groundwater && state.groundwater.data) {
-    gwData = {};
-    Object.entries(state.groundwater.data).forEach(([k, v]) => {
-      gwData[+k] = { active: !!v.active, q: v.q || '', note: v.note || '' };
-    });
-  }
+  try {
+    if (state.groundwater && state.groundwater.data) {
+      gwData = {};
+      Object.entries(state.groundwater.data).forEach(([k, v]) => {
+        gwData[+k] = { active: !!v.active, q: v.q || '', note: v.note || '' };
+      });
+    }
+  } catch (e) { _rsErr('if state.groundwater state.groundwater.data ', e); }
 
   // ── Restore CH84 / Step 4 Durasi Hujan state ──────────────────
-  if (state.ch84) {
-    const c = state.ch84;
-    // Restore sumber CH 24 jam (toggle)
-    if (c.src) {
-      _raCH84src = c.src;
-      // Apply toggle visual
-      const obsP  = document.getElementById('ra-ch84-panel-obs');
-      const kalaP = document.getElementById('ra-ch84-panel-kala');
-      const obsB  = document.getElementById('ra-ch84-src-obs-btn');
-      const kalaB = document.getElementById('ra-ch84-src-kala-btn');
-      if (obsP)  obsP.style.display  = c.src === 'obs'  ? 'block' : 'none';
-      if (kalaP) kalaP.style.display = c.src === 'kala' ? 'block' : 'none';
-      if (obsB)  { obsB.style.background  = c.src==='obs'  ? '#9b59b6':'var(--bg-secondary)'; obsB.style.color  = c.src==='obs'  ? '#fff':'var(--muted)'; }
-      if (kalaB) { kalaB.style.background = c.src==='kala' ? '#9b59b6':'var(--bg-secondary)'; kalaB.style.color = c.src==='kala' ? '#fff':'var(--muted)'; }
+  try {
+    if (state.ch84) {
+      const c = state.ch84;
+      // Restore sumber CH 24 jam (toggle)
+      if (c.src) {
+        _raCH84src = c.src;
+        // Apply toggle visual
+        const obsP  = document.getElementById('ra-ch84-panel-obs');
+        const kalaP = document.getElementById('ra-ch84-panel-kala');
+        const obsB  = document.getElementById('ra-ch84-src-obs-btn');
+        const kalaB = document.getElementById('ra-ch84-src-kala-btn');
+        if (obsP)  obsP.style.display  = c.src === 'obs'  ? 'block' : 'none';
+        if (kalaP) kalaP.style.display = c.src === 'kala' ? 'block' : 'none';
+        if (obsB)  { obsB.style.background  = c.src==='obs'  ? '#9b59b6':'var(--bg-secondary)'; obsB.style.color  = c.src==='obs'  ? '#fff':'var(--muted)'; }
+        if (kalaB) { kalaB.style.background = c.src==='kala' ? '#9b59b6':'var(--bg-secondary)'; kalaB.style.color = c.src==='kala' ? '#fff':'var(--muted)'; }
+      }
+      // Restore Metode 2 mode
+      if (c.m2mode) _raCH84m2mode = c.m2mode;
+      // Restore field values
+      const setV = (id, val) => { const el = document.getElementById(id); if (el && val) el.value = val; };
+      setV('ra-ch84-r24',        c.r24);
+      setV('ra-ch84-r24-kala',   c.r24kala);
+      setV('ra-ch84-rasio-input',c.rasio);
+      if (c.dist) { const el = document.getElementById('ra-ch84-dist');  if (el) el.value = c.dist; }
+      if (c.kala) { const el = document.getElementById('ra-ch84-kala');  if (el) el.value = c.kala; }
+      // Restore Komparasi Rasio dropdowns
+      if (c.rasioNum) { const el = document.getElementById('ra-rasio-num'); if (el) el.value = c.rasioNum; }
+      if (c.rasioDen) { const el = document.getElementById('ra-rasio-den'); if (el) el.value = c.rasioDen; }
+      if (c.rasioN)   { const el = document.getElementById('ra-rasio-n');   if (el) el.value = c.rasioN; }
     }
-    // Restore Metode 2 mode
-    if (c.m2mode) _raCH84m2mode = c.m2mode;
-    // Restore field values
-    const setV = (id, val) => { const el = document.getElementById(id); if (el && val) el.value = val; };
-    setV('ra-ch84-r24',        c.r24);
-    setV('ra-ch84-r24-kala',   c.r24kala);
-    setV('ra-ch84-rasio-input',c.rasio);
-    if (c.dist) { const el = document.getElementById('ra-ch84-dist');  if (el) el.value = c.dist; }
-    if (c.kala) { const el = document.getElementById('ra-ch84-kala');  if (el) el.value = c.kala; }
-    // Restore Komparasi Rasio dropdowns
-    if (c.rasioNum) { const el = document.getElementById('ra-rasio-num'); if (el) el.value = c.rasioNum; }
-    if (c.rasioDen) { const el = document.getElementById('ra-rasio-den'); if (el) el.value = c.rasioDen; }
-    if (c.rasioN)   { const el = document.getElementById('ra-rasio-n');   if (el) el.value = c.rasioN; }
-  }
+  } catch (e) { _rsErr('if state.ch84 ', e); }
 
   // ── Restore generik semua kolom input/pilihan (jaring pengaman) ──
-  if (state.formFields) {
-    Object.entries(state.formFields).forEach(([id, f]) => {
-      if (id === 'ro-ch' || id === 'ro-ch-source' || id === 'ro-ch-dur' || id === 'ra-input') return; // ditangani khusus
-      const el = document.getElementById(id);
-      if (!el || el.type === 'file') return;
-      if ('checked' in f) el.checked = !!f.checked;
-      else if (f.value !== undefined && f.value !== null && el.value !== f.value) el.value = f.value;
-    });
-    // Hitung ulang semua modul dengan nilai yang baru dipulihkan
-    try { if (typeof evaCalc === 'function') evaCalc(); } catch(e) {}
-    try { if (typeof raIntensityCalc === 'function') raIntensityCalc(); } catch(e) {}
-    try { if (typeof raTcCalc === 'function') raTcCalc(); } catch(e) {}
-    try { if (typeof roChRefresh === 'function') roChRefresh(); } catch(e) {}
-    try { if (typeof roRecalcAll === 'function') roRecalcAll(); } catch(e) {}
-    try { if (typeof gwRefresh === 'function') gwRefresh(); } catch(e) {}
-    try { if (typeof rpRender === 'function') rpRender(); } catch(e) {}
-    try { if (typeof spUnitRender === 'function') spUnitRender(); } catch(e) {}
-  }
+  try {
+    if (state.formFields) {
+      Object.entries(state.formFields).forEach(([id, f]) => {
+        if (id === 'ro-ch' || id === 'ro-ch-source' || id === 'ro-ch-dur' || id === 'ra-input') return; // ditangani khusus
+        const el = document.getElementById(id);
+        if (!el || el.type === 'file') return;
+        if ('checked' in f) el.checked = !!f.checked;
+        else if (f.value !== undefined && f.value !== null && el.value !== f.value) el.value = f.value;
+      });
+      // Hitung ulang semua modul dengan nilai yang baru dipulihkan
+      try { if (typeof evaCalc === 'function') evaCalc(); } catch(e) {}
+      try { if (typeof raIntensityCalc === 'function') raIntensityCalc(); } catch(e) {}
+      try { if (typeof raTcCalc === 'function') raTcCalc(); } catch(e) {}
+      try { if (typeof roChRefresh === 'function') roChRefresh(); } catch(e) {}
+      try { if (typeof roRecalcAll === 'function') roRecalcAll(); } catch(e) {}
+      try { if (typeof gwRefresh === 'function') gwRefresh(); } catch(e) {}
+      try { if (typeof rpRender === 'function') rpRender(); } catch(e) {}
+      try { if (typeof spUnitRender === 'function') spUnitRender(); } catch(e) {}
+    }
+  } catch (e) { _rsErr('if state.formFields ', e); }
 
   // ── Step 1 / Step 2 Runoff ──────────────────────────────────
-  if (!state._partial) {
-    const rs = state.roScen;
-    if (rs && rs.slots) {
-      const ids = (Array.isArray(rs.order) && rs.order.length ? rs.order : Object.keys(rs.slots)).map(Number).filter(n => n > 0);
-      const order = ids.length ? ids : [1];
-      roScen = { active: order.includes(rs.active) ? rs.active : order[0], order, names: rs.names || {}, nextId: rs.nextId || (Math.max.apply(null, order) + 1), slots: {} };
-      order.forEach(id => { roScen.slots[id] = rs.slots[id] || null; });
-    } else {
-      roScen = { active: 1, order: [1], names: {}, nextId: 2, slots: {} };
+  try {
+    if (!state._partial) {
+      const rs = state.roScen;
+      if (rs && rs.slots) {
+        const ids = (Array.isArray(rs.order) && rs.order.length ? rs.order : Object.keys(rs.slots)).map(Number).filter(n => n > 0);
+        const order = ids.length ? ids : [1];
+        roScen = { active: order.includes(rs.active) ? rs.active : order[0], order, names: rs.names || {}, nextId: rs.nextId || (Math.max.apply(null, order) + 1), slots: {} };
+        order.forEach(id => { roScen.slots[id] = rs.slots[id] || null; });
+      } else {
+        roScen = { active: 1, order: [1], names: {}, nextId: 2, slots: {} };
+      }
+      try { roRainPull(); } catch (e) {}
+      try { roScenRenderTabs(); } catch (e) {}
     }
-    try { roRainPull(); } catch (e) {}
-    try { roScenRenderTabs(); } catch (e) {}
-  }
+  } catch (e) { _rsErr('if state._partial ', e); }
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -24607,7 +24661,7 @@ function spUnitAddCatchFromRunoff(uid) {
   }
 
   // Mode Intensitas: tampilkan dialog pilih CH atau I
-  const chVal   = parseFloat(String(document.getElementById('ro-ch')?.value || '0').replace(/\./g, '').replace(',', '.')) || 0;
+  const chVal   = parseID(document.getElementById('ro-ch')?.value || '0') || 0;
   const iResult = (typeof roGetIntensityCalc === 'function') ? roGetIntensityCalc() : null;
   const iChEq   = (iResult && !isNaN(iResult.chEquivalent)) ? iResult.chEquivalent : 0;
   const tcH     = (typeof raTcLastResult !== 'undefined' && raTcLastResult && !isNaN(raTcLastResult.tcHour)) ? raTcLastResult.tcHour : NaN;
@@ -24905,7 +24959,7 @@ function spUnitHTML(u) {
       ? `<input id="spu-cname-${u.id}-${i}" type="text" value="${escS(c.name)}" style="width:100%;padding:4px 8px;border:1px solid var(--border);border-radius:4px;background:var(--bg-secondary);color:var(--text);font-size:12px" oninput="spUnitSyncCatch(${u.id})">`
       : `<span style="font-size:12.5px">${escS(c.name)}</span><span style="font-size:10px;background:rgba(35,153,192,0.1);color:#2399C0;border-radius:3px;padding:1px 5px;margin-left:6px">Runoff${roCatchTabBadge(c)}</span>`;
     const qCell = c.type === 'manual'
-      ? `<input id="spu-cq-${u.id}-${i}" type="text" inputmode="decimal" value="${c.q || ''}" style="width:100%;padding:4px 8px;border:1px solid var(--border);border-radius:4px;background:var(--bg-secondary);color:var(--text);font-size:12px;text-align:right;font-family:var(--mono)" placeholder="0" oninput="spUnitSyncCatch(${u.id})">`
+      ? `<input id="spu-cq-${u.id}-${i}" type="text" inputmode="decimal" value="${numAttr(c.q) || ''}" style="width:100%;padding:4px 8px;border:1px solid var(--border);border-radius:4px;background:var(--bg-secondary);color:var(--text);font-size:12px;text-align:right;font-family:var(--mono)" placeholder="0" oninput="spUnitSyncCatch(${u.id})">`
       : `<span id="spu-qval-${u.id}-${i}" style="font-family:var(--mono);font-size:12.5px;color:#e67e22;font-weight:700">${spFmt(c.q)}</span>`;
     return `<tr style="${!c.active ? 'opacity:0.45' : ''}">
       <td style="padding:7px 12px">${nameCell}</td>
@@ -25079,7 +25133,7 @@ function spUnitDesignAddComp(uid) {
   const u = spUnits.find(x => x.id === uid);
   if (!u) return;
   spUnitCompCid++;
-  u.design.comps.push({ id: spUnitCompCid, name: 'Kompartemen ' + u.design.comps.length + 1, L: '', W: '', T: '', inputMode: 'lwt' });
+  u.design.comps.push({ id: spUnitCompCid, name: 'Kompartemen ' + (u.design.comps.length + 1), L: '', W: '', T: '', inputMode: 'lwt' });
   spUnitDesignRender(uid);
 }
 
@@ -25098,6 +25152,13 @@ function spUnitDesignSyncName(uid, ci) {
   if (el) u.design.comps[ci].name = el.value;
 }
 
+/* Render ulang panel SAMBIL mempertahankan fokus & posisi kursor kolom yang sedang diketik
+   (tanpa ini, setiap ketukan membangun ulang input → fokus hilang dan hanya karakter pertama yang tersimpan). */
+function keepFocusRender(fn) {
+  const a = document.activeElement, id = a && a.id, ss = a && a.selectionStart, se = a && a.selectionEnd;
+  fn();
+  if (id) { const n = document.getElementById(id); if (n && n !== a) { try { n.focus({ preventScroll: true }); if (ss != null) n.setSelectionRange(ss, se); } catch (e) {} } }
+}
 function spUnitDesignSync(uid, ci) {
   const u = spUnits.find(x => x.id === uid);
   if (!u || !u.design.comps[ci]) return;
@@ -25108,7 +25169,7 @@ function spUnitDesignSync(uid, ci) {
   if (L) c.L = L.value;
   if (W) c.W = W.value;
   if (T) c.T = T.value;
-  spUnitDesignRender(uid);
+  keepFocusRender(() => spUnitDesignRender(uid));
   spUnitRekapRender();
   // Update design badge
   const { vol: vAkt } = spUnitGetTotalVol(u);
@@ -25660,7 +25721,7 @@ function buildRekap() {
 
   // ── CH global — selalu ambil dari input CH (bukan getCH() yang bisa return I×Tc) ──
   const chGlobal = parseFloat(
-    String(document.getElementById('ro-ch')?.value || '0').replace(/\./g,'').replace(',','.')
+    String(parseID(document.getElementById('ro-ch')?.value || '0')||0)
   ) || 0;
 
   // ── Jika mode I non-sep, hitung CH ekuivalen dari intensitas ──
@@ -26167,8 +26228,9 @@ function switchRekapViewMode(mode) {
 function scheduleAutoSave() {
   clearTimeout(autoSaveTimer);
   autoSaveTimer = setTimeout(() => {
+    autoSaveTimer = null;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState()));
+      { const _js = JSON.stringify(collectState()); localStorage.setItem(STORAGE_KEY, _js); _lastSavedSig = _js.replace(/"savedAt":"[^"]*"/, ''); }
       showSaveIndicator();
       if (typeof fileAutoWrite === 'function') fileAutoWrite();
     } catch(e) {
@@ -26177,6 +26239,28 @@ function scheduleAutoSave() {
     }
   }, 1500);
 }
+
+// Simpan SEGERA bila ada perubahan yang masih menunggu (dipanggil saat pindah menu / tab disembunyikan / ditutup)
+function flushAutoSave() {
+  if (!autoSaveTimer) return;
+  clearTimeout(autoSaveTimer); autoSaveTimer = null;
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState())); showSaveIndicator(); if (typeof fileAutoWrite === 'function') fileAutoWrite(); }
+  catch (e) { console.warn('Auto-save gagal:', e); }
+}
+// Jaring pengaman: tiap 15 dtk bandingkan keadaan sekarang dengan yang terakhir disimpan — perubahan apa pun
+// (termasuk yang tidak memicu event input/klik) tetap tersimpan, tanpa bergantung pada pemicu per-kolom.
+let _lastSavedSig = '';
+setInterval(() => {
+  try {
+    if (autoSaveTimer || document.visibilityState === 'hidden') return;
+    const js = JSON.stringify(collectState());
+    const sig = js.replace(/"savedAt":"[^"]*"/, '');
+    if (!_lastSavedSig) { _lastSavedSig = sig; return; }
+    if (sig !== _lastSavedSig) { localStorage.setItem(STORAGE_KEY, js); _lastSavedSig = sig; showSaveIndicator(); if (typeof fileAutoWrite === 'function') fileAutoWrite(); }
+  } catch (e) {}
+}, 15000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushAutoSave(); });
+window.addEventListener('pagehide', flushAutoSave);
 
 function showSaveIndicator() {
   const wrap = document.getElementById('hm-tb-saved');
@@ -26561,7 +26645,7 @@ function gsmCollect() {
   /* — Neraca per catchment (mengikuti logika buildRekap) — */
   const roMode = (typeof rekapDebitMode !== 'undefined') ? rekapDebitMode : roCalcMode;
   const isSep = roMode === 'i' && roIsSepMode();
-  const chGlobal = parseFloat(String(document.getElementById('ro-ch')?.value || '0').replace(/\./g, '').replace(',', '.')) || 0;
+  const chGlobal = parseID(document.getElementById('ro-ch')?.value || '0') || 0;
   let chGlobalI = chGlobal;
   if (roMode === 'i' && !isSep) { const ic = roGetIntensityCalc(); if (!isNaN(ic.chEquivalent) && ic.chEquivalent > 0) chGlobalI = ic.chEquivalent; }
   D.mode = roMode; D.isSep = isSep; D.chGlobal = chGlobal; D.chUsed = (roMode === 'i' && !isSep) ? chGlobalI : chGlobal;
@@ -27335,11 +27419,21 @@ document.addEventListener('DOMContentLoaded', function() {
         timeEl.textContent = `${d.toLocaleDateString('id-ID',{day:'2-digit',month:'short'})} ${d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}`;
         wrap.style.display = 'flex';
       }
-      showToast('📂 Data terakhir berhasil dimuat otomatis', 'success');
+      if (window.__restoreErrors && window.__restoreErrors.length) {
+        // Ada bagian yang gagal dipulihkan → amankan salinan asli supaya tidak tertimpa autosave
+        try { localStorage.setItem(STORAGE_KEY + '_cadangan', saved); } catch (x) {}
+        showToast('⚠ Sebagian data (' + window.__restoreErrors.length + ' bagian) gagal dimuat penuh. Salinan asli diamankan — hubungi pengembang bila ada data yang hilang.', 'error');
+      } else {
+        showToast('📂 Data terakhir berhasil dimuat otomatis', 'success');
+      }
+      if (!roRows.length) { roAddRow('Area 1', '', ''); roAddRow('Area 2', '', ''); }
     } catch(e) {
-      localStorage.removeItem(STORAGE_KEY);
-      roAddRow('Area 1', '', '');
-      roAddRow('Area 2', '', '');
+      // JANGAN hapus data tersimpan — simpan sebagai cadangan, lalu mulai dengan baris kosong
+      console.error('[muat otomatis] gagal:', e);
+      try { localStorage.setItem(STORAGE_KEY + '_cadangan', saved); } catch (x) {}
+      try { localStorage.removeItem(STORAGE_KEY); } catch (x) {}
+      showToast('⚠ Data tersimpan tidak bisa dimuat — salinannya diamankan sebagai cadangan.', 'error');
+      if (!roRows.length) { roAddRow('Area 1', '', ''); roAddRow('Area 2', '', ''); }
     }
   } else {
     roAddRow('Area 1', '', '');
@@ -32009,7 +32103,7 @@ function rpAddCatchFromRunoff(uid) {
   }
 
   // Mode Intensitas: tampilkan dialog pilih CH atau I
-  const chVal   = parseFloat(String(document.getElementById('ro-ch')?.value || '0').replace(/\./g, '').replace(',', '.')) || 0;
+  const chVal   = parseID(document.getElementById('ro-ch')?.value || '0') || 0;
   const iResult = (typeof roGetIntensityCalc === 'function') ? roGetIntensityCalc() : null;
   const iChEq   = (iResult && !isNaN(iResult.chEquivalent)) ? iResult.chEquivalent : 0;
   const tcH     = (typeof raTcLastResult !== 'undefined' && raTcLastResult && !isNaN(raTcLastResult.tcHour)) ? raTcLastResult.tcHour : NaN;
@@ -32148,7 +32242,7 @@ function rpCalcCatchQ(r, qMethod) {
   } else {
     // 'ch' atau tidak ada qMethod — pakai getCH() agar ikut mode runoff aktif
     chEq = parseFloat(
-      String(document.getElementById('ro-ch')?.value || '0').replace(/\./g,'').replace(',','.')
+      String(parseID(document.getElementById('ro-ch')?.value || '0')||0)
     ) || 0;
   }
   const q    = cv * chEq * a * 10;
@@ -32575,7 +32669,7 @@ function rpUnitHTML(u) {
       ?`<input id="rp-cname-${u.id}-${i}" type="text" value="${escS(c.name)}" style="width:100%;padding:4px 8px;border:1px solid var(--border);border-radius:4px;background:var(--bg-secondary);color:var(--text);font-size:12px" oninput="rpSyncCatch(${u.id})">`
       :`<span style="font-size:12.5px">${escS(c.name)}</span><span style="font-size:10px;background:rgba(35,153,192,0.1);color:#2399C0;border-radius:3px;padding:1px 5px;margin-left:6px">Runoff${roCatchTabBadge(c)}</span>`;
     const qCell=c.type==='manual'
-      ?`<input id="rp-cq-${u.id}-${i}" type="text" inputmode="decimal" value="${c.q||''}" style="width:100%;padding:4px 8px;border:1px solid var(--border);border-radius:4px;background:var(--bg-secondary);color:var(--text);font-size:12px;text-align:right;font-family:var(--mono)" placeholder="0" oninput="rpSyncCatch(${u.id})">`
+      ?`<input id="rp-cq-${u.id}-${i}" type="text" inputmode="decimal" value="${numAttr(c.q)||''}" style="width:100%;padding:4px 8px;border:1px solid var(--border);border-radius:4px;background:var(--bg-secondary);color:var(--text);font-size:12px;text-align:right;font-family:var(--mono)" placeholder="0" oninput="rpSyncCatch(${u.id})">`
       :`<span id="rp-qval-${u.id}-${i}" style="font-family:var(--mono);font-size:12.5px;color:#27ae60;font-weight:700">${spFmt(c.q)}</span>`;
     return `<tr style="${!c.active?'opacity:0.45':''}">
       <td style="padding:7px 12px">${nameCell}</td>
@@ -32992,6 +33086,9 @@ if(typeof _rpOrigCollectState === 'function') {
       s.rpUnits  = JSON.parse(JSON.stringify(rpUnits));
       s.rpManual = JSON.parse(JSON.stringify(rpManual));
       s.rpManualSeq = rpManualSeq;
+      // Modul Rainfall lanjutan (Debit Banjir, Hidrograf, Wilayah, Data Hilang, …) + pilihan tampilan — dulu TIDAK ikut tersimpan
+      try { if (typeof rmExport === 'function') s.rm = rmExport(); } catch (e) { console.warn('rmExport', e); }
+      try { s.uiState = { rekapDebitMode: (typeof rekapDebitMode !== 'undefined') ? rekapDebitMode : null, rekapViewMode: (typeof rekapViewMode !== 'undefined') ? rekapViewMode : null, flowFilter: (typeof _flowFilter !== 'undefined') ? _flowFilter : null, psy: (typeof _psyState !== 'undefined') ? JSON.parse(JSON.stringify(_psyState)) : null }; } catch (e) {}
     }
     return s;
   };
@@ -33011,6 +33108,16 @@ if(typeof _rpOrigRestoreState === 'function') {
     }
     // rpUnits baru saja ditimpa (termasuk dxfResults+contours) SETELAH restoreState asli
     // sempat memanggil rpRender() — render ulang di sini agar bentuk DXF pasti tampil.
+    if (state && state.rm) { try { rmImport(state.rm); } catch (e) { _rsErr('rm', e); } }
+    if (state && state.uiState) {
+      try {
+        const u = state.uiState;
+        if (u.rekapDebitMode && typeof rekapDebitMode !== 'undefined') rekapDebitMode = u.rekapDebitMode;
+        if (u.rekapViewMode && typeof rekapViewMode !== 'undefined') rekapViewMode = u.rekapViewMode;
+        if (u.flowFilter && typeof _flowFilter !== 'undefined') _flowFilter = u.flowFilter;
+        if (u.psy && typeof _psyState !== 'undefined') Object.assign(_psyState, u.psy);
+      } catch (e) { _rsErr('uiState', e); }
+    }
     if (typeof rpRender === 'function') rpRender();
   };
 }
@@ -37184,9 +37291,9 @@ function dxfIntervalTableHTML(intervals, totalVol, uid) {
     <tr id="dxf-row-${uid}-${i}">
       <td style="padding:4px 6px;font-size:11px;text-align:center">
         <div style="display:flex;align-items:center;gap:2px;justify-content:center">
-          <input id="dxf-z1-${uid}-${i}" type="text" inputmode="decimal" value="${iv.z1}" style="${_dxfInpStyle};min-width:45px" oninput="${_handlerFn}('${uid}',${i})">
+          <input id="dxf-z1-${uid}-${i}" type="text" inputmode="decimal" value="${numAttr(iv.z1)}" style="${_dxfInpStyle};min-width:45px" oninput="${_handlerFn}('${uid}',${i})">
           <span style="font-size:10px;color:var(--muted)">–</span>
-          <input id="dxf-z2-${uid}-${i}" type="text" inputmode="decimal" value="${iv.z2}" style="${_dxfInpStyle};min-width:45px" oninput="${_handlerFn}('${uid}',${i})">
+          <input id="dxf-z2-${uid}-${i}" type="text" inputmode="decimal" value="${numAttr(iv.z2)}" style="${_dxfInpStyle};min-width:45px" oninput="${_handlerFn}('${uid}',${i})">
           <span style="font-size:10px;color:var(--muted)">m</span>
         </div>
       </td>
@@ -37248,7 +37355,7 @@ function rpDxfCellEdit(uid, rowIdx) {
 
   // Baca nilai yang diedit
   const g = id => { const el=document.getElementById(id); return el?el.value:''; };
-  const pID = s => { const n=parseFloat(String(s).replace(/\./g,'').replace(',','.')); return isNaN(n)?0:n; };
+  const pID = s => { const n=parseID(s); return isNaN(n)?0:n; };
   const fmt = v => v.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2});
 
   const z1 = pID(g(`dxf-z1-${uid}-${rowIdx}`));
