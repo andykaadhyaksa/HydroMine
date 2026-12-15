@@ -881,6 +881,21 @@ select {
 .form-label span { font-weight: 400; color: var(--muted); font-family: var(--mono); font-size: 11px; }
 .form-hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
 
+/* Runoff — kartu Kombinasi Curah Hujan: grid rapi, select selebar kolom */
+.ro-rain-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-bottom:4px}
+.ro-rain-grid .form-group{margin-bottom:0;min-width:0}
+.ro-rain-grid .ro-rain-full{grid-column:1 / -1}
+.ro-rain-grid select{width:100%;min-height:38px;padding:8px 10px;text-overflow:ellipsis}
+#ro-ch-source,#ro-ch-dur{width:100%;min-height:38px;padding:8px 10px}
+#ro-rain-card .form-hint{line-height:1.5}
+/* Runoff — kartu Curah Hujan Maks (CH): semua kolom selebar kartu, tinggi & jarak seragam */
+#ro-ch-card .form-group{margin-bottom:12px}
+#ro-ch-card .form-group:last-of-type{margin-bottom:4px}
+#ro-ch-card select,#ro-ch-card input[type="text"]{width:100%;min-height:38px;padding:8px 10px;font-size:13px;text-overflow:ellipsis}
+#ro-ch-card #ro-ch{font-family:var(--mono);font-weight:600}
+#ro-ch-card .form-hint{line-height:1.5;margin-top:2px}
+@media (max-width:420px){.ro-rain-grid{grid-template-columns:1fr}}
+
 .input-hint {
   background: var(--blue-soft);
   border-left: 4px solid var(--blue);
@@ -4367,6 +4382,39 @@ details.rm-det > div { padding:0 12px 12px; }
 .rm-ms-link { border:1px solid var(--border); border-radius:6px; padding:12px; font-size:12px; line-height:1.6; color:var(--text); }
 .rm-ms-link b { color:var(--blue); }
 .rm-note input { width:84px; font:500 11.5px var(--sans); padding:2px 6px; border:1px solid var(--border); border-radius:3px; background:var(--bg-input, var(--card)); color:var(--text); text-align:right; }
+
+/* ── Tabel Catchment: kolom rata & rapi (v162) ── */
+#page-runoff .cr-header,#page-runoff .catchment-row{display:grid;grid-template-columns:32px minmax(150px,1.7fr) 104px 104px minmax(140px,1.3fr) minmax(140px,1.3fr) minmax(110px,1fr) 112px 32px;column-gap:10px;align-items:center}
+#page-runoff .cr-header{padding:0 13px;margin:2px 0 6px}
+#page-runoff .cr-header span{font-size:10.5px;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#page-runoff .cr-header span:first-child{text-align:center}
+#page-runoff .cr-header span:nth-child(3),#page-runoff .cr-header span:nth-child(4){text-align:right;padding-right:10px}
+#page-runoff .cr-header span:nth-child(8){text-align:right}
+#page-runoff .catchment-row{padding:8px 13px;margin-bottom:6px;min-height:52px}
+#page-runoff .catchment-row>input,#page-runoff .catchment-row>select{width:100%;min-width:0;height:36px;box-sizing:border-box;margin:0;padding:0 10px;font:inherit;font-size:12.5px;font-weight:400;line-height:1.2;border:1px solid var(--border);border-radius:8px;background:var(--card,#fff);color:var(--text);box-shadow:none}
+#page-runoff .catchment-row>select{padding-right:26px;text-overflow:ellipsis}
+#page-runoff .catchment-row>input:nth-of-type(2),#page-runoff .catchment-row>input:nth-of-type(3){text-align:right;font-variant-numeric:tabular-nums}
+#page-runoff .catchment-row>input::placeholder{color:var(--muted);opacity:.7}
+#page-runoff .catchment-row>input:focus,#page-runoff .catchment-row>select:focus{outline:none;border-color:var(--teal,#1b8fb8);box-shadow:0 0 0 3px rgba(27,143,184,.15)}
+#page-runoff .catchment-row .cr-num{text-align:center}
+#page-runoff .catchment-row .cr-result{display:flex;align-items:center;justify-content:flex-end;height:36px;box-sizing:border-box;padding:0 10px;border-radius:8px;background:var(--blue-soft,rgba(27,143,184,.08));font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+#page-runoff .cr-header span:nth-child(8){padding-right:10px}
+#page-runoff .catchment-row .cr-del{width:28px;height:28px;display:flex;align-items:center;justify-content:center;padding:0;justify-self:center}
+body.dark #page-runoff .catchment-row>input,body.dark #page-runoff .catchment-row>select{background:rgba(255,255,255,.05)}
+@media (max-width:1100px) and (min-width:701px){#page-runoff .cr-header,#page-runoff .catchment-row{grid-template-columns:28px minmax(110px,1.4fr) 84px 84px minmax(110px,1fr) minmax(110px,1fr) minmax(90px,.9fr) 92px 28px;column-gap:8px}}
+
+/* ── Baris atas Runoff: kolom setinggi & tanpa ruang kosong (v164) ── */
+#ro-top-grid>div{min-width:0}
+#ro-top-grid>div:not(.card)>.card:last-child{flex:1}
+.ro-grp-card{display:grid;grid-template-columns:minmax(180px,.9fr) minmax(240px,1.4fr) minmax(220px,1fr);column-gap:28px;row-gap:4px;align-items:start;margin-bottom:12px}
+.ro-grp-card>*{margin:0 !important}
+.ro-grp-card>:nth-child(1){grid-column:1;grid-row:1;align-self:center}
+.ro-grp-card>:nth-child(2){grid-column:1;grid-row:2;align-self:start}
+.ro-grp-card>:nth-child(3){grid-column:2;grid-row:1}
+.ro-grp-card>:nth-child(4){grid-column:2;grid-row:2;max-height:100px}
+.ro-grp-card>:nth-child(5){grid-column:2;grid-row:2;text-align:left !important;padding:4px 0 !important}
+.ro-grp-card>:nth-child(6){grid-column:3;grid-row:1 / span 2;border-top:0 !important;padding:0 0 0 24px !important;border-left:1px solid var(--border)}
+@media (max-width:1000px){.ro-grp-card{grid-template-columns:1fr}.ro-grp-card>*{grid-column:1 !important;grid-row:auto !important}.ro-grp-card>:nth-child(6){border-left:0;padding:8px 0 0 !important;border-top:1px solid var(--border) !important}}
 </style>
 </head>
 <body>
@@ -4674,12 +4722,12 @@ details.rm-det > div { padding:0 12px 12px; }
     <div class="eva-wiz-line"></div>
     <div class="eva-wiz-tab" id="ra-wt-4" data-step="4" onclick="raWizGoto(4)">
       <span class="eva-wiz-num">4</span>
-      <span class="eva-wiz-label">Distribusi Frekuensi</span>
+      <span class="eva-wiz-label">Durasi Hujan</span>
     </div>
     <div class="eva-wiz-line"></div>
     <div class="eva-wiz-tab" id="ra-wt-5" data-step="5" onclick="raWizGoto(5)">
       <span class="eva-wiz-num">5</span>
-      <span class="eva-wiz-label">Durasi Hujan</span>
+      <span class="eva-wiz-label">Distribusi Frekuensi</span>
     </div>
     <div class="eva-wiz-line"></div>
     <div class="eva-wiz-tab" id="ra-wt-6" data-step="6" onclick="raWizGoto(6)">
@@ -5147,165 +5195,14 @@ details.rm-det > div { padding:0 12px 12px; }
 
     <div class="eva-wiz-nav">
       <button class="eva-wiz-btn-back" onclick="raWizGoto(2)">← Kembali: Tabel Data</button>
-      <button class="eva-wiz-btn-next" onclick="raWizGoto(4)">Lanjut: Distribusi Frekuensi →</button>
+      <button class="eva-wiz-btn-next" onclick="raWizGoto(4)">Lanjut: Durasi Hujan →</button>
     </div>
   </div>
 
   <!-- ══════════════════════════════════════════
-       STEP 4 — DISTRIBUSI FREKUENSI PROBABILITAS
+       STEP 4 — DURASI HUJAN RANCANGAN
   ══════════════════════════════════════════ -->
   <div class="eva-wiz-step" id="ra-step-4">
-    <div class="rm-sub" id="rm-p1-sub" style="max-width:900px;margin:0 auto 14px">
-      <span class="rm-sub-l">Submetode</span>
-      <div class="rm-tabs" id="rm-p1-tabs">
-        <button type="button" data-d="Gumbel" onclick="rmFreqPick('Gumbel')">Gumbel</button>
-        <button type="button" data-d="Normal" onclick="rmFreqPick('Normal')">Normal</button>
-        <button type="button" data-d="Log-Normal" onclick="rmFreqPick('Log-Normal')">Log Normal</button>
-        <button type="button" data-d="Log-Pearson III" onclick="rmFreqPick('Log-Pearson III')">Log Pearson III</button>
-      </div>
-      <span class="rm-sub-l" style="font-weight:500">Pilih submetode untuk menampilkan rincian perhitungannya di bagian bawah. GEV dan Pearson III tetap dihitung sebagai pembanding (SNI 2415:2026 pasal 5.1.2, Lampiran C).</span>
-    </div>
-    
-    <div class="card" style="max-width:900px;margin:0 auto 14px">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-        <div class="section-title" style="margin-bottom:0"><div class="dot" style="background:#9b59b6"></div>Metode Distribusi Frekuensi Probabilitas</div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <select id="ra-fd-method" title="Acuan rumus perhitungan" onchange="raFDMethod=this.value;raFreqDistCalc()" style="font-size:11px;padding:5px 8px;border-radius:5px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text);cursor:pointer">
-            <option value="sni">Acuan: SNI 2415:2026 (Lampiran C)</option>
-            <option value="std">Acuan: Metode Klasik (K tabel, Yn–Sn tabel, GEV-MLE)</option>
-          </select>
-          <button onclick="raFreqDistCalc()" class="btn-primary" style="font-size:11px;padding:5px 14px">🔄 Hitung</button>
-        </div>
-      </div>
-
-      <div style="font-size:11px;color:var(--muted);margin-bottom:10px;background:var(--blue-soft);border-radius:5px;padding:7px 10px;line-height:1.5">
-        <strong style="color:var(--accent)">📊 Distribusi Frekuensi:</strong> Analisis menggunakan data <strong>CH Maksimum Tahunan</strong> (Annual Maximum Series).
-        Syarat kelayakan ditentukan berdasarkan koefisien skewness (Cs), kurtosis (Ck) dan koefisien variasi (Cv). Rumus kala ulang mengikuti <strong>SNI 2415:2026 Lampiran C</strong> (dapat diganti ke <strong>Metode Klasik</strong> pada pilihan Acuan di kanan atas).
-      </div>
-
-      <div id="ra-fd-warning" style="display:none;font-size:11px;color:#e74c3c;background:rgba(231,76,60,0.08);border-radius:5px;padding:7px 10px;margin-bottom:10px;border-left:3px solid #e74c3c">
-        ⚠️ Data CH Maksimum Tahunan belum tersedia. Jalankan Analisis Rainfall terlebih dahulu.
-      </div>
-
-      <!-- Tabel hasil semua distribusi -->
-      <div class="scrollable" style="overflow-x:auto">
-        <table id="ra-fd-table" style="width:100%;min-width:780px">
-          <thead>
-            <tr style="background:var(--bg-secondary)">
-              <th style="text-align:left;padding:7px 10px;font-size:11.5px">Distribusi</th>
-              <th style="text-align:left;padding:7px 10px;font-size:11.5px">Parameter Statistik</th>
-              <th style="text-align:left;padding:7px 10px;font-size:11.5px">Syarat Kelayakan (Cs, Ck)</th>
-              <th style="text-align:left;padding:7px 10px;font-size:11.5px">Nilai Aktual (Cv, Cs, Ck)</th>
-              <th style="text-align:center;padding:7px 10px;font-size:11.5px">Status</th>
-            </tr>
-          </thead>
-          <tbody id="ra-fd-tbody">
-            <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;font-size:12px">Klik <strong>Hitung</strong> untuk memulai analisis distribusi frekuensi</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Detail hasil yang dipilih -->
-      <div id="ra-fd-detail" style="display:none;margin-top:14px">
-        <div class="section-title" style="font-size:12px"><div class="dot" style="background:#27ae60"></div>Rekap CH Rancangan — Semua Kala Ulang</div>
-        <div class="scrollable" style="overflow-x:auto">
-          <table id="ra-fd-rekap-table" style="width:100%;min-width:600px">
-            <thead>
-              <tr style="background:var(--bg-secondary)">
-                <th style="text-align:left;padding:6px 10px;font-size:11px">Distribusi</th>
-                <th style="text-align:right;padding:6px 8px;font-size:11px">T=2</th>
-                <th style="text-align:right;padding:6px 8px;font-size:11px">T=5</th>
-                <th style="text-align:right;padding:6px 8px;font-size:11px">T=10</th>
-                <th style="text-align:right;padding:6px 8px;font-size:11px;color:#9b53b6;font-weight:700">T=20</th>
-                <th style="text-align:right;padding:6px 8px;font-size:11px">T=25</th>
-                <th style="text-align:right;padding:6px 8px;font-size:11px">T=50</th>
-                <th style="text-align:right;padding:6px 8px;font-size:11px">T=100</th>
-              </tr>
-            </thead>
-            <tbody id="ra-fd-rekap-tbody"></tbody>
-          </table>
-        </div>
-        <div style="font-size:10px;color:var(--muted);margin-top:6px;font-style:italic">
-          * Metode yang <span style="color:#27ae60;font-weight:600">direkomendasikan</span> adalah yang memenuhi syarat kelayakan distribusi (Cs dan Cv sesuai).
-          Distribusi yang tidak memenuhi syarat ditampilkan sebagai referensi.
-        </div>
-
-        <!-- Detail Perhitungan Kala Ulang (step-by-step) -->
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:18px;flex-wrap:wrap;gap:8px">
-          <div class="section-title" style="margin-bottom:0"><div class="dot" style="background:#9b59b6"></div>Detail Perhitungan CH Rancangan (Kala Ulang Terpilih)</div>
-          <span style="display:flex;gap:6px;align-items:center"><select id="ra-fd-dett" title="Kala ulang untuk contoh perhitungan" onchange="raFreqDistCalc()" style="font-size:11px;padding:4px 8px;border-radius:5px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text);cursor:pointer">
-            <option value="2">T = 2 th</option><option value="5">T = 5 th</option><option value="10">T = 10 th</option><option value="20">T = 20 th</option><option value="25">T = 25 th</option><option value="50">T = 50 th</option><option value="100">T = 100 th</option><option value="all" selected>Semua kala ulang</option>
-          </select>
-          <select id="ra-fd-detdist" style="font-size:11px;padding:4px 8px;border-radius:5px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text);cursor:pointer" onchange="raFreqDistCalc()">
-            <option value="ALL" selected>Semua distribusi</option>
-            <option value="GEV">GEV</option>
-            <option value="Normal">Normal</option>
-            <option value="Log-Normal">Log-Normal</option>
-            <option value="Gumbel">Gumbel</option>
-            <option value="Pearson III">Pearson III</option>
-            <option value="Log-Pearson III">Log-Pearson III</option>
-          </select></span>
-        </div>
-        <div style="font-size:11px;color:var(--muted);margin-bottom:10px;background:var(--blue-soft);border-radius:5px;padding:7px 10px;line-height:1.5">
-          <strong style="color:var(--accent)">🧮 Rincian Langkah Perhitungan:</strong> Pilih metode distribusi lewat dropdown di atas, atau klik langsung salah satu baris pada tabel distribusi di atas. Ditampilkan rumus perhitungan beserta tabel breakdown angka untuk kala ulang yang dipilih.
-        </div>
-        <label id="ra-fd-roundg-wrap" title="Pearson III / Log-Pearson III" style="display:flex;gap:8px;align-items:flex-start;font-size:11px;color:var(--text);cursor:pointer;margin-bottom:10px;border:1px solid var(--border);border-radius:5px;padding:7px 10px;background:var(--bg-secondary);line-height:1.5"><input type="checkbox" id="ra-fd-roundg" style="margin-top:2px" onchange="raFDRoundG=this.checked;raFreqDistCalc()"><span><strong>Bulatkan koefisien skewness ke kelipatan 0,05 (cara SNI)</strong><br><span style="color:var(--muted)">Hanya untuk Pearson III dan Log-Pearson III. Faktor K dibaca dari tabel dengan skewness dipotong ke arah nol, seperti contoh SNI Lampiran C (Log-Pearson III T=50 = 168,00 mm). Nonaktifkan untuk hasil eksak.</span></span></label>
-        <div id="ra-fd-stepdetail"></div>
-
-        <!-- Uji Kecocokan Distribusi: Chi-Kuadrat & Smirnov-Kolmogorov -->
-        <div class="section-title" style="font-size:12px;margin-top:18px"><div class="dot" style="background:#e67e22"></div>Uji Kecocokan Distribusi (Goodness of Fit)</div>
-        <div style="font-size:11px;color:var(--muted);margin-bottom:10px;background:var(--blue-soft);border-radius:5px;padding:7px 10px;line-height:1.5">
-          <strong style="color:var(--accent)">📐 Uji Chi-Square dan Kolmogorov-Smirnov</strong> pada tingkat signifikansi α = 1%, 5% dan 10%.
-          Distribusi dinyatakan <strong>ACCEPT</strong> bila nilai hitung ≤ nilai kritis. <strong>Attained α</strong> adalah peluang terlampaui nilai uji; makin besar, makin cocok distribusinya.
-        </div>
-        <div class="gof-grid">
-          <div><div class="gof-cap">Uji kesesuaian Chi-Square</div><div class="sni-scroll"><table class="sni-tbl c" id="ra-gof-table"><thead><tr><th>Uji X-Square untuk semua data</th><th>α = 1%</th><th>α = 5%</th><th>α = 10%</th><th>Attained α</th><th>Parameter χ²</th></tr></thead><tbody id="ra-gof-tbody"></tbody></table></div></div>
-          <div><div class="gof-cap">Uji kesesuaian Kolmogorov-Smirnov</div><div class="sni-scroll"><table class="sni-tbl c"><thead><tr><th>Uji Kolmogorov-Smirnov untuk semua data</th><th>α = 1%</th><th>α = 5%</th><th>α = 10%</th><th>Attained α</th><th>D max</th></tr></thead><tbody id="ra-gof-ks-tbody"></tbody></table></div></div>
-        </div>
-        <div id="ra-gof-concl"></div>
-        <div id="ra-gof-note" style="font-size:10px;color:var(--muted);margin-top:6px;font-style:italic"></div>
-
-        <!-- Grafik Distribusi Frekuensi CDF -->
-        <div class="section-title" style="font-size:12px;margin-top:22px"><div class="dot" style="background:#3598B0"></div>Grafik Analisis Distribusi Frekuensi (CDF)</div>
-        <div style="font-size:11px;color:var(--muted);margin-bottom:10px;background:var(--blue-soft);border-radius:5px;padding:7px 10px;line-height:1.5">
-          <strong style="color:var(--accent)">📈 Non-Exceedance Probability</strong> vs nilai CH Maksimum Tahunan untuk semua metode distribusi.
-          Titik hitam (●) adalah data empiris (Weibull plotting position).
-        </div>
-        <div style="position:relative;background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px">
-          <!-- Download toolbar -->
-          <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-bottom:10px">
-            <span style="font-size:10px;color:var(--muted);font-family:var(--mono)">Unduh grafik:</span>
-            <button onclick="raDownloadCDFChart('png')"
-              style="display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;padding:4px 12px;border-radius:5px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text);cursor:pointer;transition:all 0.15s"
-              onmouseover="this.style.borderColor='#48B8E6';this.style.color='#48B8E6'"
-              onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text)'">
-              ⬇ PNG
-            </button>
-            <button onclick="raDownloadCDFChart('jpg')"
-              style="display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;padding:4px 12px;border-radius:5px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text);cursor:pointer;transition:all 0.15s"
-              onmouseover="this.style.borderColor='#2ecc71';this.style.color='#2ecc71'"
-              onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text)'">
-              ⬇ JPG
-            </button>
-          </div>
-          <canvas id="ra-fd-chart" style="width:100%;max-height:420px"></canvas>
-        </div>
-        <div style="font-size:10px;color:var(--muted);margin-top:6px;font-style:italic">
-          * Plotting position empiris: P = m/(n+1) — Weibull formula. Sumbu-X = nilai CH (mm), Sumbu-Y = Non-Exceedance Probability F(x).
-        </div>
-      </div>
-    </div>
-
-    <div class="eva-wiz-nav" style="max-width:900px;margin:20px auto 0">
-      <button class="eva-wiz-btn-back" onclick="raWizGoto(3)">← Kembali: Uji Data Statistik</button>
-      <button class="eva-wiz-btn-next" onclick="raWizGoto(5)">Lanjut: Durasi Hujan Rancangan →</button>
-    </div>
-  </div>
-
-  <!-- ══════════════════════════════════════════
-       STEP 5 — DURASI HUJAN RANCANGAN
-  ══════════════════════════════════════════ -->
-  <div class="eva-wiz-step" id="ra-step-5">
 
     <div class="card" style="max-width:900px;margin:0 auto 14px">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
@@ -5325,7 +5222,7 @@ details.rm-det > div { padding:0 12px 12px; }
 
       <div id="ra-dur-content" style="display:none">
         <!-- Tabel 10 Tertinggi per Durasi -->
-        <div class="section-title" style="font-size:12px;flex-wrap:wrap;gap:8px"><div class="dot" style="background:#16a085"></div>10 Data CH Tertinggi per Durasi (mm)<span style="flex:1"></span><label style="font-size:11px;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:6px">Angka di belakang koma <select id="ra-dur-dec" onchange="raDurSetDec(this.value)" style="padding:3px 6px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:inherit;font-size:11px"><option value="0">0 (12)</option><option value="1">1 (12,3)</option><option value="2">2 (12,34)</option><option value="3">3 (12,345)</option><option value="4">4 (12,3456)</option></select></label></div>
+        <div class="section-title" style="font-size:12px;flex-wrap:wrap;gap:8px"><div class="dot" style="background:#16a085"></div><span id="ra-dur-title">10</span> Data CH Tertinggi per Durasi (mm)<span style="flex:1"></span><label style="font-size:11px;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:6px">Jumlah data <select id="ra-dur-n" onchange="raDurSetN(this.value)" style="padding:3px 6px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:inherit;font-size:11px"><option value="10">10</option><option value="20">20</option><option value="30">30</option><option value="50">50</option></select></label><label style="font-size:11px;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:6px">Angka di belakang koma <select id="ra-dur-dec" onchange="raDurSetDec(this.value)" style="padding:3px 6px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:inherit;font-size:11px"><option value="0">0 (12)</option><option value="1">1 (12,3)</option><option value="2">2 (12,34)</option><option value="3">3 (12,345)</option><option value="4">4 (12,3456)</option></select></label></div>
         <div class="scrollable" style="overflow-x:auto">
           <table id="ra-dur-table" style="width:100%;min-width:680px;border-collapse:collapse">
             <thead>
@@ -5505,7 +5402,7 @@ details.rm-det > div { padding:0 12px 12px; }
                       <option value="100">T = 100 tahun</option>
                     </select>
                     <button onclick="raCH84FillKala()" style="padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer;background:var(--blue-soft);color:var(--blue);border:1.5px solid var(--blue);border-radius:6px">
-                      ↺ Ambil dari Step 4
+                      ↺ Ambil dari Step 5
                     </button>
                   </div>
                   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
@@ -5617,7 +5514,167 @@ details.rm-det > div { padding:0 12px 12px; }
     </div>
 
     <div class="eva-wiz-nav" style="max-width:900px;margin:20px auto 0">
-      <button class="eva-wiz-btn-back" onclick="raWizGoto(4)">← Kembali: Distribusi Frekuensi</button>
+      <button class="eva-wiz-btn-back" onclick="raWizGoto(3)">← Kembali: Uji Data Statistik</button>
+      <button class="eva-wiz-btn-next" onclick="raWizGoto(5)">Lanjut: Distribusi Frekuensi →</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       STEP 5 — DISTRIBUSI FREKUENSI PROBABILITAS
+  ══════════════════════════════════════════ -->
+  <div class="eva-wiz-step" id="ra-step-5">
+    <div class="rm-sub" id="rm-p1-sub" style="max-width:900px;margin:0 auto 14px">
+      <span class="rm-sub-l">Submetode</span>
+      <div class="rm-tabs" id="rm-p1-tabs">
+        <button type="button" data-d="Gumbel" onclick="rmFreqPick('Gumbel')">Gumbel</button>
+        <button type="button" data-d="Normal" onclick="rmFreqPick('Normal')">Normal</button>
+        <button type="button" data-d="Log-Normal" onclick="rmFreqPick('Log-Normal')">Log Normal</button>
+        <button type="button" data-d="Log-Pearson III" onclick="rmFreqPick('Log-Pearson III')">Log Pearson III</button>
+      </div>
+      <span class="rm-sub-l" style="font-weight:500">Pilih submetode untuk menampilkan rincian perhitungannya di bagian bawah. GEV dan Pearson III tetap dihitung sebagai pembanding (SNI 2415:2026 pasal 5.1.2, Lampiran C).</span>
+    </div>
+    
+    <div class="card" style="max-width:900px;margin:0 auto 14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+        <div class="section-title" style="margin-bottom:0"><div class="dot" style="background:#9b59b6"></div>Metode Distribusi Frekuensi Probabilitas</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <label style="font-size:11px;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:6px">Durasi CH (Xi) <select id="ra-fd-dur" title="Durasi curah hujan yang dipakai sebagai Xi (sesuai Step 4 — Durasi Hujan)" onchange="raFDDur=[24,48,72,96].includes(parseInt(this.value))?parseInt(this.value):24;try{localStorage.setItem('hs_fd_dur',raFDDur)}catch(e){};raFreqDistCalc()" style="font-size:11px;padding:5px 8px;border-radius:5px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text);cursor:pointer">
+            <option value="24">24 Jam</option>
+            <option value="48">48 Jam</option>
+            <option value="72">72 Jam</option>
+            <option value="96">96 Jam</option>
+          </select></label>
+          <select id="ra-fd-method" title="Acuan rumus perhitungan" onchange="raFDMethod=this.value;raFreqDistCalc()" style="font-size:11px;padding:5px 8px;border-radius:5px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text);cursor:pointer">
+            <option value="sni">Acuan: SNI 2415:2026 (Lampiran C)</option>
+            <option value="std">Acuan: Metode Klasik (K tabel, Yn–Sn tabel, GEV-MLE)</option>
+          </select>
+          <button onclick="raFreqDistCalc()" class="btn-primary" style="font-size:11px;padding:5px 14px">🔄 Hitung</button>
+        </div>
+      </div>
+
+      <div style="font-size:11px;color:var(--muted);margin-bottom:10px;background:var(--blue-soft);border-radius:5px;padding:7px 10px;line-height:1.5">
+        <strong style="color:var(--accent)">📊 Distribusi Frekuensi:</strong> Analisis menggunakan data <strong>CH Maksimum Tahunan</strong> (Annual Maximum Series) durasi <strong id="ra-fd-dur-label">24 jam</strong>.
+        Syarat kelayakan ditentukan berdasarkan koefisien skewness (Cs), kurtosis (Ck) dan koefisien variasi (Cv). Rumus kala ulang mengikuti <strong>SNI 2415:2026 Lampiran C</strong> (dapat diganti ke <strong>Metode Klasik</strong> pada pilihan Acuan di kanan atas).
+      </div>
+      <div id="ra-fd-dur-warning" style="display:none;font-size:11px;color:#e74c3c;background:rgba(231,76,60,0.08);border-radius:5px;padding:7px 10px;margin-bottom:10px;border-left:3px solid #e74c3c">
+        ⚠️ CH durasi ini tidak bisa dihitung dari data: tidak ada hari berurutan yang cukup. Distribusi frekuensi tetap ditampilkan untuk CH 24 jam.
+      </div>
+
+      <div id="ra-fd-warning" style="display:none;font-size:11px;color:#e74c3c;background:rgba(231,76,60,0.08);border-radius:5px;padding:7px 10px;margin-bottom:10px;border-left:3px solid #e74c3c">
+        ⚠️ Data CH Maksimum Tahunan belum tersedia. Jalankan Analisis Rainfall terlebih dahulu.
+      </div>
+
+      <!-- Tabel hasil semua distribusi -->
+      <div class="scrollable" style="overflow-x:auto">
+        <table id="ra-fd-table" style="width:100%;min-width:780px">
+          <thead>
+            <tr style="background:var(--bg-secondary)">
+              <th style="text-align:left;padding:7px 10px;font-size:11.5px">Distribusi</th>
+              <th style="text-align:left;padding:7px 10px;font-size:11.5px">Parameter Statistik</th>
+              <th style="text-align:left;padding:7px 10px;font-size:11.5px">Syarat Kelayakan (Cs, Ck)</th>
+              <th style="text-align:left;padding:7px 10px;font-size:11.5px">Nilai Aktual (Cv, Cs, Ck)</th>
+              <th style="text-align:center;padding:7px 10px;font-size:11.5px">Status</th>
+            </tr>
+          </thead>
+          <tbody id="ra-fd-tbody">
+            <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;font-size:12px">Klik <strong>Hitung</strong> untuk memulai analisis distribusi frekuensi</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Detail hasil yang dipilih -->
+      <div id="ra-fd-detail" style="display:none;margin-top:14px">
+        <div class="section-title" style="font-size:12px"><div class="dot" style="background:#27ae60"></div>Rekap CH Rancangan — Semua Kala Ulang</div>
+        <div class="scrollable" style="overflow-x:auto">
+          <table id="ra-fd-rekap-table" style="width:100%;min-width:600px">
+            <thead>
+              <tr style="background:var(--bg-secondary)">
+                <th style="text-align:left;padding:6px 10px;font-size:11px">Distribusi</th>
+                <th style="text-align:right;padding:6px 8px;font-size:11px">T=2</th>
+                <th style="text-align:right;padding:6px 8px;font-size:11px">T=5</th>
+                <th style="text-align:right;padding:6px 8px;font-size:11px">T=10</th>
+                <th style="text-align:right;padding:6px 8px;font-size:11px;color:#9b53b6;font-weight:700">T=20</th>
+                <th style="text-align:right;padding:6px 8px;font-size:11px">T=25</th>
+                <th style="text-align:right;padding:6px 8px;font-size:11px">T=50</th>
+                <th style="text-align:right;padding:6px 8px;font-size:11px">T=100</th>
+              </tr>
+            </thead>
+            <tbody id="ra-fd-rekap-tbody"></tbody>
+          </table>
+        </div>
+        <div style="font-size:10px;color:var(--muted);margin-top:6px;font-style:italic">
+          * Metode yang <span style="color:#27ae60;font-weight:600">direkomendasikan</span> adalah yang memenuhi syarat kelayakan distribusi (Cs dan Cv sesuai).
+          Distribusi yang tidak memenuhi syarat ditampilkan sebagai referensi.
+        </div>
+
+        <!-- Detail Perhitungan Kala Ulang (step-by-step) -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:18px;flex-wrap:wrap;gap:8px">
+          <div class="section-title" style="margin-bottom:0"><div class="dot" style="background:#9b59b6"></div>Detail Perhitungan CH Rancangan (Kala Ulang Terpilih)</div>
+          <span style="display:flex;gap:6px;align-items:center"><select id="ra-fd-dett" title="Kala ulang untuk contoh perhitungan" onchange="raFreqDistCalc()" style="font-size:11px;padding:4px 8px;border-radius:5px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text);cursor:pointer">
+            <option value="2">T = 2 th</option><option value="5">T = 5 th</option><option value="10">T = 10 th</option><option value="20">T = 20 th</option><option value="25">T = 25 th</option><option value="50">T = 50 th</option><option value="100">T = 100 th</option><option value="all" selected>Semua kala ulang</option>
+          </select>
+          <select id="ra-fd-detdist" style="font-size:11px;padding:4px 8px;border-radius:5px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text);cursor:pointer" onchange="raFreqDistCalc()">
+            <option value="ALL" selected>Semua distribusi</option>
+            <option value="GEV">GEV</option>
+            <option value="Normal">Normal</option>
+            <option value="Log-Normal">Log-Normal</option>
+            <option value="Gumbel">Gumbel</option>
+            <option value="Pearson III">Pearson III</option>
+            <option value="Log-Pearson III">Log-Pearson III</option>
+          </select></span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:10px;background:var(--blue-soft);border-radius:5px;padding:7px 10px;line-height:1.5">
+          <strong style="color:var(--accent)">🧮 Rincian Langkah Perhitungan:</strong> Pilih metode distribusi lewat dropdown di atas, atau klik langsung salah satu baris pada tabel distribusi di atas. Ditampilkan rumus perhitungan beserta tabel breakdown angka untuk kala ulang yang dipilih.
+        </div>
+        <label id="ra-fd-roundg-wrap" title="Pearson III / Log-Pearson III" style="display:flex;gap:8px;align-items:flex-start;font-size:11px;color:var(--text);cursor:pointer;margin-bottom:10px;border:1px solid var(--border);border-radius:5px;padding:7px 10px;background:var(--bg-secondary);line-height:1.5"><input type="checkbox" id="ra-fd-roundg" style="margin-top:2px" onchange="raFDRoundG=this.checked;raFreqDistCalc()"><span><strong>Bulatkan koefisien skewness ke kelipatan 0,05 (cara SNI)</strong><br><span style="color:var(--muted)">Hanya untuk Pearson III dan Log-Pearson III. Faktor K dibaca dari tabel dengan skewness dipotong ke arah nol, seperti contoh SNI Lampiran C (Log-Pearson III T=50 = 168,00 mm). Nonaktifkan untuk hasil eksak.</span></span></label>
+        <div id="ra-fd-stepdetail"></div>
+
+        <!-- Uji Kecocokan Distribusi: Chi-Kuadrat & Smirnov-Kolmogorov -->
+        <div class="section-title" style="font-size:12px;margin-top:18px"><div class="dot" style="background:#e67e22"></div>Uji Kecocokan Distribusi (Goodness of Fit)</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:10px;background:var(--blue-soft);border-radius:5px;padding:7px 10px;line-height:1.5">
+          <strong style="color:var(--accent)">📐 Uji Chi-Square dan Kolmogorov-Smirnov</strong> pada tingkat signifikansi α = 1%, 5% dan 10%.
+          Distribusi dinyatakan <strong>ACCEPT</strong> bila nilai hitung ≤ nilai kritis. <strong>Attained α</strong> adalah peluang terlampaui nilai uji; makin besar, makin cocok distribusinya.
+        </div>
+        <div class="gof-grid">
+          <div><div class="gof-cap">Uji kesesuaian Chi-Square</div><div class="sni-scroll"><table class="sni-tbl c" id="ra-gof-table"><thead><tr><th>Uji X-Square untuk semua data</th><th>α = 1%</th><th>α = 5%</th><th>α = 10%</th><th>Attained α</th><th>Parameter χ²</th></tr></thead><tbody id="ra-gof-tbody"></tbody></table></div></div>
+          <div><div class="gof-cap">Uji kesesuaian Kolmogorov-Smirnov</div><div class="sni-scroll"><table class="sni-tbl c"><thead><tr><th>Uji Kolmogorov-Smirnov untuk semua data</th><th>α = 1%</th><th>α = 5%</th><th>α = 10%</th><th>Attained α</th><th>D max</th></tr></thead><tbody id="ra-gof-ks-tbody"></tbody></table></div></div>
+        </div>
+        <div id="ra-gof-concl"></div>
+        <div id="ra-gof-note" style="font-size:10px;color:var(--muted);margin-top:6px;font-style:italic"></div>
+
+        <!-- Grafik Distribusi Frekuensi CDF -->
+        <div class="section-title" style="font-size:12px;margin-top:22px"><div class="dot" style="background:#3598B0"></div>Grafik Analisis Distribusi Frekuensi (CDF)</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:10px;background:var(--blue-soft);border-radius:5px;padding:7px 10px;line-height:1.5">
+          <strong style="color:var(--accent)">📈 Non-Exceedance Probability</strong> vs nilai CH Maksimum Tahunan untuk semua metode distribusi.
+          Titik hitam (●) adalah data empiris (Weibull plotting position).
+        </div>
+        <div style="position:relative;background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px">
+          <!-- Download toolbar -->
+          <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-bottom:10px">
+            <span style="font-size:10px;color:var(--muted);font-family:var(--mono)">Unduh grafik:</span>
+            <button onclick="raDownloadCDFChart('png')"
+              style="display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;padding:4px 12px;border-radius:5px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text);cursor:pointer;transition:all 0.15s"
+              onmouseover="this.style.borderColor='#48B8E6';this.style.color='#48B8E6'"
+              onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text)'">
+              ⬇ PNG
+            </button>
+            <button onclick="raDownloadCDFChart('jpg')"
+              style="display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;padding:4px 12px;border-radius:5px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text);cursor:pointer;transition:all 0.15s"
+              onmouseover="this.style.borderColor='#2ecc71';this.style.color='#2ecc71'"
+              onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text)'">
+              ⬇ JPG
+            </button>
+          </div>
+          <canvas id="ra-fd-chart" style="width:100%;max-height:420px"></canvas>
+        </div>
+        <div style="font-size:10px;color:var(--muted);margin-top:6px;font-style:italic">
+          * Plotting position empiris: P = m/(n+1) — Weibull formula. Sumbu-X = nilai CH (mm), Sumbu-Y = Non-Exceedance Probability F(x).
+        </div>
+      </div>
+    </div>
+
+    <div class="eva-wiz-nav" style="max-width:900px;margin:20px auto 0">
+      <button class="eva-wiz-btn-back" onclick="raWizGoto(4)">← Kembali: Durasi Hujan</button>
       <button class="eva-wiz-btn-next" onclick="raWizGoto(6)">Lanjut: Intensitas Hujan →</button>
     </div>
   </div>
@@ -5633,7 +5690,7 @@ details.rm-det > div { padding:0 12px 12px; }
       </div>
 
       <div style="font-size:11px;color:var(--muted);margin-bottom:12px;background:var(--blue-soft);border-radius:5px;padding:7px 10px;line-height:1.5">
-        <strong style="color:var(--accent)">🌧️ Metode Mononobe:</strong> Menghitung intensitas hujan jam-jaman dari curah hujan rancangan (R24) berdasarkan hasil Distribusi Frekuensi (Step 4), menggunakan rumus empiris Mononobe untuk menyusun Kurva IDF (Intensity-Duration-Frequency).
+        <strong style="color:var(--accent)">🌧️ Metode Mononobe:</strong> Menghitung intensitas hujan jam-jaman dari curah hujan rancangan (R24) berdasarkan hasil Distribusi Frekuensi (Step 5), menggunakan rumus empiris Mononobe untuk menyusun Kurva IDF (Intensity-Duration-Frequency).
       </div>
 
       <!-- Formula box -->
@@ -5666,7 +5723,7 @@ details.rm-det > div { padding:0 12px 12px; }
         <div class="form-group" style="margin-bottom:0">
           <label class="form-label">Sumber R24</label>
           <select id="ra-ih-source" style="width:100%;font-size:12px;padding:7px 10px;border-radius:6px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text);cursor:pointer" onchange="raIntensityCalc()">
-            <option value="auto" selected>Otomatis dari Distribusi Frekuensi (Step 4)</option>
+            <option value="auto" selected>Otomatis dari Distribusi Frekuensi (Step 5)</option>
             <option value="manual">Input Manual</option>
           </select>
         </div>
@@ -5684,7 +5741,7 @@ details.rm-det > div { padding:0 12px 12px; }
         </div>
         <div class="form-group" style="margin-bottom:0">
           <label class="form-label">Distribusi Terpakai</label>
-          <select id="ra-ih-dist" style="width:100%;font-size:12px;padding:7px 10px;border-radius:6px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text);cursor:pointer" onchange="raIntensityCalc()">
+          <select id="ra-ih-dist" style="width:100%;font-size:12px;padding:7px 10px;border-radius:6px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text);cursor:pointer" onchange="raIhDistManual()">
             <option value="GEV">GEV</option>
             <option value="Normal">Normal</option>
             <option value="Log-Normal">Log-Normal</option>
@@ -5692,6 +5749,7 @@ details.rm-det > div { padding:0 12px 12px; }
             <option value="Pearson III">Pearson III</option>
             <option value="Log-Pearson III">Log-Pearson III</option>
           </select>
+          <div id="ra-ih-dist-hint" style="font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.45"></div>
         </div>
         <div class="form-group" style="margin-bottom:0" id="ra-ih-manual-wrap" style="display:none">
           <label class="form-label">R24 Manual <span>(mm)</span></label>
@@ -5700,7 +5758,7 @@ details.rm-det > div { padding:0 12px 12px; }
       </div>
 
       <div id="ra-ih-warning" style="display:none;font-size:11px;color:#e74c3c;background:rgba(231,76,60,0.08);border-radius:5px;padding:7px 10px;margin-bottom:10px;border-left:3px solid #e74c3c">
-        ⚠️ CH rancangan (R24) belum tersedia. Jalankan Distribusi Frekuensi di Step 4 terlebih dahulu, atau gunakan input manual.
+        ⚠️ CH rancangan (R24) belum tersedia. Jalankan Distribusi Frekuensi di Step 5 terlebih dahulu, atau gunakan input manual.
       </div>
 
       <!-- Ringkasan R24 terpakai -->
@@ -5754,7 +5812,7 @@ details.rm-det > div { padding:0 12px 12px; }
       </div>
       <div style="font-size:10px;color:var(--muted);margin-top:6px;font-style:italic">
         * Durasi: 5–1440 menit (standar jam-jaman) + 42, 56, 72, dan 84 jam (durasi panjang untuk sediment pond KepMen ESDM). Kolom kala ulang terpilih ditandai warna.<br>
-        * Baris <strong>CH Rancangan (R24)</strong> menampilkan curah hujan hasil analisis Distribusi Frekuensi (Step 4) untuk masing-masing periode kala ulang, yang menjadi dasar perhitungan intensitas Mononobe di bawahnya.
+        * Baris <strong>CH Rancangan (R24)</strong> menampilkan curah hujan hasil analisis Distribusi Frekuensi (Step 5) untuk masing-masing periode kala ulang, yang menjadi dasar perhitungan intensitas Mononobe di bawahnya.
       </div>
 
 
@@ -5820,7 +5878,7 @@ details.rm-det > div { padding:0 12px 12px; }
     </div>
 
     <div class="eva-wiz-nav" style="max-width:900px;margin:20px auto 0">
-      <button class="eva-wiz-btn-back" onclick="raWizGoto(5)">← Kembali: Durasi Hujan</button>
+      <button class="eva-wiz-btn-back" onclick="raWizGoto(5)">← Kembali: Distribusi Frekuensi</button>
       <button class="eva-wiz-btn-next" onclick="raWizGoto(7)">Lanjut: Waktu Konsentrasi →</button>
     </div>
   </div>
@@ -6259,11 +6317,23 @@ details.rm-det > div { padding:0 12px 12px; }
 
 <div class="page" id="page-runoff">
 
-  <div class="page-header">
+  <div class="page-header" style="align-items:center;flex-wrap:wrap;gap:10px 24px">
     <div>
       <div class="page-title">Runoff Contact Water</div>
       <div class="page-subtitle">Perhitungan debit air limpasan dari area terkontaminasi tambang</div>
     </div>
+    <div id="ro-scen-bar" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:auto"></div>
+    <style>
+      .ro-tab{display:inline-flex;align-items:center;gap:7px;padding:6px 6px 6px 12px;border-radius:8px;border:1.5px solid var(--border);background:var(--bg-secondary);color:var(--text);cursor:pointer;font:inherit;font-size:12px;line-height:1.2}
+      .ro-tab b{font-weight:700}
+      .ro-tab small{font-size:10.5px;color:var(--muted)}
+      .ro-tab.on{border-color:#3598B0;background:var(--blue-soft)}
+      .ro-tab.on b{color:#3598B0}
+      .ro-tab .x{display:inline-flex;width:18px;height:18px;align-items:center;justify-content:center;border-radius:50%;color:var(--muted);font-size:13px}
+      .ro-tab .x:hover{background:rgba(231,76,60,.15);color:#e74c3c}
+      .ro-tab-add,.ro-tab-copy{font:inherit;font-size:12px;padding:6px 10px;border-radius:8px;border:1.5px dashed var(--border);background:transparent;color:var(--muted);cursor:pointer}
+      .ro-tab-add:hover,.ro-tab-copy:hover{color:var(--text);border-color:#3598B0}
+    </style>
   </div>
 
   <!-- Formula box -->
@@ -6294,15 +6364,42 @@ details.rm-det > div { padding:0 12px 12px; }
   </div>
 
   <!-- TOP SECTION: 3-col layout — CH+Grup | WTP | Koefisien -->
-  <div style="display:grid;grid-template-columns:1fr 1.4fr 1.6fr;gap:14px;margin-bottom:14px;align-items:stretch">
+  <div style="display:grid;grid-template-columns:1fr 1.4fr 1.6fr;gap:12px;margin-bottom:12px;align-items:stretch" id="ro-top-grid">
 
     <!-- COL A: CH Maksimum + Pengelompokan -->
     <div style="display:flex;flex-direction:column;gap:12px;min-height:0">
 
+      <!-- Kombinasi Hujan (Xi, kala ulang, distribusi) — sama dengan Rainfall Step 5 & 6 -->
+      <div class="card" id="ro-rain-card">
+        <div class="section-title"><div class="dot" style="background:#3598B0"></div>Kombinasi Curah Hujan</div>
+        <div style="font-size:10.5px;color:var(--muted);margin-bottom:8px;line-height:1.5">Pilihan ini sama dengan Rainfall Analysis Step 5 &amp; 6 dan tersimpan terpisah untuk tiap tab.</div>
+        <div class="ro-rain-grid">
+          <div class="form-group">
+            <label class="form-label">Durasi CH (Xi)</label>
+            <select id="ro-rain-dur" onchange="roRainPush()">
+              <option value="24">24 jam</option><option value="48">48 jam</option><option value="72">72 jam</option><option value="96">96 jam</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kala Ulang <span>(tahun)</span></label>
+            <select id="ro-rain-t" onchange="roRainPush()">
+              <option value="2">2 tahun</option><option value="5">5 tahun</option><option value="10">10 tahun</option><option value="20">20 tahun</option><option value="25">25 tahun</option><option value="50">50 tahun</option><option value="100">100 tahun</option>
+            </select>
+          </div>
+          <div class="form-group ro-rain-full">
+            <label class="form-label">Distribusi Frekuensi</label>
+            <select id="ro-rain-dist" onchange="roRainPush()">
+              <option value="GEV">GEV</option><option value="Normal">Normal</option><option value="Log-Normal">Log-Normal</option><option value="Gumbel">Gumbel</option><option value="Pearson III">Pearson III</option><option value="Log-Pearson III">Log-Pearson III</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-hint" id="ro-rain-hint" style="margin-top:4px;font-size:11px"></div>
+      </div>
+
       <!-- CH Maksimum (mode: CH) -->
       <div class="card" id="ro-ch-card">
         <div class="section-title"><div class="dot"></div>Curah Hujan Maks (CH)</div>
-        <div class="form-group" style="margin-bottom:8px">
+        <div class="form-group">
           <label class="form-label">Sumber Curah Hujan</label>
           <select id="ro-ch-source" onchange="roSetChSource(this.value)">
             <option value="aktual">Opsi 1 — Curah Hujan Maksimal Aktual</option>
@@ -6310,7 +6407,13 @@ details.rm-det > div { padding:0 12px 12px; }
             <option value="manual">Opsi 3 — Input Manual</option>
           </select>
         </div>
-        <div class="form-group" style="margin-bottom:4px">
+        <div class="form-group" id="ro-ch-dur-wrap">
+          <label class="form-label">Durasi CH Maksimal Aktual</label>
+          <select id="ro-ch-dur" onchange="roSetChDur(this.value)">
+            <option value="24">24 jam</option><option value="48">48 jam</option><option value="72">72 jam</option><option value="96">96 jam</option>
+          </select>
+        </div>
+        <div class="form-group">
           <label class="form-label">CH <span id="ro-ch-label-sub">(mm/hari)</span></label>
           <input type="text" id="ro-ch" inputmode="decimal" placeholder="Jalankan Rainfall Analysis dahulu"  readonly onchange="roRecalcAll()" oninput="roRecalcAll()">
         </div>
@@ -6350,58 +6453,41 @@ details.rm-det > div { padding:0 12px 12px; }
 
       <!-- Pengelompokan Catchment -->
 
-      <div class="card" style="flex:1;display:flex;flex-direction:column">
-        <div class="section-title"><div class="dot"></div>Pengelompokan Catchment</div>
-        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.5">Buat grup kustom per Tahun, Pit, atau Fase</div>
-        <div style="display:flex;gap:7px;margin-bottom:8px">
-          <input type="text" id="rogrp-input" placeholder="Nama grup (cth: Pit A)..." style="flex:1;font-size:12px">
-          <button class="btn-primary" onclick="roGroupAdd()" style="padding:7px 10px;font-size:13px;white-space:nowrap">＋</button>
-        </div>
-        <div id="rogrp-list" style="display:flex;flex-direction:column;gap:5px;max-height:100px;overflow-y:auto"></div>
-        <div id="rogrp-empty" style="font-size:11px;color:var(--muted);text-align:center;padding:8px 0">Belum ada grup</div>
-        <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border)">
-          <div style="font-size:10px;color:var(--muted);margin-bottom:6px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase">Tampilkan ringkasan per:</div>
-          <div style="display:flex;gap:5px;flex-wrap:wrap">
-            <button id="grpby-wtp"   onclick="roSetGroupBy('wtp')"   class="grpby-btn grpby-active" style="font-size:10px;padding:3px 9px">Lokasi Pengolahan</button>
-            <button id="grpby-group" onclick="roSetGroupBy('group')" class="grpby-btn"              style="font-size:10px;padding:3px 9px">Grup Kustom</button>
-            <button id="grpby-none"  onclick="roSetGroupBy('none')"  class="grpby-btn"              style="font-size:10px;padding:3px 9px">Semua</button>
-          </div>
-        </div>
       </div>
-    </div>
 
     <!-- COL B: Lokasi Pengolahan (WTP) + Lokasi Penampungan — full height -->
     <div style="display:flex;flex-direction:column;gap:12px;min-height:0">
-    <div class="card" style="flex:1;display:flex;flex-direction:column;min-height:0">
+    <div class="card" style="display:flex;flex-direction:column;min-height:0">
       <div class="section-title"><div class="dot" style="background:#7c3aed"></div>Lokasi Pengolahan Air Limbah</div>
       <div style="font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.5">Daftarkan tiap lokasi pengolahan air limbah. Setiap catchment area dapat diarahkan ke salah satu lokasi.</div>
       <div style="display:flex;gap:8px;margin-bottom:12px">
         <input type="text" id="wtp-name-input" placeholder="Nama lokasi pengolahan..." style="flex:1;font-size:13px">
         <button class="btn-primary" onclick="wtpAdd()" style="padding:8px 14px;font-size:12px;white-space:nowrap">＋ Tambah</button>
       </div>
-      <div id="wtp-list" style="display:flex;flex-direction:column;gap:7px;overflow-y:auto;flex:1;min-height:0"></div>
-      <div id="wtp-empty" style="font-size:12px;color:var(--muted);text-align:center;padding:20px 0;border:1.5px dashed var(--border);border-radius:8px;margin-top:4px">
-        <div style="font-size:24px;margin-bottom:6px;opacity:0.3">⚙</div>
+      <div id="wtp-list" style="display:flex;flex-direction:column;gap:7px;overflow-y:auto;max-height:320px;min-height:0"></div>
+      <div id="wtp-empty" style="font-size:12px;color:var(--muted);text-align:center;padding:10px 0;border:1.5px dashed var(--border);border-radius:8px;margin-top:4px">
+        <div style="font-size:18px;margin-bottom:2px;opacity:0.3">⚙</div>
         <div>Belum ada lokasi pengolahan</div>
         <div style="font-size:10px;margin-top:3px;opacity:0.7">Tambah lokasi di atas untuk mengalokasikan catchment</div>
       </div>
     </div>
 
     <!-- Lokasi Penampungan Air Limbah -->
-    <div class="card" style="flex:1;display:flex;flex-direction:column;min-height:0">
+    <div class="card" style="display:flex;flex-direction:column;min-height:0">
       <div class="section-title"><div class="dot" style="background:#0891b2"></div>Lokasi Penampungan Air Limbah</div>
       <div style="font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.5">Daftarkan tiap lokasi penampungan air limbah (mis. kolam penampung/sump/storage).</div>
       <div style="display:flex;gap:8px;margin-bottom:12px">
         <input type="text" id="pond-name-input" placeholder="Nama lokasi penampungan..." style="flex:1;font-size:13px" onkeydown="if(event.key==='Enter'){event.preventDefault();pondAdd();}">
         <button class="btn-primary" onclick="pondAdd()" style="padding:8px 14px;font-size:12px;white-space:nowrap">＋ Tambah</button>
       </div>
-      <div id="pond-list" style="display:flex;flex-direction:column;gap:7px;overflow-y:auto;flex:1;min-height:0"></div>
-      <div id="pond-empty" style="font-size:12px;color:var(--muted);text-align:center;padding:20px 0;border:1.5px dashed var(--border);border-radius:8px;margin-top:4px">
-        <div style="font-size:24px;margin-bottom:6px;opacity:0.3">🛢</div>
+      <div id="pond-list" style="display:flex;flex-direction:column;gap:7px;overflow-y:auto;max-height:320px;min-height:0"></div>
+      <div id="pond-empty" style="font-size:12px;color:var(--muted);text-align:center;padding:10px 0;border:1.5px dashed var(--border);border-radius:8px;margin-top:4px">
+        <div style="font-size:18px;margin-bottom:2px;opacity:0.3">🛢</div>
         <div>Belum ada lokasi penampungan</div>
         <div style="font-size:10px;margin-top:3px;opacity:0.7">Tambah lokasi di atas</div>
       </div>
     </div>
+
     </div>
 
     <!-- COL C: Referensi Koefisien C — fills full height of row -->
@@ -6488,6 +6574,26 @@ details.rm-det > div { padding:0 12px 12px; }
       </div>
     </div>
   </div>
+
+    <!-- Pengelompokan Catchment (baris penuh di bawah 3 kolom) -->
+    <div class="card ro-grp-card">
+        <div class="section-title"><div class="dot"></div>Pengelompokan Catchment</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.5">Buat grup kustom per Tahun, Pit, atau Fase</div>
+        <div style="display:flex;gap:7px;margin-bottom:8px">
+          <input type="text" id="rogrp-input" placeholder="Nama grup (cth: Pit A)..." style="flex:1;font-size:12px">
+          <button class="btn-primary" onclick="roGroupAdd()" style="padding:7px 10px;font-size:13px;white-space:nowrap">＋</button>
+        </div>
+        <div id="rogrp-list" style="display:flex;flex-direction:column;gap:5px;max-height:100px;overflow-y:auto"></div>
+        <div id="rogrp-empty" style="font-size:11px;color:var(--muted);text-align:center;padding:8px 0">Belum ada grup</div>
+        <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border)">
+          <div style="font-size:10px;color:var(--muted);margin-bottom:6px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase">Tampilkan ringkasan per:</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <button id="grpby-wtp"   onclick="roSetGroupBy('wtp')"   class="grpby-btn grpby-active" style="font-size:10px;padding:3px 9px">Lokasi Pengolahan</button>
+            <button id="grpby-group" onclick="roSetGroupBy('group')" class="grpby-btn"              style="font-size:10px;padding:3px 9px">Grup Kustom</button>
+            <button id="grpby-none"  onclick="roSetGroupBy('none')"  class="grpby-btn"              style="font-size:10px;padding:3px 9px">Semua</button>
+          </div>
+        </div>
+      </div>
 
   <!-- CATCHMENT TABLE -->
   <div class="card mb14">
@@ -8325,10 +8431,10 @@ function raWizGoto(step) {
     setTimeout(() => { if (typeof raUjiRender === 'function') raUjiRender(); }, 30); setTimeout(() => { if (typeof raUjiBalance === 'function') raUjiBalance(); }, 400);
   }
   if (step === 4) {
-    setTimeout(() => { if (typeof raFreqDistCalc === 'function') raFreqDistCalc(); }, 30);
+    setTimeout(() => { if (typeof raDurasiCalc === 'function') raDurasiCalc(); setTimeout(() => { if (typeof raCH84AutoFill === 'function') raCH84AutoFill(); }, 80); }, 30);
   }
   if (step === 5) {
-    setTimeout(() => { if (typeof raDurasiCalc === 'function') raDurasiCalc(); setTimeout(() => { if (typeof raCH84AutoFill === 'function') raCH84AutoFill(); }, 80); }, 30);
+    setTimeout(() => { if (typeof raFreqDistCalc === 'function') raFreqDistCalc(); }, 30);
   }
   if (step === 6) {
     setTimeout(() => { if (typeof raIntensityCalc === 'function') raIntensityCalc(); }, 30);
@@ -9144,6 +9250,8 @@ function calcLogStats(vals) {
 
 // ── Acuan metode: 'sni' = Lampiran C SNI 2415:2026 ; 'std' = Yn–Sn Gumbel & GEV-MLE ──
 let raFDMethod = 'sni';
+// ── Durasi CH (Xi) dipakai di Distribusi Frekuensi: 24 (default, perilaku lama), 48, 72, atau 96 jam ──
+let raFDDur = (() => { try { const v = parseInt(localStorage.getItem('hs_fd_dur')); return [24,48,72,96].includes(v) ? v : 24; } catch (e) { return 24; } })();
 let raFDRoundG = false;   // γ dibulatkan (potong 0,05 ke arah nol) seperti pembacaan tabel K pada contoh SNI
 const raGUse = g => (raFDRoundG && raFDMethod === 'sni' && isFinite(g)) ? Math.trunc(g / 0.05 + (g < 0 ? -1e-9 : 1e-9)) * 0.05 : g;
 let raGofSoft = false;   // true saat uji kesesuaian: konvensi perangkat lunak yang dipakai Tabel C.2/C.3 SNI
@@ -9294,14 +9402,41 @@ function raCekSyarat(dist, stats) {
 //   byYear {tahun: maks}, years[], vals[] (urut tahun), incomplete[] (tahun dengan <80% hari tercatat)
 // Bila raExclIncomplete = true, tahun tidak lengkap dikeluarkan (asal tersisa ≥3 tahun).
 // Alasan: tahun yang bolong bisa melewatkan hari hujan ekstrem → maksimum tahunan bias rendah.
-let raExclIncomplete = false;
-function raAMS() {
+let raExclIncomplete = true;
+// Jendela L-hari-berurutan (kalender, bukan sekadar baris berurutan) dari raData harian.
+// Dipakai saat dur (24/48/72/96) > 24 jam agar raAMS bisa menghitung maksimum tahunan per durasi,
+// konsisten dengan logika Step 4 (Durasi Hujan). Nilai jendela "milik" tahun pada ENDDATE-nya.
+function _raWinDaily(L) {
+  const dateKey = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const dayMap = new Map();
+  (raData || []).forEach(d => {
+    const k = dateKey(d.date);
+    if (!dayMap.has(k) || d.value > dayMap.get(k).value) dayMap.set(k, { date: d.date, value: d.value });
+  });
+  const days = [...dayMap.values()].sort((a, b) => a.date - b.date);
+  const dnum = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
+  const dn = days.map(d => Math.round(dnum(d.date)));
+  const out = [];
+  for (let i = 0; i + L - 1 < days.length; i++) {
+    if (dn[i + L - 1] - dn[i] !== L - 1) continue; // ada hari hilang di tengah jendela → lewati
+    let t = 0; for (let j = 0; j < L; j++) t += days[i + j].value;
+    out.push({ date: days[i + L - 1].date, value: t }); // "milik" tahun endDate
+  }
+  return out;
+}
+// dur: 24 (default, perilaku lama — nilai harian langsung), atau 48/72/96 (jumlah L hari berurutan).
+function raAMS(dur) {
+  const L = Math.max(1, Math.round((dur || 24) / 24));
+  const src = L === 1 ? (raData || []) : _raWinDaily(L);
   const mx = {}, days = {}, monSeen = {};
   (raData || []).forEach(d => {
     const y = d.date instanceof Date ? d.date.getFullYear() : parseInt(String(d.date).slice(0, 4));
     days[y] = (days[y] || 0) + 1;
     const mo = d.date instanceof Date ? d.date.getMonth() : parseInt(String(d.date).slice(5, 7)) - 1;
     (monSeen[y] = monSeen[y] || new Set()).add(mo);
+  });
+  src.forEach(d => {
+    const y = d.date instanceof Date ? d.date.getFullYear() : parseInt(String(d.date).slice(0, 4));
     if (mx[y] === undefined || d.value > mx[y]) mx[y] = d.value;
   });
   const yrs = Object.keys(mx).map(Number).sort((a, b) => a - b).filter(y => mx[y] > 0);
@@ -9622,8 +9757,19 @@ function raFreqDistCalc() {
 
   const T = parseInt((document.getElementById('ra-fd-dett') || {}).value) || 50; // T contoh perhitungan; rekap menampilkan semua T
 
-  // Annual Maximum Series
-  const amsInfo = raAMS();
+  // Sinkron dropdown durasi + fallback ke 24 jam bila durasi terpilih tidak cukup data (mis. < 3 tahun)
+  { const ds = document.getElementById('ra-fd-dur'); if (ds) ds.value = String(raFDDur); }
+  let _fdDurUse = raFDDur;
+  let _fdDurFallback = false;
+  if (_fdDurUse !== 24) {
+    const probe = raAMS(_fdDurUse);
+    if (!probe.vals || probe.vals.length < 3) { _fdDurUse = 24; _fdDurFallback = true; }
+  }
+  { const dw = document.getElementById('ra-fd-dur-warning'); if (dw) dw.style.display = _fdDurFallback ? 'block' : 'none'; }
+  { const dl = document.getElementById('ra-fd-dur-label'); if (dl) dl.textContent = _fdDurUse + ' jam'; }
+
+  // Annual Maximum Series (durasi sesuai pilihan Xi di atas; 24 jam = perilaku lama)
+  const amsInfo = raAMS(_fdDurUse);
   const amaxVals = amsInfo.vals;
   { // catatan kelengkapan tahun + opsi mengecualikan tahun tidak lengkap
     let box = document.getElementById('ra-ams-note');
@@ -9638,8 +9784,10 @@ function raFreqDistCalc() {
     if (box) {
       const ic = amsInfo.incomplete;
       const lst = ic.map(o => `${o.year} (${o.days}/${o.of} hari)`).join(', ');
+      const icOut = ic.filter(o => !amsInfo.years.includes(o.year)).map(o => o.year);
+      const icMsg = icOut.length === ic.length ? ' — <b>tidak dipakai</b> dalam analisis frekuensi.' : ' — <b>masih ikut dihitung</b>' + (raExclIncomplete ? ' (tahun lengkap kurang dari 3).' : '; maksimum tahun bolong bisa terlalu rendah.');
       box.innerHTML = `Seri maksimum tahunan: <b>${amaxVals.length} tahun</b>` +
-        (ic.length ? ` · <span style="color:#e67e22">tahun tidak lengkap (&lt;80% hari tercatat): ${lst}</span> — maksimum tahun bolong bisa terlalu rendah.` +
+        (ic.length ? ` · <span style="color:#e67e22">tahun tidak lengkap (&lt;80% hari tercatat atau ada bulan kosong): ${lst}</span>${icMsg}` +
           `<label style="display:flex;gap:6px;align-items:center;margin-top:5px;cursor:pointer;color:var(--text)"><input type="checkbox" ${raExclIncomplete ? 'checked' : ''} onchange="raExclIncomplete=this.checked;raRender()"> Kecualikan tahun tidak lengkap dari analisis frekuensi</label>`
           : ' · semua tahun tercatat ≥ 80% hari.');
       { const Q = (typeof raQCCompute === 'function') ? raQCCompute() : null;
@@ -9726,13 +9874,17 @@ function raFreqDistCalc() {
   if (detailEl) detailEl.style.display = 'block';
 
   // Detail perhitungan step-by-step untuk T dan distribusi terpilih
-  raRenderFreqStepDetail(T, stats, amaxVals, selDist, CLR[selDist] || '#333');
+  raRenderFreqStepDetail(T, stats, amaxVals, selDist, CLR[selDist] || '#333', _fdDurUse);
 
   // Uji kecocokan distribusi: Chi-Kuadrat & Smirnov-Kolmogorov
   raRenderGofTable(amaxVals, stats, DISTS, CLR);
 
   // Grafik CDF distribusi frekuensi
   raRenderFreqDistChart(amaxVals, stats, DISTS, CLR);
+
+  // Step 6 (Intensitas Hujan) & turunannya ikut hasil Step 5
+  try { if (typeof raIntensityCalc === 'function') raIntensityCalc(); } catch (e) {}
+  try { if (typeof roRainPull === 'function') roRainPull(); } catch (e) {}
 }
 
 // ── Pilih distribusi untuk ditampilkan detailnya (klik baris tabel) ──
@@ -9743,7 +9895,7 @@ function raFdSelectDist(dist) {
 }
 
 // ══════════════════════════════════════════════════════════════════════
-// STEP 5 — DURASI HUJAN RANCANGAN
+// STEP 4 — DURASI HUJAN RANCANGAN
 // Hitung CH 24 jam, 48 jam, 72 jam, 96 jam dari data harian
 // Tampilkan 10 data tertinggi per durasi + Tabel Komparasi Rasio
 // ══════════════════════════════════════════════════════════════════════
@@ -9756,6 +9908,9 @@ let _raDurDays   = []; // array { date, value, key } terurut ascending
 
 let raDurDec = (() => { try { const v = parseInt(localStorage.getItem('hs_dur_dec')); return v >= 0 && v <= 4 ? v : 1; } catch (e) { return 1; } })();
 function raDurSetDec(v) { raDurDec = Math.max(0, Math.min(4, parseInt(v) || 0)); try { localStorage.setItem('hs_dur_dec', raDurDec); } catch (e) {} raDurasiCalc(); }
+const RA_DUR_N_OPTS = [10, 20, 30, 50];
+let raDurN = (() => { try { const v = parseInt(localStorage.getItem('hs_dur_n')); return RA_DUR_N_OPTS.includes(v) ? v : 10; } catch (e) { return 10; } })();
+function raDurSetN(v) { const n = parseInt(v) || 10; raDurN = RA_DUR_N_OPTS.includes(n) ? n : 10; try { localStorage.setItem('hs_dur_n', raDurN); } catch (e) {} raDurasiCalc(); }
 function raDurasiCalc() {
   const warnEl   = document.getElementById('ra-dur-warning');
   const contentEl= document.getElementById('ra-dur-content');
@@ -9769,6 +9924,8 @@ function raDurasiCalc() {
   if (warnEl)    warnEl.style.display   = 'none';
   if (contentEl) contentEl.style.display= 'block';
   { const ds = document.getElementById('ra-dur-dec'); if (ds) ds.value = String(raDurDec); }
+  { const ns = document.getElementById('ra-dur-n'); if (ns) ns.value = String(raDurN); }
+  { const nt = document.getElementById('ra-dur-title'); if (nt) nt.textContent = String(raDurN); }
 
   // Sort data by date ascending
   const sorted = [...raData].sort((a, b) => a.date - b.date);
@@ -9805,13 +9962,13 @@ function raDurasiCalc() {
     }
     return w;
   };
-  // 10 besar: urut menurun, lewati jendela yang tumpang tindih dengan yang sudah terpilih
+  // N besar (dipilih pengguna): urut menurun, lewati jendela yang tumpang tindih dengan yang sudah terpilih
   // (satu hujan beberapa hari tidak boleh mengisi beberapa peringkat sekaligus)
   const top10 = arr => {
     const out = [];
     for (const c of [...arr].sort((a, b) => b.total - a.total)) {
       if (out.some(o => c.s <= o.e && c.e >= o.s)) continue;
-      out.push(c); if (out.length === 10) break;
+      out.push(c); if (out.length === raDurN) break;
     }
     return out;
   };
@@ -10082,7 +10239,7 @@ function raCH84FillR24() {
   if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
 }
 
-// ── Ambil CH dari distribusi frekuensi (Step 4)
+// ── Ambil CH dari distribusi frekuensi (Step 5)
 function raCH84FillKala() {
   const distEl  = document.getElementById('ra-ch84-dist');
   const kalaEl  = document.getElementById('ra-ch84-kala');
@@ -10092,7 +10249,7 @@ function raCH84FillKala() {
   const dist = distEl.value;
   const T    = parseInt(kalaEl.value) || 10;
 
-  // Hitung stats langsung dari raData (Annual Max Series) — sama persis dengan Step 4
+  // Hitung stats langsung dari raData (Annual Max Series) — sama persis dengan Step 5
   if (raData && raData.length && typeof raFreqDistCalcXT === 'function') {
     const amaxVals = raAMS().vals;
     if (amaxVals.length >= 3) {
@@ -10129,7 +10286,7 @@ function raCH84FillRasio() {
   if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
 }
 
-// ── Dipanggil otomatis saat step 5 dibuka atau rasio diperbarui
+// ── Dipanggil otomatis saat step 4 dibuka atau rasio diperbarui
 function raCH84AutoFill() {
   const r24El   = document.getElementById('ra-ch84-r24');
   if (r24El && !r24El.value.trim()) raCH84FillR24();
@@ -10516,7 +10673,7 @@ function raDownloadCDFChart(format) {
 }
 
 /* ═══════════════════════════════════
-   STEP 5 — INTENSITAS HUJAN (METODE MONONOBE)
+   STEP 6 — INTENSITAS HUJAN (METODE MONONOBE)
 ═══════════════════════════════════ */
 // Durasi standar (menit) untuk tabel jam-jaman
 const RA_IH_DURATIONS_MIN = [5, 15, 30, 60, 120, 180, 360, 720, 1440, 2520, 3360, 4320, 5040];
@@ -10534,6 +10691,49 @@ function raSetIDFView(hours) {
   raRenderIDFChart(R24sel, T);
 }
 const RA_IH_KALA = [2, 5, 10, 20, 25, 50, 100];
+
+// ── Sinkron dengan Step 5 (Distribusi Frekuensi) ─────────────────────────
+// Distribusi di Step 6 mengikuti distribusi yang dipilih di Step 5 (ra-fd-detdist).
+// Pengaturan Step 5 lain (acuan SNI/Klasik, pembulatan Cs, tahun dikecualikan) sudah
+// global (raFDMethod, raFDRoundG, raExcl*) sehingga otomatis ikut. Bila pengguna
+// memilih distribusi manual di Step 6, sinkron dimatikan sampai "ikuti Step 5" diklik.
+let raIhFollowS5 = true;
+// Durasi Xi efektif yang dipakai Step 5 (fallback 24 jam bila data durasi terpilih < 3 tahun)
+function raFDDurEffective(dIn) {
+  let d = (dIn != null) ? dIn : ((typeof raFDDur !== 'undefined') ? raFDDur : 24);
+  if (d !== 24) {
+    const probe = raAMS(d);
+    if (!probe.vals || probe.vals.length < 3) d = 24;
+  }
+  return d;
+}
+function raIhSyncDist() {
+  if (!raIhFollowS5) return;
+  const s5  = document.getElementById('ra-fd-detdist');
+  const sel = document.getElementById('ra-ih-dist');
+  if (!s5 || !sel) return;
+  if (s5.value && s5.value !== 'ALL' && sel.value !== s5.value) sel.value = s5.value;
+}
+function raIhDistManual() { raIhFollowS5 = false; raIntensityCalc(); }
+function raIhFollowNow()  { raIhFollowS5 = true;  raIntensityCalc(); }
+function raIhDistHint() {
+  const el = document.getElementById('ra-ih-dist-hint');
+  if (!el) return;
+  const s5 = document.getElementById('ra-fd-detdist');
+  const all = !s5 || !s5.value || s5.value === 'ALL';
+  let h;
+  if (raIhFollowS5) {
+    h = all
+      ? 'Step 5 sedang menampilkan semua distribusi — pilih satu distribusi di Step 5 agar Step 6 mengikutinya.'
+      : '✓ Mengikuti distribusi yang dipilih di Step 5.';
+  } else {
+    h = 'Dipilih manual. <a href="#" onclick="raIhFollowNow();return false" style="color:var(--accent);font-weight:600">Ikuti Step 5</a>';
+  }
+  const mt = (typeof raFDMethod !== 'undefined' && raFDMethod === 'std') ? 'Metode Klasik' : 'SNI 2415:2026';
+  h += `<br>Acuan Step 5: ${mt}` + ((typeof raFDRoundG !== 'undefined' && raFDRoundG && raFDMethod === 'sni') ? ' · Cs dibulatkan 0,05' : '');
+  { const d = raFDDurEffective(); h += `<br>Durasi CH (Xi) dari Step 5: <b>${d} jam</b>` + ((typeof raFDDur !== 'undefined' && raFDDur !== d) ? ` (Xi ${raFDDur} jam tidak cukup data, memakai 24 jam)` : '') + '.'; }
+  el.innerHTML = h;
+}
 
 function raMononobeI(R24, tHour) {
   // I = (R24/24) * (24/t)^(2/3)   — t dalam jam
@@ -10557,9 +10757,10 @@ function raIntensityGetR24() {
 function raIntensityGetR24ByT() {
   if (!raData || !raData.length || !raStatsAmax) return null;
 
+  raIhSyncDist();
   const dist = document.getElementById('ra-ih-dist') ? document.getElementById('ra-ih-dist').value : 'Gumbel';
 
-  const amaxVals = raAMS().vals;
+  const amaxVals = raAMS(raFDDurEffective()).vals;   // sama persis dengan Step 5 (Durasi CH Xi)
   if (amaxVals.length < 3) return null;
   const stats = raFDStats(amaxVals);
 
@@ -10569,6 +10770,8 @@ function raIntensityGetR24ByT() {
 }
 
 function raIntensityCalc() {
+  raIhSyncDist();
+  raIhDistHint();
   const srcEl       = document.getElementById('ra-ih-source');
   const manualWrap  = document.getElementById('ra-ih-manual-wrap');
   const warnEl      = document.getElementById('ra-ih-warning');
@@ -10624,7 +10827,7 @@ function raIntensityCalc() {
     }).join('');
   }
 
-  // Baris CH Rancangan (R24) hasil Distribusi Frekuensi Step 4 — per kala ulang
+  // Baris CH Rancangan (R24) hasil Distribusi Frekuensi Step 5 — per kala ulang
   if (r24RowEl) {
     const existingCells = r24RowEl.querySelectorAll('td:not(:first-child)');
     existingCells.forEach(c => c.remove());
@@ -11024,7 +11227,7 @@ function raTcSetMethod(m) {
   raTcCalc();
 }
 
-// I pada durasi t (jam), memakai Mononobe + R24 kala ulang 25th (default) dari Step 4/5 bila tersedia
+// I pada durasi t (jam), memakai Mononobe + R24 kala ulang 25th (default) dari Step 5 bila tersedia
 function raTcGetIAtTc(tHour) {
   if (typeof raIntensityGetR24ByT !== 'function') return NaN;
   const byT = raIntensityGetR24ByT();
@@ -11128,7 +11331,7 @@ function raTcCalc() {
   if (stepEl) stepEl.innerHTML = detailHtml;
 }
 
-function raRenderFreqStepDetail(T, stats, amaxVals, dist, clr) {
+function raRenderFreqStepDetail(T, stats, amaxVals, dist, clr, durUse) {
   const el = document.getElementById('ra-fd-stepdetail'); if (!el) return;
   const sni = raFDMethod === 'sni';
   const { n, mean, std, cv, cs, ckSNI, logMean, logStdSample: sy, logCs } = stats;
@@ -11137,7 +11340,7 @@ function raRenderFreqStepDetail(T, stats, amaxVals, dist, clr) {
   const ov = a => `√<span class="fx-ov">${a}</span>`;
   const KALA = [2, 5, 10, 20, 25, 50, 100];
   const Ts = KALA.includes(T) ? T : 50;
-  const years = raAMS().years;
+  const years = raAMS(durUse || 24).years;
   const sumA = a => a.reduce((x, y) => x + y, 0);
   const ys = amaxVals.map(v => Math.log(v));
   const tbl = (head, rows, foot) => `<div class="sni-scroll"><table class="sni-tbl c"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td${i === r.length - 1 ? ' class="acc"' : ''}>${c}</td>`).join('')}</tr>`).join('')}${foot || ''}</tbody></table></div>`;
@@ -11188,8 +11391,10 @@ function raRenderFreqStepDetail(T, stats, amaxVals, dist, clr) {
   } else if (dist === 'Pearson III' || dist === 'Log-Pearson III') {
     const lg = dist === 'Log-Pearson III';
     const m0 = lg ? logMean : mean, s0 = lg ? sy : std, g0raw = lg ? logCs : cs, g0 = raGUse(g0raw);
-    const b = 4 / (g0 * g0), a = s0 / Math.sqrt(b), neg = g0 < 0, c = neg ? m0 + a * b : m0 - a * b;
-    const W = t => neg ? _gammaPInv(b, pT(t)) : _gammaPInv(b, npT(t));
+    const nrm = !isFinite(g0) || Math.abs(g0) < 1e-6;   // γ dibulatkan ke 0 (mis. cara SNI) → b = ∞, dipakai kuantil Normal
+    const b = nrm ? Infinity : 4 / (g0 * g0), a = nrm ? s0 : s0 / Math.sqrt(b), neg = !nrm && g0 < 0, c = nrm ? m0 : (neg ? m0 + a * b : m0 - a * b);
+    const Fb = nrm ? '∞' : F(b, 4);
+    const W = t => nrm ? Yn(t) : (neg ? _gammaPInv(b, pT(t)) : _gammaPInv(b, npT(t)));
     const Zt = t => neg ? c - a * W(t) : c + a * W(t);
     const Xt = t => lg ? Math.exp(Zt(t)) : Zt(t);
     const V = lg ? 'Z' : 'X', M = lg ? 'Z̄ = ȳ' : 'X̄', S0 = lg ? 'S<sub>y</sub>' : 'S', G0 = lg ? 'γ<sub>y</sub>' : 'γ';
@@ -11198,7 +11403,7 @@ function raRenderFreqStepDetail(T, stats, amaxVals, dist, clr) {
     if (lg) eq.push('X<sub>T</sub> = exp ( Z<sub>T</sub> )');
     steps.push(`Hitung ${lg ? 'ȳ, S<sub>y</sub> dan γ<sub>y</sub>' : 'X̄, S dan γ'} dari sampel${lg ? ' (data ln X)' : ''}`, `Hitung parameter b = (2/γ)², a = ${S0}/√b dan ${neg ? 'c′ = ' + (lg ? 'ȳ' : 'X̄') + ' + a·b' : 'c = ' + (lg ? 'ȳ' : 'X̄') + ' − a·b'}`, 'Hitung p = 1/T dan np = 1 − p', `Cari W = kuantil distribusi Gamma(b) pada peluang ${neg ? 'p (γ negatif maka distribusi dicerminkan)' : 'np'}`, `Hitung ${V}<sub>T</sub>${neg ? ' = c′ − a·W' : ' = c + a·W'}${lg ? ', lalu X<sub>T</sub> = exp(Z<sub>T</sub>)' : ''}`);
     const w = W(Ts), zt = Zt(Ts);
-    lines.push(`1. ${lg ? 'ȳ' : 'X̄'} = ${F(m0, 4)}, &nbsp; ${S0} = ${F(s0, 4)}, &nbsp; γ = ${F(g0raw, 4)}${g0 !== g0raw ? ' → dibulatkan seperti tabel K: γ = ' + F(g0, 2) : ''}`, `2. b = (2/γ)² = (2/${F(g0, 4)})² = ${F(b, 4)}`, `3. a = ${S0}/√b = ${F(s0, 4)}/√${F(b, 4)} = ${F(a, 4)}`, `4. ${neg ? 'c′ = ' + (lg ? 'ȳ' : 'X̄') + ' + a·b = ' + F(m0, 4) + ' + ' + F(a, 4) + ' × ' + F(b, 4) : 'c = ' + (lg ? 'ȳ' : 'X̄') + ' − a·b = ' + F(m0, 4) + ' − ' + F(a, 4) + ' × ' + F(b, 4)} = ${F(c, 4)}`, `5. ${neg ? 'p' : 'np'} = ${F(neg ? pT(Ts) : npT(Ts), 4)} maka W = ${F(w, 4)}`, `6. ${V}<sub>${Ts}</sub> = ${F(c, 4)} ${neg ? '−' : '+'} ${F(a, 4)} × ${F(w, 4)} = ${F(zt, 4)}`);
+    lines.push(`1. ${lg ? 'ȳ' : 'X̄'} = ${F(m0, 4)}, &nbsp; ${S0} = ${F(s0, 4)}, &nbsp; γ = ${F(g0raw, 4)}${g0 !== g0raw ? ' → dibulatkan seperti tabel K: γ = ' + F(g0, 2) : ''}`, ...(nrm ? [`2. γ ≈ 0 → b = (2/γ)² → ∞ (distribusi Normal)`, `3. a = ${S0} = ${F(a, 4)}`, `4. c = ${lg ? 'ȳ' : 'X̄'} = ${F(c, 4)}`, `5. np = ${F(npT(Ts), 4)} maka W = Φ<sup>−1</sup>(np) = ${F(w, 4)}`] : [`2. b = (2/γ)² = (2/${F(g0, 4)})² = ${Fb}`, `3. a = ${S0}/√b = ${F(s0, 4)}/√${Fb} = ${F(a, 4)}`, `4. ${neg ? 'c′ = ' + (lg ? 'ȳ' : 'X̄') + ' + a·b = ' + F(m0, 4) + ' + ' + F(a, 4) + ' × ' + Fb : 'c = ' + (lg ? 'ȳ' : 'X̄') + ' − a·b = ' + F(m0, 4) + ' − ' + F(a, 4) + ' × ' + Fb} = ${F(c, 4)}`, `5. ${neg ? 'p' : 'np'} = ${F(neg ? pT(Ts) : npT(Ts), 4)} maka W = ${F(w, 4)}`]), `6. ${V}<sub>${Ts}</sub> = ${F(c, 4)} ${neg ? '−' : '+'} ${F(a, 4)} × ${F(w, 4)} = ${F(zt, 4)}`);
     if (lg) lines.push(`7. X<sub>${Ts}</sub> = e<sup>${F(zt, 4)}</sup> = <b>${F(Xt(Ts), 2)} mm</b>`); else lines[lines.length - 1] = lines[lines.length - 1].replace(`= ${F(zt, 4)}`, `= <b>${F(zt, 2)} mm</b>`);
     head.push('T (tahun)', 'p = 1/T', 'np = 1 − p', 'W (Gamma, b)', `${V}<sub>T</sub> = ${neg ? 'c′ − a·W' : 'c + a·W'}`, 'X<sub>T</sub> (mm)');
     KALA.forEach(t => rows.push([t, F(pT(t), 4), F(npT(t), 4), F(W(t), 4), F(Zt(t), 4), F(Xt(t), 2)]));
@@ -11345,7 +11550,8 @@ function raRenderFreqStepDetail(T, stats, amaxVals, dist, clr) {
     const m0 = zs.reduce((p, q) => p + q, 0) / n;
     const ss = zs.reduce((p, q) => p + (q - m0) ** 2, 0), cu = zs.reduce((p, q) => p + (q - m0) ** 3, 0);
     const s0 = Math.sqrt(ss / (n - 1)), g0raw = n * cu / ((n - 1) * (n - 2) * s0 ** 3), g0 = raGUse(g0raw);
-    const b = 4 / (g0 * g0), a = s0 / Math.sqrt(b), neg = g0 < 0, c = neg ? m0 + a * b : m0 - a * b;
+    const nrm = !isFinite(g0) || Math.abs(g0) < 1e-6;   // γ dibulatkan ke 0 → kuantil Normal (b = ∞)
+    const b = nrm ? Infinity : 4 / (g0 * g0), a = nrm ? s0 : s0 / Math.sqrt(b), neg = !nrm && g0 < 0, c = nrm ? m0 : (neg ? m0 + a * b : m0 - a * b);
     const Mx = lg ? 'Z̄' : 'X̄', Sx = lg ? 'S<sub>Z</sub>' : 'S', Gx = lg ? 'γ<sub>Z</sub>' : 'γ', V = lg ? 'Z' : 'X', I = lg ? 'Z<sub>i</sub>' : 'X<sub>i</sub>';
     const Rr = (l, r) => `<div class="sn-r"><div class="sn-l">${l}</div><div class="sn-x">${r}</div></div>`;
     const H = t => `<div class="sn-h">${t}</div>`, ar = '<span class="sn-ar">→</span>', sq = x => `<sup>${x}</sup>`;
@@ -11370,17 +11576,21 @@ function raRenderFreqStepDetail(T, stats, amaxVals, dist, clr) {
       return h + '</div>';
     }
     h += H('Hitung parameter distribusi');
+    if (nrm) {
+      h += Rr(`${Gx} =`, `${gShow} ≈ 0 ${ar} b = (2/γ)² → ∞ &nbsp;(distribusi mendekati Normal: a = ${Sx} = <b>${F(a, 4)}</b>, c = ${Mx} = <b>${F(c, 4)}</b>)`);
+    } else {
     h += Rr(`${Gx} =`, `${fr('2', 'b<sup>½</sup>')} ${ar} b = (${fr('2', Gx)})² = (${fr('2', gShow)})² = <b>${F(b, 4)}</b>`);
     h += Rr('S² =', `a²·b ${ar} a = √${fr('S²', 'b')} = √${fr(`${F(s0, 4)}²`, F(b, 4))} = <b>${F(a, 4)}</b>`);
     h += neg
       ? Rr(`${Mx} =`, `c′ − a·b &nbsp;(γ &lt; 0: distribusi dicerminkan) ${ar} c′ = ${Mx} + a·b = ${F(m0, 4)} + (${F(a, 4)})(${F(b, 4)}) = <b>${F(c, 4)}</b>`)
       : Rr(`${Mx} =`, `c + a·b ${ar} c = ${Mx} − a·b = ${F(m0, 4)} − (${F(a, 4)})(${F(b, 4)}) = <b>${F(c, 4)}</b>`);
+    }
     TL.forEach(t => {
-      const p = pT(t), up = npT(t), q = neg ? p : up, w = _gammaPInv(b, q), z = neg ? c - a * w : c + a * w, x = lg ? Math.exp(z) : z;
+      const p = pT(t), up = npT(t), q = neg ? p : up, w = nrm ? normInvFD(q) : _gammaPInv(b, q), z = neg ? c - a * w : c + a * w, x = lg ? Math.exp(z) : z;
       h += `<hr class="sn-hr">` + H(`Kala ulang T = ${t} tahun`);
       h += H('Hitung probabilitas');
       h += Rr('P =', `${fr('1', 'T')} = ${fr('1', t)} = ${F(p, 4)}`) + Rr('up =', `1 − ${fr('1', 'T')} = 1 − ${fr('1', t)} = ${F(up, 4)}`);
-      h += Rr('W =', `nilai variat Gamma(b = ${F(b, 4)}) pada peluang ${neg ? 'P' : 'up'} = ${F(q, 4)} ${ar} W = <b>${F(w, 4)}</b>`);
+      h += Rr('W =', nrm ? `nilai variat Normal baku Φ<sup>−1</sup>(up) pada peluang up = ${F(q, 4)} ${ar} W = <b>${F(w, 4)}</b>` : `nilai variat Gamma(b = ${F(b, 4)}) pada peluang ${neg ? 'P' : 'up'} = ${F(q, 4)} ${ar} W = <b>${F(w, 4)}</b>`);
       h += H('Kala ulang');
       h += Rr(`${V}<sub>TR</sub> =`, neg ? `c′ − a·W = ${F(c, 4)} − (${F(a, 4)})(${F(w, 4)}) = <b>${F(z, 4)}</b>` : `c + a·W = ${F(c, 4)} + (${F(a, 4)})(${F(w, 4)}) = <b>${F(z, 4)}</b>`);
       if (lg) h += Rr('X<sub>TR</sub> =', `e<sup>Z<sub>TR</sub></sup> = e${sq(F(z, 4))} = <b>${F(x, 2)} mm</b>`);
@@ -11540,22 +11750,25 @@ function raMultiBuild() {
   if (raMsMethod === 'iso') { const iw = (typeof rmIsoWeightsFor === 'function') ? rmIsoWeightsFor(used) : { error: 'Modul isohyet belum siap' }; if (iw.error) return { error: iw.error }; iw.w.forEach((x, k) => { w[k] = x; }); }
   const YR = (thi && RM.w.yrOn && typeof rmYrAll === 'function') ? rmYrAll() : null;
   if (YR && YR.err) return { error: YR.err };
+  const zeroArea = [];
   if (thi && !YR) {
     for (let k = 0; k < used.length; k++) {
       const a = _raAreaKm2(used[k].st);
+      if (_raNum(used[k].st.area) === 0) { zeroArea.push(used[k].name); w[k] = 0; continue; }   // luas 0 = bobot nol
       if (!(a > 0)) return { error: 'Isi luas pengaruh (> 0) untuk "' + used[k].name + '" — dibutuhkan metode Thiessen.' };
       w[k] = a;
     }
   }
+  if (thi && !YR && !w.some(x => x > 0)) return { error: 'Semua stasiun berluas 0 — isi luas pengaruh (> 0) untuk metode Thiessen.' };
   const dates = new Map();
   used.forEach(u => u.map.forEach((r, k) => { if (!dates.has(k)) dates.set(k, r.date); }));
   const keys = Array.from(dates.keys()).sort((a, b) => a - b);
-  const results = [], detail = []; let partial = 0, dropped = 0, noW = 0;
+  const results = [], detail = []; let partial = 0, dropped = 0, noW = 0; const noWY = {};
   keys.forEach(k => {
-    const wd = YR ? used.map(u => (YR.byYear[Math.floor(k / 10000)] || {})[u.i] || 0) : w, nAct = YR ? wd.filter(x => x > 0).length : used.length;
+    const wd = YR ? used.map(u => (YR.byYear[Math.floor(k / 10000)] || {})[u.i] || 0) : w, nAct = (YR || thi) ? wd.filter(x => x > 0).length : used.length;
     let sw = 0, sv = 0, n = 0;
     used.forEach((u, j) => { const r = u.map.get(k); if (r && wd[j] > 0) { sw += wd[j]; sv += wd[j] * r.value; n++; } });
-    if (!(sw > 0)) { noW++; return; }
+    if (!(sw > 0)) { noW++; if (YR && !(nAct > 0)) { const y = Math.floor(k / 10000); noWY[y] = (noWY[y] || 0) + 1; } return; }
     if (n < nAct) { if (raMsMissing === 'strict') { dropped++; return; } partial++; }
     const v = Math.round(sv / sw * 100) / 100;
     results.push({ date: dates.get(k), value: v });
@@ -11568,7 +11781,19 @@ function raMultiBuild() {
   let wByYear = null;
   if (YR) { wByYear = {}; YR.years.forEach(y => { const m = YR.byYear[y] || {}, t = Object.values(m).reduce((a, b) => a + b, 0); wByYear[y] = used.map(u => t > 0 && m[u.i] > 0 ? m[u.i] / t : null); }); }
   const info2 = info + (YR ? ' · luas pengaruh dihitung per tahun' + (noW ? ' · ' + noW + ' tanggal tanpa stasiun aktif dilewati' : '') : '');
-  return { results, skipped, ignored, info: info2, used, detail, weights: YR ? null : w.map(x => x / sumW), yearly: !!YR, wByYear, thi: thi || raMsMethod === 'iso', iso: raMsMethod === 'iso' };
+  const warnings = [], lost = Object.keys(noWY).sort();
+  if (lost.length) warnings.push(lost.reduce((a, y) => a + noWY[y], 0).toLocaleString('id-ID') + ' tanggal DIBUANG karena tahun ' + lost.join(', ') + ' tidak punya luas pengaruh. Lengkapi tabel luas per tahun, lalu analisis ulang.');
+  if (zeroArea.length) warnings.push('Stasiun berluas 0 tidak diberi bobot: ' + zeroArea.join(', ') + '.');
+  if (thi && !YR) {   // tabel luas per tahun terisi tetapi yang dipakai bobot tetap
+    const tot = w.reduce((x, y) => x + y, 0), beda = new Set();
+    const yearsData = new Set(keys.map(k => Math.floor(k / 10000)));
+    yearsData.forEach(y => {
+      const wy = used.map(u => { const v = u.st.areaY ? rmNum(u.st.areaY[y]) : NaN; return v > 0 ? v : 0; }), ty = wy.reduce((x, z) => x + z, 0);
+      if (ty > 0 && wy.some((v, j) => Math.abs(v / ty - w[j] / tot) > 0.001)) beda.add(y);
+    });
+    if (beda.size) warnings.unshift('Analisis ini memakai BOBOT TETAP, padahal tabel luas per tahun sudah terisi dan bobotnya berbeda pada tahun ' + Array.from(beda).sort().join(', ') + '. Kalau luas memang berubah tiap tahun, centang "Luas pengaruh berubah tiap tahun" di Hujan Rata-rata Wilayah, lalu analisis ulang.');
+  }
+  return { warnings, results, skipped, ignored, info: info2, used, detail, weights: YR ? null : w.map(x => x / sumW), yearly: !!YR, wByYear, thi: thi || raMsMethod === 'iso', iso: raMsMethod === 'iso' };
 }
 
 /* Tabel hasil per tanggal (Pi × Wi → CH wilayah) + rekap bulanan */
@@ -11622,7 +11847,8 @@ function raMsRenderPreview(mb) {
       ? `${RA_BLN[mm]} ${yy} = ${vals.map((v, j) => `(${f2(v)} × ${fN(WW[j] || 0, 2)})`).join(' + ')} = <b>${f2(vals.reduce((a, v, j) => a + v * (WW[j] || 0), 0))}</b>`
       : `${RA_BLN[mm]} ${yy} = (${vals.map(f2).join(' + ')}) ÷ ${vals.length} = <b>${f2(vals.reduce((a, v) => a + v, 0) / vals.length)}</b>`;
   }
-  el.innerHTML = `<div style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+  const wh = (mb.warnings || []).map(t => `<div role="alert" style="margin-top:10px;padding:9px 12px;border:1px solid #e67e22;border-left:4px solid #e67e22;border-radius:6px;background:rgba(230,126,34,0.12);font-size:12.5px;font-weight:700">⚠ ${_raEsc(t)}</div>`).join('');
+  el.innerHTML = wh + `<div style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
       <span style="font-size:12.5px;font-weight:800">Tabel Hasil — ${mb.iso ? 'CH Wilayah Isohyet' : mb.thi ? 'CH Wilayah Thiessen' : 'CH Rata-rata Aritmatik'}</span>
       <span style="flex:1"></span>
       <label style="font-size:11.5px;color:var(--muted)">Tahun <select onchange="raMsSetYear(this.value)" style="font-size:12px;padding:4px 6px"><option value="all"${_raMsYear === 'all' ? ' selected' : ''}>Semua</option>${Y.map(y => `<option value="${y}"${String(_raMsYear) === String(y) ? ' selected' : ''}>${y}</option>`).join('')}</select></label>
@@ -11702,6 +11928,10 @@ function raAnalyze() {
     });
     results.length = 0; dd.forEach(d => results.push(d)); }
   raData = results;
+  { const a = raAMS(), out = a.incomplete.filter(o => !a.years.includes(o.year)).map(o => o.year);
+    const msg = ((msb && msb.warnings) || []).slice();
+    if (out.length) msg.push('Tahun tidak lengkap tidak dipakai dalam analisis frekuensi: ' + out.join(', ') + '.');
+    if (msg.length && typeof showToast === 'function') setTimeout(() => showToast('⚠ ' + msg.join(' '), 'warn'), 600); }
 
   const allV   = results.map(d => d.value);
   const wetV   = allV.filter(v => v > 0.5);
@@ -13927,7 +14157,7 @@ function roGetIntensityCalc() {
   }
   result.tHour = tHour;
 
-  // Intensitas (I) — dari R24 per-kala-ulang Step 4/6 + Mononobe
+  // Intensitas (I) — dari R24 per-kala-ulang Step 5/6 + Mononobe
   if (typeof raIntensityGetR24ByT === 'function' && !isNaN(tHour) && tHour > 0) {
     const byT = raIntensityGetR24ByT();
     const R24 = byT ? byT[T] : NaN;
@@ -13949,7 +14179,7 @@ function roGetIntensityCalc() {
         ? (roDurSource === 'tc'
             ? 'Durasi (t) belum ada: Tc belum dihitung. Buka Rainfall Analysis → Step 7 Waktu Konsentrasi dan hitung Tc, atau ganti Sumber Durasi ke Manual.'
             : 'Durasi (t) belum diisi. Isi durasi (menit) pada kolom Manual, atau ganti Sumber Durasi ke Tc (Step 7).')
-        : 'Data R24 untuk kala ulang T = ' + T + ' tahun belum tersedia. Pastikan Step 4 &amp; Step 6 Rainfall Analysis sudah dihitung.';
+        : 'Data R24 untuk kala ulang T = ' + T + ' tahun belum tersedia. Pastikan Step 5 &amp; Step 6 Rainfall Analysis sudah dihitung.';
       hintEl.innerHTML = `<span style="color:#e74c3c">⚠ ${msg}</span>`;
     } else {
       hintEl.innerHTML = `✓ I = ${fmtID(result.I,2)} mm/jam × t = ${fmtID(tHour,3)} jam → CH efektif = <strong>${fmtID(result.chEquivalent,2)} mm</strong>`;
@@ -13959,7 +14189,321 @@ function roGetIntensityCalc() {
   return result;
 }
 
+// ═══════════════════════════════════════════════════════════════
+// KOMBINASI HUJAN & STEP RUNOFF (Step 1 / Step 2)
+//  • Kartu "Kombinasi Curah Hujan" = tampilan pilihan Step 5/6 Rainfall Analysis
+//    (Xi, kala ulang, distribusi), jadi semua modul turunan otomatis ikut.
+//  • Tiap Step menyimpan satu set lengkap: Runoff, Sediment Pond, Retention Pond,
+//    Groundwater, dan kombinasi hujannya. Modul lain selalu memakai Step yang aktif.
+// ═══════════════════════════════════════════════════════════════
+const RO_SCEN_PAGES = ['page-runoff', 'page-sedpond', 'page-retpond', 'page-groundwater'];
+let roScen = { active: 1, order: [1], names: {}, nextId: 2, slots: {} };
+let _roScenBusy = false;
+
+function roRainPull() {
+  const g = id => document.getElementById(id);
+  const set = (id, v) => { const e = g(id); if (e && v != null && v !== '') e.value = String(v); };
+  if (!g('ro-rain-dur')) return;
+  set('ro-rain-dur', (typeof raFDDur !== 'undefined') ? raFDDur : 24);
+  set('ro-rain-t', (g('ra-ih-kala') || {}).value);
+  try { raIhSyncDist(); } catch (e) {}
+  set('ro-rain-dist', (g('ra-ih-dist') || {}).value);
+  const h = g('ro-rain-hint');
+  if (h) {
+    const eff = raFDDurEffective();
+    h.textContent = (eff !== raFDDur)
+      ? `⚠ Data Xi ${raFDDur} jam kurang dari 3 tahun — memakai 24 jam.`
+      : (eff === 24 ? 'CH 24 jam (maks. tahunan).' : `CH ${eff} jam berturut-turut (maks. tahunan). Satuan CH = mm per ${eff} jam.`);
+  }
+  roScenRenderTabs();
+}
+function roRainPush() {
+  const g = id => document.getElementById(id);
+  const d = parseInt((g('ro-rain-dur') || {}).value);
+  if ([24, 48, 72, 96].includes(d)) { raFDDur = d; try { localStorage.setItem('hs_fd_dur', raFDDur); } catch (e) {} }
+  const t = (g('ro-rain-t') || {}).value, q = (g('ro-rain-dist') || {}).value;
+  if (g('ra-ih-kala') && t) g('ra-ih-kala').value = t;
+  if (g('ra-fd-detdist') && q) g('ra-fd-detdist').value = q;   // Step 5 & 6 ikut (Step 6 mengikuti Step 5)
+  raIhFollowS5 = true;
+  if (g('ra-ih-dist') && q) g('ra-ih-dist').value = q;
+  try { raFreqDistCalc(); } catch (e) {}
+  try { raIntensityCalc(); } catch (e) {}
+  roChRefresh(true);
+  roRainPull();
+  if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
+}
+
+function roScenCapture() {
+  _roScenBusy = true;
+  let full;
+  try { full = collectState(); } finally { _roScenBusy = false; }
+  const ff = {};
+  document.querySelectorAll('input[id], select[id], textarea[id]').forEach(el => {
+    if (el.id.indexOf('ro-rain-') === 0) return;
+    if (!RO_SCEN_PAGES.some(pid => { const pg = document.getElementById(pid); return pg && pg.contains(el); })) return;
+    if (full.formFields && full.formFields[el.id]) ff[el.id] = full.formFields[el.id];
+  });
+  const gv = id => (document.getElementById(id) || {}).value || '';
+  // CH ekuivalen (mode Intensitas) disimpan agar tab lain bisa memakainya sebagai sumber catchment kolam
+  let roQ = null;
+  try {
+    const ir = roGetIntensityCalc();
+    const rowChEq = {};
+    if (roIsSepMode()) roRows.forEach(r => { const tcH = roCalcTcForRow(r), I = roCalcIFromTc(tcH); rowChEq[r.id] = (!isNaN(I) && I > 0 && !isNaN(tcH)) ? I * tcH : 0; });
+    roQ = { chEq: (ir && !isNaN(ir.chEquivalent)) ? ir.chEquivalent : 0, rowChEq };
+  } catch (e) {}
+  return JSON.parse(JSON.stringify({
+    roQ,
+    runoff: full.runoff, sedpond: full.sedpond, retpond: full.retpond, rpUnitsSaved: full.rpUnitsSaved,
+    groundwater: full.groundwater, idCounters: full.idCounters, formFields: ff,
+    rain: { fdDur: raFDDur, fdDetDist: gv('ra-fd-detdist'), ihKala: gv('ra-ih-kala'), ihDist: gv('ra-ih-dist'), ihFollow5: raIhFollowS5 }
+  }));
+}
+function roScenApply(slice) {
+  if (!slice) return;
+  const keepInc = raExclIncomplete, keepSus = (typeof raExclSuspect !== 'undefined') ? raExclSuspect : false;
+  const g = id => document.getElementById(id);
+  const r = slice.rain || {};
+  if ([24, 48, 72, 96].includes(r.fdDur)) { raFDDur = r.fdDur; try { localStorage.setItem('hs_fd_dur', raFDDur); } catch (e) {} }
+  if (g('ra-fd-detdist') && r.fdDetDist) g('ra-fd-detdist').value = r.fdDetDist;
+  if (g('ra-ih-kala') && r.ihKala) g('ra-ih-kala').value = r.ihKala;
+  if (g('ra-ih-dist') && r.ihDist) g('ra-ih-dist').value = r.ihDist;
+  raIhFollowS5 = r.ihFollow5 !== false;
+  try { [spCriteria, spChem, spSludge].forEach(o => { if (o) Object.keys(o).forEach(k => delete o[k]); }); } catch (e) {}
+  const st = JSON.parse(JSON.stringify(slice));
+  delete st.rain; delete st.roQ; st.version = 4; st._partial = true;
+  restoreState(st);
+  raExclIncomplete = keepInc; if (typeof raExclSuspect !== 'undefined') raExclSuspect = keepSus;
+  try { raFreqDistCalc(); } catch (e) {}
+  try { raIntensityCalc(); } catch (e) {}
+  roChRefresh(true);
+  roRainPull();
+}
+function roScenName(id) { return (roScen.names && roScen.names[id]) || ('Tab ' + id); }
+function roScenSwitch(id) {
+  if (id === roScen.active || !roScen.order.includes(id)) return;
+  roScen.slots[roScen.active] = roScenCapture();
+  roScen.active = id;
+  if (roScen.slots[id]) roScenApply(roScen.slots[id]); else roRainPull();
+  roScenRenderTabs();
+  if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
+}
+function roScenAdd() {
+  // Tab baru = salinan tab yang sedang aktif
+  roScen.slots[roScen.active] = roScenCapture();
+  const id = roScen.nextId++;
+  roScen.order.push(id);
+  roScen.slots[id] = JSON.parse(JSON.stringify(roScen.slots[roScen.active]));
+  roScen.active = id;
+  roScenRenderTabs();
+  if (typeof showToast === 'function') showToast(roScenName(id) + ' dibuat sebagai salinan', 'info');
+  if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
+}
+function roScenDelete(id) {
+  if (roScen.order.length < 2) return;
+  if (!confirm('Hapus ' + roScenName(id) + '? Isinya (Runoff, Kolam, Groundwater, kombinasi hujan) akan hilang.')) return;
+  const wasActive = roScen.active === id;
+  roScen.order = roScen.order.filter(x => x !== id);
+  delete roScen.slots[id]; delete roScen.names[id];
+  if (wasActive) {
+    roScen.active = roScen.order[0];
+    const sl = roScen.slots[roScen.active];
+    if (sl) roScenApply(sl);
+  }
+  roScenRenderTabs();
+  if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
+}
+function roScenRename(id) {
+  const v = prompt('Nama tab:', roScenName(id));
+  if (v == null) return;
+  const t = v.trim();
+  if (t) roScen.names[id] = t.slice(0, 24); else delete roScen.names[id];
+  roScenRenderTabs();
+  if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
+}
+function roScenCopyFrom(srcId) {
+  srcId = parseInt(srcId);
+  if (!srcId || srcId === roScen.active || !roScen.order.includes(srcId)) return;
+  const src = roScen.slots[srcId];
+  if (!src) return;
+  if (!confirm('Timpa seluruh isi ' + roScenName(roScen.active) + ' (Runoff, Kolam, Groundwater, kombinasi hujan) dengan salinan dari ' + roScenName(srcId) + '?')) { roScenRenderTabs(); return; }
+  roScenApply(src);
+  roScen.slots[roScen.active] = roScenCapture();
+  roScenRenderTabs();
+  if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
+}
+function roScenSummary(rain) {
+  if (!rain) return '';
+  const dist = rain.ihFollow5 === false ? rain.ihDist : (rain.fdDetDist && rain.fdDetDist !== 'ALL' ? rain.fdDetDist : rain.ihDist);
+  return `Xi ${rain.fdDur || 24}j · T${rain.ihKala || 25} · ${dist || '—'}`;
+}
+function roScenRenderTabs() {
+  const bar = document.getElementById('ro-scen-bar');
+  if (!bar) return;
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const gv = id => (document.getElementById(id) || {}).value || '';
+  let h = roScen.order.map(id => {
+    const act = roScen.active === id;
+    const rain = act
+      ? { fdDur: (typeof raFDDur !== 'undefined') ? raFDDur : 24, fdDetDist: gv('ra-fd-detdist'), ihKala: gv('ra-ih-kala'), ihDist: gv('ra-ih-dist'), ihFollow5: raIhFollowS5 }
+      : (roScen.slots[id] ? roScen.slots[id].rain : null);
+    const x = roScen.order.length > 1 ? `<span class="x" title="Hapus tab" onclick="event.stopPropagation();roScenDelete(${id})">×</span>` : '';
+    return `<button class="ro-tab${act ? ' on' : ''}" onclick="roScenSwitch(${id})" ondblclick="roScenRename(${id})" title="Klik untuk pindah · klik 2× untuk ganti nama"><b>${esc(roScenName(id))}</b><small>${esc(roScenSummary(rain))}</small>${x}</button>`;
+  }).join('');
+  h += `<button class="ro-tab-add" onclick="roScenAdd()" title="Tab baru (salinan tab aktif)">+ Tab</button>`;
+  const others = roScen.order.filter(id => id !== roScen.active && roScen.slots[id]);
+  if (others.length) {
+    h += `<select class="ro-tab-copy" onchange="roScenCopyFrom(this.value)" title="Timpa tab aktif dengan salinan tab lain"><option value="">⧉ Salin dari…</option>${others.map(id => `<option value="${id}">${esc(roScenName(id))}</option>`).join('')}</select>`;
+  }
+  bar.innerHTML = h;
+}
+function roScenExport() {
+  if (_roScenBusy) return null;
+  if (roScen.order.length < 2) return null;   // belum memakai tab tambahan
+  const slots = {};
+  roScen.order.forEach(id => { slots[id] = roScen.slots[id] || null; });
+  slots[roScen.active] = roScenCapture();
+  return { active: roScen.active, order: roScen.order.slice(), names: { ...roScen.names }, nextId: roScen.nextId, slots };
+}
+try { roScenRenderTabs(); } catch (e) {}
+
+
+// ══ Sumber catchment dari TAB Runoff mana pun (untuk Retention Pond & Sediment Pond) ══
+// Tab aktif → hitung langsung (live). Tab lain → dihitung dari snapshot tab tsb (slot).
+function roSrcCtx(id) {
+  if (id === roScen.active) return { live: true, rows: roRows, mode: (typeof roCalcMode !== 'undefined') ? roCalcMode : 'ch' };
+  const s = roScen.slots[id]; if (!s) return null;
+  const ff = s.formFields || {}, fv = k => (ff[k] && ff[k].value != null) ? ff[k].value : '';
+  const rn = s.runoff || {};
+  return {
+    live: false, rows: rn.rows || [], mode: rn.calcMode || 'ch',
+    ch: parseFloat(String(rn.ch || '0').replace(/\./g, '').replace(',', '.')) || 0,
+    eva: evaCurrAktual({ temp: fv('eva-temp'), rh: fv('eva-rh'), press: fv('eva-press'), factor: fv('eva-factor') }) || 0,
+    gw: (s.groundwater && s.groundwater.data) || {},
+    chEq: (s.roQ && s.roQ.chEq) || 0, rowChEq: (s.roQ && s.roQ.rowChEq) || {}
+  };
+}
+function roSrcCalcQ(ctx, r, meth) {
+  if (ctx.live) return rpCalcCatchQ(r, meth);
+  const cv = parseID(r.c) || 0, a = parseID(r.a) || 0;
+  const chEq = meth === 'i' ? (ctx.rowChEq[r.id] != null ? ctx.rowChEq[r.id] : ctx.chEq) : ctx.ch;
+  const q = cv * chEq * a * 10;
+  const eva = r.evaActive !== false ? ctx.eva * a * 10000 : 0;
+  const gwr = ctx.gw[r.id];
+  return Math.max(0, q - eva) + ((gwr && gwr.active) ? (parseID(gwr.q) || 0) : 0);
+}
+// Segarkan Q + nama satu catchment bertipe runoff milik kolam
+function roCatchRefresh(c) {
+  const src = c.srcTab;
+  if (src && src !== roScen.active) {
+    const ctx = roSrcCtx(src); if (!ctx) return;          // tab sumber sudah dihapus → pertahankan nilai terakhir
+    const r = ctx.rows.find(x => x.id === c.rowId);
+    if (r) { c.q = roSrcCalcQ(ctx, r, c.qMethod); c.name = r.name || c.name; }
+    return;
+  }
+  const r = roRows.find(x => x.id === c.rowId);
+  if (r) { c.q = rpCalcCatchQ(r, c.qMethod); c.name = r.name || c.name; }
+}
+function roCatchTabBadge(c) {
+  if (!c.srcTab || c.srcTab === roScen.active) return '';
+  const nm = roScen.order.includes(c.srcTab) ? roScenName(c.srcTab) : 'Tab dihapus';
+  return ' · ' + String(nm).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+}
+const RO_PK = {
+  rp: { units: () => rpUnits, render: () => rpRender(), color: '#27ae60' },
+  sp: { units: () => spUnits, render: () => spUnitRender(), color: '#e67e22' }
+};
+function roPickOpen(k, uid, meth, srcTab) {
+  const cfg = RO_PK[k], u = cfg.units().find(x => x.id === uid);
+  if (!u) return;
+  if (srcTab == null || !roScen.order.includes(srcTab)) srcTab = roScen.active;
+  const old = document.getElementById(`${k}-picker-${uid}`); if (old) old.remove();
+  const oldOv = document.getElementById(`${k}-overlay-${uid}`); if (oldOv) oldOv.remove();
+
+  const isActive = srcTab === roScen.active;
+  const ctx = roSrcCtx(srcTab) || { live: false, rows: [], mode: 'ch' };
+  // Tab aktif: metode ikut pilihan (CH / I). Tab lain: metode mengikuti mode Runoff di tab itu.
+  const m = isActive ? (meth === 'i' && ctx.mode === 'i' ? 'i' : 'ch') : (ctx.mode === 'i' ? 'i' : 'ch');
+  const existing = new Set(u.catchments.filter(c => c.type === 'runoff' && (c.srcTab || roScen.active) === srcTab).map(c => c.rowId));
+  const options = ctx.rows.filter(r => parseID(r.a) > 0 && !existing.has(r.id))
+    .map(r => ({ id: r.id, name: r.name || 'Area ' + r.id, q: roSrcCalcQ(ctx, r, m) }));
+
+  const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const mColor = m === 'i' ? '#2399C0' : '#27ae60';
+  const mLabel = m === 'i' ? '<i class=ki-gauge></i>Intensitas (I×Tc)' : '<i class=ki-rain></i>Curah Hujan (CH)';
+
+  let tabsHtml = '';
+  if (roScen.order.length > 1) {
+    tabsHtml = `<div style="font-size:11px;font-weight:600;color:var(--muted);margin-bottom:6px">1. Pilih Tab Runoff</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">` +
+      roScen.order.map(id => {
+        const on = id === srcTab, has = id === roScen.active || !!roScen.slots[id];
+        const n = (roScen.slots[id] && id !== roScen.active) ? (roScen.slots[id].runoff?.rows || []).filter(r => parseID(r.a) > 0).length : roRows.filter(r => parseID(r.a) > 0).length;
+        return `<button ${has ? '' : 'disabled'} onclick="roPickOpen('${k}',${uid},'${meth}',${id})" style="padding:6px 12px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:700;border:1.5px solid ${on ? cfg.color : 'var(--border,#d0d7de)'};background:${on ? cfg.color : 'var(--card,#fff)'};color:${on ? '#fff' : 'var(--text,#0C2438)'}">${esc(roScenName(id))}${id === roScen.active ? ' <span style="font-weight:400;opacity:.8">(aktif)</span>' : ''} <span style="font-weight:400;opacity:.75">· ${n} CA</span></button>`;
+      }).join('') + `</div>`;
+  }
+  let methHtml = '';
+  if (isActive && ctx.mode === 'i') {
+    const b = (v, lbl) => `<button onclick="roPickOpen('${k}',${uid},'${v}',${srcTab})" style="padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;border:none;background:${m === v ? mColor : 'var(--card,#f5f5f5)'};color:${m === v ? '#fff' : 'var(--text,#333)'}">${lbl}</button>`;
+    methHtml = `<div style="display:inline-flex;border:1px solid var(--border,#ccc);border-radius:6px;overflow:hidden;margin-left:8px">${b('ch', 'CH')}${b('i', 'I×Tc')}</div>`;
+  }
+  const step = roScen.order.length > 1 ? '2. ' : '';
+  let listHtml = options.length ? '' : `<div style="text-align:center;padding:18px 8px;font-size:12.5px;color:var(--muted)">${ctx.rows.some(r => parseID(r.a) > 0) ? 'Semua catchment di tab ini sudah ditambahkan.' : 'Belum ada data catchment di tab ini.'}</div>`;
+  options.forEach(o => {
+    listHtml += `<label style="display:flex;align-items:center;gap:10px;padding:9px 4px;cursor:pointer;border-bottom:1px solid var(--border,#e0e0e0)">
+      <input type="checkbox" class="ro-pick-cb" data-id="${o.id}" data-src="${srcTab}" data-meth="${m}" style="width:15px;height:15px;accent-color:${cfg.color}">
+      <span style="flex:1;font-size:13px">${esc(o.name)}</span>
+      <span style="font-family:monospace;font-size:12px;color:${mColor};font-weight:600">${spFmt(o.q)} m³/hari</span>
+    </label>`;
+  });
+  const html = `<div id="${k}-picker-${uid}" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--bg2,#fff);border:1px solid var(--border,#d0d7de);border-radius:12px;padding:20px;z-index:9999;min-width:400px;max-width:560px;width:calc(100vw - 32px);box-shadow:0 24px 64px rgba(0,0,0,0.45);color:var(--text,#0C2438)">
+    <div style="font-weight:700;font-size:14px;margin-bottom:12px">Pilih Catchment dari Runoff</div>
+    ${tabsHtml}
+    <div style="font-size:11px;font-weight:600;color:var(--muted);margin-bottom:6px">${step}Pilih Catchment (CA)</div>
+    <div style="font-size:11px;margin-bottom:10px;display:flex;align-items:center;flex-wrap:wrap"><span style="padding:5px 10px;background:var(--card2,rgba(0,0,0,0.05));border-radius:6px">Metode: <strong style="color:${mColor}">${mLabel}</strong></span>${methHtml}</div>
+    <div style="max-height:300px;overflow-y:auto">${listHtml}</div>
+    <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">
+      <button onclick="document.getElementById('${k}-picker-${uid}').remove();document.getElementById('${k}-overlay-${uid}').remove()" style="padding:7px 16px;border-radius:6px;border:1px solid var(--border,#ccc);background:var(--card,#f5f5f5);color:var(--text,#333);cursor:pointer;font-size:12px">Batal</button>
+      <button onclick="roPickConfirm('${k}',${uid})" style="padding:7px 16px;border-radius:6px;border:none;background:${cfg.color};color:#fff;cursor:pointer;font-size:12px;font-weight:700">Tambahkan</button>
+    </div>
+  </div>
+  <div id="${k}-overlay-${uid}" onclick="document.getElementById('${k}-picker-${uid}').remove();this.remove()" style="position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,0.5)"></div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+function roPickConfirm(k, uid) {
+  const cfg = RO_PK[k], u = cfg.units().find(x => x.id === uid);
+  const picker = document.getElementById(`${k}-picker-${uid}`);
+  if (!u || !picker) return;
+  picker.querySelectorAll('.ro-pick-cb:checked').forEach(cb => {
+    const src = +cb.dataset.src, meth = cb.dataset.meth, rowId = +cb.dataset.id;
+    const ctx = roSrcCtx(src); if (!ctx) return;
+    const r = ctx.rows.find(x => x.id === rowId); if (!r) return;
+    const c = { type: 'runoff', rowId, name: r.name || 'Area ' + rowId, q: roSrcCalcQ(ctx, r, meth), active: true, qMethod: meth };
+    if (src !== roScen.active) c.srcTab = src;      // tanpa srcTab = dari tab yang sama dengan kolam ini
+    u.catchments.push(c);
+  });
+  picker.remove();
+  const ov = document.getElementById(`${k}-overlay-${uid}`); if (ov) ov.remove();
+  cfg.render();
+  if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
+}
+function roPickHasAnyRows() {
+  if (roRows.some(r => parseID(r.a) > 0)) return true;
+  return roScen.order.some(id => id !== roScen.active && roScen.slots[id] && (roScen.slots[id].runoff?.rows || []).some(r => parseID(r.a) > 0));
+}
+
 let roChSource = 'aktual';
+let roChDur = null;   // durasi CH Opsi 1 (24/48/72/96 jam); null = ikut Xi dari Kombinasi Curah Hujan
+function roChDurEff() {
+  if ([24, 48, 72, 96].includes(roChDur)) return roChDur;
+  return (typeof raFDDurEffective === 'function') ? raFDDurEffective() : 24;
+}
+function roSetChDur(v) {
+  const d = parseInt(v);
+  roChDur = [24, 48, 72, 96].includes(d) ? d : null;
+  roChRefresh(true);
+  if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
+}
 function roSetChSource(v) {
   roChSource = (v === 'kala' || v === 'manual') ? v : 'aktual';
   const sel = document.getElementById('ro-ch-source');
@@ -13971,8 +14515,11 @@ function roChRefresh(force) {
   const inp = document.getElementById('ro-ch');
   const hint = document.getElementById('ro-ch-hint');
   if (!inp) return;
+  try { roRainPull(); } catch (e) {}
   let val = NaN, txt = '';
   inp.readOnly = (roChSource !== 'manual');
+  { const w = document.getElementById('ro-ch-dur-wrap'); if (w) w.style.display = (roChSource === 'aktual') ? '' : 'none'; }
+  { const sub = document.getElementById('ro-ch-label-sub'); if (sub) sub.textContent = (roChSource === 'aktual' && roChDurEff() !== 24) ? `(mm/${roChDurEff()} jam)` : '(mm/hari)'; }
   if (roChSource === 'manual') {
     inp.placeholder = 'contoh: 127,546708867847';
     if (hint) hint.textContent = '✎ Input manual — nilai yang Anda ketik dipakai apa adanya (tanpa pembulatan).';
@@ -13988,13 +14535,21 @@ function roChRefresh(force) {
     const isManual = (document.getElementById('ra-ih-source')||{}).value === 'manual';
     const dist = (document.getElementById('ra-ih-dist')||{}).value;
     txt = isFinite(val)
-      ? `✓ CH Kala Ulang = R24 Terpakai (Rainfall Analysis → Step 6): ${f2(val)} mm/hari` + (isManual ? ' (input manual)' : ` — T = ${T} th, distribusi ${dist}`)
+      ? `✓ CH Kala Ulang = R24 Terpakai (Rainfall Analysis → Step 6): ${f2(val)} mm` + (isManual ? ' (input manual)' : ` — Xi ${raFDDurEffective()} jam, T = ${T} th, distribusi ${dist}`)
       : '⚠ R24 Terpakai belum tersedia. Lakukan Rainfall Analysis & Step 6 Intensitas Hujan terlebih dahulu.';
   } else {
     val = (typeof raCHMax !== 'undefined' && raCHMax != null) ? raCHMax : NaN;
+    const _xi = roChDurEff();
+    { const _sd = document.getElementById('ro-ch-dur'); if (_sd && _sd.value !== String(_xi)) _sd.value = String(_xi); }
+    if (_xi !== 24 && typeof raAMS === 'function') {
+      val = NaN;
+      try { const _v = raAMS(_xi).vals; if (_v && _v.length) val = Math.max.apply(null, _v); } catch (e) {}
+    }
     txt = isFinite(val)
-      ? `✓ CH Maksimal Aktual dari data Rainfall Analysis: ${f2(val)} mm/hari`
-      : '⚠ Belum ada data Rainfall Analysis. Lakukan analisis curah hujan terlebih dahulu.';
+      ? `✓ CH Maksimal Aktual ${_xi === 24 ? '' : _xi + ' jam '}dari data Rainfall Analysis: ${f2(val)} mm${_xi === 24 ? '/hari' : ''}`
+      : (_xi !== 24 && typeof raCHMax !== 'undefined' && raCHMax != null)
+        ? `⚠ Data curah hujan tidak cukup untuk durasi ${_xi} jam. Pilih durasi lain.`
+        : '⚠ Belum ada data Rainfall Analysis. Lakukan analisis curah hujan terlebih dahulu.';
   }
   // Simpan angka RIIL (presisi penuh, tanpa pembulatan) di kolom agar semua perhitungan memakai nilai asli.
   // Teks hint tetap menampilkan 2 desimal.
@@ -14514,7 +15069,7 @@ function _flowRpFor(g, sel) {
   if (sel && sel !== 'auto') { const it = all.find(x => x.key === sel); return it ? _flowJoin([it], _flowRpVol, _flowRpGross) : null; }
   const ids = new Set((g.rows || []).map(d => d.r.id)), names = new Set((g.rows || []).map(d => _flowNz(d.name)));
   // 1) RP yang menampung catchment lokasi ini (by rowId / nama catchment)
-  let hits = all.filter(it => !it.manual && (it.u.catchments || []).some(c => (c.type === 'runoff' && ids.has(c.rowId)) || names.has(_flowNz(c.name))));
+  let hits = all.filter(it => !it.manual && (it.u.catchments || []).some(c => (c.type === 'runoff' && (!c.srcTab || c.srcTab === roScen.active) && ids.has(c.rowId)) || names.has(_flowNz(c.name))));
   // 2) nama RP mengandung/sama dengan nama lokasi
   if (!hits.length) { const gn = _flowNz(g.name); hits = all.filter(it => { const n = _flowNz(it.u.name); return n && gn && (n === gn || n.includes(gn) || gn.includes(n)); }); }
   // 3) hanya ada satu RP & satu lokasi
@@ -17176,7 +17731,9 @@ async function exportExcel(part) {
     fd8P([H1('DISTRIBUSI FREKUENSI — Analisis CH Rancangan',C.DARK_BG),EM(C.DARK_BG),EM(C.DARK_BG),EM(C.DARK_BG),EM(C.DARK_BG),EM(C.DARK_BG),EM(C.DARK_BG),EM(C.DARK_BG),EM(C.DARK_BG)]);
 
     if (raData && raData.length && raStatsAmax && typeof raFreqDistCalcXT === 'function') {
-      const _amsFD=raAMS(); const maxByYearFD=_amsFD.byYear;
+      let _fdDurExp = (typeof raFDDur !== 'undefined' ? raFDDur : 24);
+      if (_fdDurExp !== 24) { const _probeExp = raAMS(_fdDurExp); if (!_probeExp.vals || _probeExp.vals.length < 3) _fdDurExp = 24; }
+      const _amsFD=raAMS(_fdDurExp); const maxByYearFD=_amsFD.byYear;
       const amaxFD=_amsFD.vals.slice().sort((a,b)=>a-b);
       const statsFD=raFDStats(amaxFD);
       const {n:nFD,mean:meanFD,std:stdFD,cv:cvFD,cs:csFD,ckSNI:ckFD,logMean:lmFD,logStdPop:lpFD,logStdSample:lsFD,logCs:lcFD,gevC:gcFD,gevLoc:glFD,gevScale:gsFD}=statsFD;
@@ -17533,7 +18090,7 @@ async function exportExcel(part) {
       }
 
     } else {
-      fd8P([{v:'Belum ada data — jalankan Rainfall Analysis Step 4 terlebih dahulu.',s:cs({bg:C.AMBER_SOFT,fc:C.AMBER_HDR,sz:11,halign:'center',italic:true,border:true})},EM(C.AMBER_SOFT),EM(C.AMBER_SOFT),EM(C.AMBER_SOFT),EM(C.AMBER_SOFT),EM(C.AMBER_SOFT),EM(C.AMBER_SOFT),EM(C.AMBER_SOFT),EM(C.AMBER_SOFT)]);
+      fd8P([{v:'Belum ada data — jalankan Rainfall Analysis Step 5 terlebih dahulu.',s:cs({bg:C.AMBER_SOFT,fc:C.AMBER_HDR,sz:11,halign:'center',italic:true,border:true})},EM(C.AMBER_SOFT),EM(C.AMBER_SOFT),EM(C.AMBER_SOFT),EM(C.AMBER_SOFT),EM(C.AMBER_SOFT),EM(C.AMBER_SOFT),EM(C.AMBER_SOFT),EM(C.AMBER_SOFT)]);
     }
     addSS('Freq Distribution',fd8,[28,26,20,14,26,14,12,14,12,14,12,12,12,12,12,12]);
   }
@@ -17902,7 +18459,9 @@ async function exportExcel(part) {
     // ② Data AMS (Annual Maximum Series) untuk Trend Chart
     let amsDataStart = 0, amsDataEnd = 0;
     if (raData && raData.length) {
-      const amsSorted = Object.entries(raAMS().byYear).sort((a,b)=>+a[0]-+b[0]);
+      let _fdDurG2 = (typeof raFDDur !== 'undefined' ? raFDDur : 24);
+      if (_fdDurG2 !== 24) { const _probeG2 = raAMS(_fdDurG2); if (!_probeG2.vals || _probeG2.vals.length < 3) _fdDurG2 = 24; }
+      const amsSorted = Object.entries(raAMS(_fdDurG2).byYear).sort((a,b)=>+a[0]-+b[0]);
       gP([{v:'GRAFIK 2 — Tren CH Maksimum Tahunan (AMS)',s:cs({bg:C.DARK_BG,fc:C.GOLD,bold:true,sz:11,border:true})},EM(C.DARK_BG),EM(C.DARK_BG)]);
       gP([H3('Tahun',C.TEAL_SOFT),H3('CH Maks (mm)',C.TEAL_SOFT),EM(C.TEAL_SOFT)]);
       amsDataStart = gRow + 1;
@@ -17918,7 +18477,9 @@ async function exportExcel(part) {
     const KALA_CDF = [2,5,10,20,25,50,100];
     const DISTS_CDF = ['GEV','Normal','Log-Normal','Gumbel','Pearson III','Log-Pearson III'];
     if (raData && raData.length && typeof raFreqDistCalcXT === 'function') {
-      const amsCDF = raAMS().vals.slice().sort((a,b)=>a-b);
+      let _fdDurG3 = (typeof raFDDur !== 'undefined' ? raFDDur : 24);
+      if (_fdDurG3 !== 24) { const _probeG3 = raAMS(_fdDurG3); if (!_probeG3.vals || _probeG3.vals.length < 3) _fdDurG3 = 24; }
+      const amsCDF = raAMS(_fdDurG3).vals.slice().sort((a,b)=>a-b);
       const statsCDF = raFDStats(amsCDF);
       const nCDF = amsCDF.length;
 
@@ -20531,7 +21092,9 @@ function hxBuildUji() {
 //  UJI KECOCOKAN DISTRIBUSI (Chi-Kuadrat + Smirnov-Kolmogorov) DAN GRAFIK CDF
 // ════════════════════════════════════════════════════════════════════════════
 function hxBuildKecocokan(dat, L) {
-  const ams = raAMS(), vals = ams.vals.slice().sort((a, b) => a - b), n = vals.length, stats = raFDStats(vals);
+  let _fdDurKC = (typeof raFDDur !== 'undefined' ? raFDDur : 24);
+  if (_fdDurKC !== 24) { const _probeKC = raAMS(_fdDurKC); if (!_probeKC.vals || _probeKC.vals.length < 3) _fdDurKC = 24; }
+  const ams = raAMS(_fdDurKC), vals = ams.vals.slice().sort((a, b) => a - b), n = vals.length, stats = raFDStats(vals);
   const DS = ['GEV', 'Normal', 'Log-Normal', 'Gumbel', 'Pearson III', 'Log-Pearson III'], AL = [0.01, 0.05, 0.10];
   const method = (typeof raFDMethod !== 'undefined') ? raFDMethod : 'sni';
   const SNI = method === 'sni';
@@ -23068,11 +23631,13 @@ function psyMouseLeave() {
 let evaInitDone = false;
 
 // Returns the current aktual (m³/m²/hari) from current input values without re-rendering charts
-function evaCurrAktual() {
-  const Tc     = parseID(document.getElementById('eva-temp')?.value)   || 25.35;
-  const RH     = parseID(document.getElementById('eva-rh')?.value)    || 89.81;
-  const Patm   = parseID(document.getElementById('eva-press')?.value) || 101325;
-  const factor = parseID(document.getElementById('eva-factor')?.value)|| 1000000;
+function evaCurrAktual(vals) {
+  // vals (opsional) = {temp,rh,press,factor} dari snapshot tab lain; tanpa vals → baca dari form tab aktif
+  const _ev = (id, k) => vals ? vals[k] : document.getElementById(id)?.value;
+  const Tc     = parseID(_ev('eva-temp','temp'))   || 25.35;
+  const RH     = parseID(_ev('eva-rh','rh'))    || 89.81;
+  const Patm   = parseID(_ev('eva-press','press')) || 101325;
+  const factor = parseID(_ev('eva-factor','factor'))|| 1000000;
   if (!Tc || !RH || !Patm) return null;
   const TK   = Tc + 273.15;
   const x100 = humRatio(Tc, 100, Patm);
@@ -23245,12 +23810,14 @@ function collectState() {
     version: 4,
     savedAt: new Date().toISOString(),
     dark: isDark,
+    roScen: (typeof roScenExport === 'function') ? roScenExport() : null,
     rainfall: {
       rawInput:  getV('ra-input'),
       multi:     (typeof raMsExport === 'function') ? raMsExport() : null,
       fdDetDist: getV('ra-fd-detdist'),
       ihKala:    getV('ra-ih-kala'),
       ihDist:    getV('ra-ih-dist'),
+      ihFollow5: raIhFollowS5,
       ihSource:  getV('ra-ih-source'),
       ihManual:  getV('ra-ih-manual'),
       tcL:       getV('ra-tc-l'),
@@ -23262,7 +23829,8 @@ function collectState() {
       fdMethod: (typeof raFDMethod !== 'undefined') ? raFDMethod : 'sni',
       fdRoundG: (typeof raFDRoundG !== 'undefined') ? raFDRoundG : false,
       exclSuspect: (typeof raExclSuspect !== 'undefined') ? raExclSuspect : false,
-      exclIncomplete: (typeof raExclIncomplete !== 'undefined') ? raExclIncomplete : false,
+      exclIncomplete: (typeof raExclIncomplete !== 'undefined') ? raExclIncomplete : true,
+      exclIncompleteV: 2,
       tcMethod:  (typeof raTcMethod   !== 'undefined') ? raTcMethod   : 'kirpich',
       tcAreaMode:(typeof raTcAreaMode !== 'undefined') ? raTcAreaMode : 'whole',
       calcMode:  (typeof raCalcMode   !== 'undefined') ? raCalcMode   : 'all',
@@ -23300,6 +23868,7 @@ function collectState() {
     runoff: {
       ch:        getV('ro-ch'),
       chSource:  (typeof roChSource !== 'undefined') ? roChSource : 'aktual',
+      chDur:     (typeof roChDur !== 'undefined') ? roChDur : null,
       calcMode:  (typeof roCalcMode  !== 'undefined') ? roCalcMode  : 'ch',
       durSource: (typeof roDurSource !== 'undefined') ? roDurSource : 'manual',
       iDurManual: getV('ro-i-dur-manual'),
@@ -23381,6 +23950,8 @@ function restoreState(state) {
   if (state.dark && !isDark) toggleDarkMode();
 
   // Rainfall
+  // Proyek lama (tanpa exclIncompleteV) mengikuti bawaan baru: tahun tidak lengkap dikeluarkan
+  raExclIncomplete = state.rainfall ? ((state.rainfall.exclIncompleteV === 2) ? !!state.rainfall.exclIncomplete : true) : (state._partial ? raExclIncomplete : true);
   if (state.rainfall && state.rainfall.multi) { try { raMsImport(state.rainfall.multi); } catch (e) { console.warn(e); } }
   if (state.rainfall && state.rainfall.multi && state.rainfall.multi.mode === 'multi') {
     if (state.rainfall.rawInput) document.getElementById('ra-input').value = state.rainfall.rawInput;
@@ -23388,7 +23959,7 @@ function restoreState(state) {
   } else
   if (state.rainfall && state.rainfall.rawInput) {
     document.getElementById('ra-input').value = state.rainfall.rawInput;
-    raExclSuspect = !!state.rainfall.exclSuspect; raExclIncomplete = !!state.rainfall.exclIncomplete;
+    raExclSuspect = !!state.rainfall.exclSuspect;
     raFDRoundG = !!state.rainfall.fdRoundG; raFDMethod = state.rainfall.fdMethod === 'std' ? 'std' : 'sni'; { const ms = document.getElementById('ra-fd-method'); if (ms) ms.value = raFDMethod; }
     if (state.rainfall.rawInput.trim()) raAnalyze();
   }
@@ -23399,6 +23970,7 @@ function restoreState(state) {
     setV('ra-fd-detdist', ra.fdDetDist);
     setV('ra-ih-kala',    ra.ihKala);
     setV('ra-ih-dist',    ra.ihDist);
+    raIhFollowS5 = ra.ihFollow5 !== false;
     setV('ra-ih-source',  ra.ihSource);
     setV('ra-ih-manual',  ra.ihManual);
     setV('ra-tc-l',       ra.tcL);
@@ -23463,6 +24035,8 @@ function restoreState(state) {
     // CH
     document.getElementById('ro-ch').value = ro.ch || '';
     roChSource = (ro.chSource === 'kala' || ro.chSource === 'manual') ? ro.chSource : 'aktual';
+    roChDur = [24, 48, 72, 96].includes(ro.chDur) ? ro.chDur : null;
+    { const _d = document.getElementById('ro-ch-dur'); if (_d && roChDur) _d.value = String(roChDur); }
     { const _s = document.getElementById('ro-ch-source'); if (_s) _s.value = roChSource; }
     { const _c = document.getElementById('ro-ch'); if (_c) _c.readOnly = (roChSource !== 'manual'); }
 
@@ -23631,7 +24205,7 @@ function restoreState(state) {
     });
   }
 
-  // ── Restore CH84 / Step 5 Durasi Hujan state ──────────────────
+  // ── Restore CH84 / Step 4 Durasi Hujan state ──────────────────
   if (state.ch84) {
     const c = state.ch84;
     // Restore sumber CH 24 jam (toggle)
@@ -23665,7 +24239,7 @@ function restoreState(state) {
   // ── Restore generik semua kolom input/pilihan (jaring pengaman) ──
   if (state.formFields) {
     Object.entries(state.formFields).forEach(([id, f]) => {
-      if (id === 'ro-ch' || id === 'ro-ch-source' || id === 'ra-input') return; // ditangani khusus
+      if (id === 'ro-ch' || id === 'ro-ch-source' || id === 'ro-ch-dur' || id === 'ra-input') return; // ditangani khusus
       const el = document.getElementById(id);
       if (!el || el.type === 'file') return;
       if ('checked' in f) el.checked = !!f.checked;
@@ -23680,6 +24254,21 @@ function restoreState(state) {
     try { if (typeof gwRefresh === 'function') gwRefresh(); } catch(e) {}
     try { if (typeof rpRender === 'function') rpRender(); } catch(e) {}
     try { if (typeof spUnitRender === 'function') spUnitRender(); } catch(e) {}
+  }
+
+  // ── Step 1 / Step 2 Runoff ──────────────────────────────────
+  if (!state._partial) {
+    const rs = state.roScen;
+    if (rs && rs.slots) {
+      const ids = (Array.isArray(rs.order) && rs.order.length ? rs.order : Object.keys(rs.slots)).map(Number).filter(n => n > 0);
+      const order = ids.length ? ids : [1];
+      roScen = { active: order.includes(rs.active) ? rs.active : order[0], order, names: rs.names || {}, nextId: rs.nextId || (Math.max.apply(null, order) + 1), slots: {} };
+      order.forEach(id => { roScen.slots[id] = rs.slots[id] || null; });
+    } else {
+      roScen = { active: 1, order: [1], names: {}, nextId: 2, slots: {} };
+    }
+    try { roRainPull(); } catch (e) {}
+    try { roScenRenderTabs(); } catch (e) {}
   }
 }
 
@@ -24005,10 +24594,12 @@ function spUnitToggleDesign(uid) {
 function spUnitAddCatchFromRunoff(uid) {
   const u = spUnits.find(x => x.id === uid);
   if (!u) return;
-  const available = roRows.filter(r => parseID(r.a) > 0);
-  if (!available.length) { showToast('Belum ada data catchment di menu Runoff.', 'error'); return; }
+  if (!roPickHasAnyRows()) { showToast('Belum ada data catchment di menu Runoff.', 'error'); return; }
 
   const isIMode = (typeof roCalcMode !== 'undefined') && roCalcMode === 'i';
+
+  // Ada >1 tab Runoff: langsung ke picker (pilih tab → pilih CA; metode CH/I dipilih di dalam picker)
+  if (roScen.order.length > 1) { spOpenRunoffPicker(uid, isIMode ? 'i' : 'ch'); return; }
 
   if (!isIMode) {
     spOpenRunoffPicker(uid, 'ch');
@@ -24092,103 +24683,8 @@ function spOpenRunoffPickerStep2(uid) {
   spOpenRunoffPicker(uid, meth);
 }
 
-function spOpenRunoffPicker(uid, meth) {
-  const u = spUnits.find(x => x.id === uid);
-  if (!u) return;
-
-  const aktual  = evaCurrAktual() || 0;
-  const chVal   = parseFloat(String(document.getElementById('ro-ch')?.value || '0').replace(/\./g, '').replace(',', '.')) || 0;
-  const iResult = (typeof roGetIntensityCalc === 'function') ? roGetIntensityCalc() : null;
-  const iChEq   = (iResult && !isNaN(iResult.chEquivalent)) ? iResult.chEquivalent : 0;
-
-  function calcQ(r) {
-    const c = parseID(r.c) || 0, a = parseID(r.a) || 0;
-    let chEq = 0;
-    if (meth === 'i') {
-      if (roIsSepMode && roIsSepMode()) {
-        const tcH = (typeof roCalcTcForRow === 'function') ? roCalcTcForRow(r) : NaN;
-        const I   = (typeof roCalcIFromTc  === 'function') ? roCalcIFromTc(tcH) : NaN;
-        chEq = (!isNaN(I) && I > 0 && !isNaN(tcH)) ? I * tcH : 0;
-      } else {
-        chEq = iChEq;
-      }
-    } else {
-      chEq = chVal;
-    }
-    const q   = c * chEq * a * 10;
-    const eva = r.evaActive !== false ? aktual * a * 10000 : 0;
-    const neto = Math.max(0, q - eva);
-    const gw  = (typeof gwData !== 'undefined' && gwData[r.id]?.active) ? (parseID(gwData[r.id]?.q) || 0) : 0;
-    return neto + gw;
-  }
-
-  const existing = new Set(u.catchments.filter(c => c.type === 'runoff').map(c => c.rowId));
-  const options  = roRows.filter(r => parseID(r.a) > 0 && !existing.has(r.id))
-                         .map(r => ({ id: r.id, name: r.name || 'Area ' + r.id, q: calcQ(r) }));
-  if (!options.length) { showToast('Semua catchment sudah ditambahkan.', 'error'); return; }
-
-  const escSL    = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  const methLabel = meth === 'i' ? '<i class=ki-gauge></i>Intensitas (I×Tc)' : '<i class=ki-rain></i>Curah Hujan (CH)';
-  const methColor = meth === 'i' ? '#2399C0' : '#27ae60';
-
-  let html = `<div id="sp-picker-${uid}" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--bg2,#fff);border:1px solid var(--border,#d0d7de);border-radius:12px;padding:20px;z-index:9999;min-width:380px;max-width:520px;box-shadow:0 24px 64px rgba(0,0,0,0.45);color:var(--text,#0C2438)">
-    <div style="font-weight:700;font-size:14px;margin-bottom:6px">Pilih Catchment dari Runoff</div>
-    <div style="font-size:11px;margin-bottom:12px;padding:5px 10px;background:var(--card2,rgba(0,0,0,0.05));border-radius:6px;display:inline-flex;align-items:center;gap:6px">
-      Metode: <strong style="color:${methColor}">${methLabel}</strong>
-    </div>
-    <div style="max-height:300px;overflow-y:auto">`;
-  options.forEach(o => {
-    html += `<label style="display:flex;align-items:center;gap:10px;padding:9px 4px;cursor:pointer;border-bottom:1px solid var(--border,#e0e0e0)">
-      <input type="checkbox" class="sp-pick-cb" data-id="${o.id}" data-name="${escSL(o.name)}" data-q="${o.q}" data-meth="${meth}" style="width:15px;height:15px;accent-color:#e67e22">
-      <span style="flex:1;font-size:13px">${escSL(o.name)}</span>
-      <span style="font-family:monospace;font-size:12px;color:${methColor};font-weight:600">${spFmt(o.q)} m³/hari</span>
-    </label>`;
-  });
-  html += `</div>
-    <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">
-      <button onclick="document.getElementById('sp-picker-${uid}').remove();document.getElementById('sp-overlay-${uid}').remove()" style="padding:7px 16px;border-radius:6px;border:1px solid var(--border,#ccc);background:var(--card,#f5f5f5);color:var(--text,#333);cursor:pointer;font-size:12px">Batal</button>
-      <button onclick="spPickerConfirm(${uid},'${meth}')" style="padding:7px 16px;border-radius:6px;border:none;background:#e67e22;color:#fff;cursor:pointer;font-size:12px;font-weight:700">Tambahkan</button>
-    </div>
-  </div>
-  <div id="sp-overlay-${uid}" onclick="document.getElementById('sp-picker-${uid}').remove();this.remove()" style="position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,0.5)"></div>`;
-  document.body.insertAdjacentHTML('beforeend', html);
-}
-
-function spPickerConfirm(uid, meth) {
-  const u = spUnits.find(x => x.id === uid);
-  if (!u) return;
-  const picker = document.getElementById(`sp-picker-${uid}`);
-  if (!picker) return;
-  const aktual  = evaCurrAktual() || 0;
-  const chVal   = parseFloat(String(document.getElementById('ro-ch')?.value || '0').replace(/\./g, '').replace(',', '.')) || 0;
-  const iResult = (typeof roGetIntensityCalc === 'function') ? roGetIntensityCalc() : null;
-  const iChEq   = (iResult && !isNaN(iResult.chEquivalent)) ? iResult.chEquivalent : 0;
-  picker.querySelectorAll('.sp-pick-cb:checked').forEach(cb => {
-    const rowId = +cb.dataset.id, r = roRows.find(x => x.id === rowId);
-    if (!r) return;
-    const c = parseID(r.c) || 0, a = parseID(r.a) || 0;
-    let chEq = 0;
-    if (meth === 'i') {
-      if (roIsSepMode && roIsSepMode()) {
-        const tcH = (typeof roCalcTcForRow === 'function') ? roCalcTcForRow(r) : NaN;
-        const I   = (typeof roCalcIFromTc  === 'function') ? roCalcIFromTc(tcH) : NaN;
-        chEq = (!isNaN(I) && I > 0 && !isNaN(tcH)) ? I * tcH : 0;
-      } else {
-        chEq = iChEq;
-      }
-    } else {
-      chEq = chVal;
-    }
-    const q    = c * chEq * a * 10;
-    const eva  = r.evaActive !== false ? aktual * a * 10000 : 0;
-    const neto = Math.max(0, q - eva);
-    const gw   = (typeof gwData !== 'undefined' && gwData[r.id]?.active) ? (parseID(gwData[r.id]?.q) || 0) : 0;
-    u.catchments.push({ type: 'runoff', rowId, name: r.name || 'Area ' + rowId, q: neto + gw, active: true, qMethod: meth });
-  });
-  picker.remove();
-  const ov = document.getElementById(`sp-overlay-${uid}`); if (ov) ov.remove();
-  spUnitRender();
-}
+function spOpenRunoffPicker(uid, meth) { roPickOpen('sp', uid, meth, roScen.active); }
+function spPickerConfirm(uid) { roPickConfirm('sp', uid); }
 
 function spUnitAddCatchManual(uid) {
   const u = spUnits.find(x => x.id === uid);
@@ -24395,8 +24891,7 @@ function spUnitHTML(u) {
   const aktual = evaCurrAktual() || 0;
   u.catchments.forEach(c => {
     if (c.type === 'runoff') {
-      const r = roRows.find(x => x.id === c.rowId);
-      if (r) { c.q = rpCalcCatchQ(r, c.qMethod || 'neto'); c.name = r.name || c.name; }
+      roCatchRefresh(c);
     }
   });
   const totalQ = u.catchments.filter(c => c.active).reduce((s, c) => s + c.q, 0);
@@ -24408,7 +24903,7 @@ function spUnitHTML(u) {
   const catchRows = u.catchments.map((c, i) => {
     const nameCell = c.type === 'manual'
       ? `<input id="spu-cname-${u.id}-${i}" type="text" value="${escS(c.name)}" style="width:100%;padding:4px 8px;border:1px solid var(--border);border-radius:4px;background:var(--bg-secondary);color:var(--text);font-size:12px" oninput="spUnitSyncCatch(${u.id})">`
-      : `<span style="font-size:12.5px">${escS(c.name)}</span><span style="font-size:10px;background:rgba(35,153,192,0.1);color:#2399C0;border-radius:3px;padding:1px 5px;margin-left:6px">Runoff</span>`;
+      : `<span style="font-size:12.5px">${escS(c.name)}</span><span style="font-size:10px;background:rgba(35,153,192,0.1);color:#2399C0;border-radius:3px;padding:1px 5px;margin-left:6px">Runoff${roCatchTabBadge(c)}</span>`;
     const qCell = c.type === 'manual'
       ? `<input id="spu-cq-${u.id}-${i}" type="text" inputmode="decimal" value="${c.q || ''}" style="width:100%;padding:4px 8px;border:1px solid var(--border);border-radius:4px;background:var(--bg-secondary);color:var(--text);font-size:12px;text-align:right;font-family:var(--mono)" placeholder="0" oninput="spUnitSyncCatch(${u.id})">`
       : `<span id="spu-qval-${u.id}-${i}" style="font-family:var(--mono);font-size:12.5px;color:#e67e22;font-weight:700">${spFmt(c.q)}</span>`;
@@ -31500,10 +31995,12 @@ function rpSyncParams(uid) {
 function rpAddCatchFromRunoff(uid) {
   const u = rpUnits.find(x => x.id === uid);
   if (!u) return;
-  const available = roRows.filter(r => parseID(r.a) > 0);
-  if (!available.length) { showToast('Belum ada data catchment di menu Runoff.', 'error'); return; }
+  if (!roPickHasAnyRows()) { showToast('Belum ada data catchment di menu Runoff.', 'error'); return; }
 
   const isIMode = (typeof roCalcMode !== 'undefined') && roCalcMode === 'i';
+
+  // Ada >1 tab Runoff: langsung ke picker (pilih tab → pilih CA; metode CH/I dipilih di dalam picker)
+  if (roScen.order.length > 1) { rpOpenRunoffPicker(uid, isIMode ? 'i' : 'ch'); return; }
 
   // Mode CH: langsung buka picker (tidak ada dialog pilihan)
   if (!isIMode) {
@@ -31610,106 +32107,8 @@ function rpAddCatchFromRunoffStep2(uid) {
   rpOpenRunoffPicker(uid, meth);
 }
 
-function rpOpenRunoffPicker(uid, meth) {
-  const u = rpUnits.find(x => x.id === uid);
-  if (!u) return;
-
-  const aktual  = evaCurrAktual() || 0;
-  const chVal   = parseFloat(String(document.getElementById('ro-ch')?.value || '0').replace(/\./g, '').replace(',', '.')) || 0;
-  const iResult = (typeof roGetIntensityCalc === 'function') ? roGetIntensityCalc() : null;
-  const iChEq   = (iResult && !isNaN(iResult.chEquivalent)) ? iResult.chEquivalent : 0;
-
-  function calcQ(r) {
-    const c = parseID(r.c) || 0, a = parseID(r.a) || 0;
-    let chEq = 0;
-    if (meth === 'i') {
-      if (roIsSepMode && roIsSepMode()) {
-        // Mode Separasi Area: Tc & I per row
-        const tcH = (typeof roCalcTcForRow === 'function') ? roCalcTcForRow(r) : NaN;
-        const I   = (typeof roCalcIFromTc  === 'function') ? roCalcIFromTc(tcH) : NaN;
-        chEq = (!isNaN(I) && I > 0 && !isNaN(tcH)) ? I * tcH : 0;
-      } else {
-        // Mode keseluruhan: gunakan CH ekuivalen global dari roGetIntensityCalc
-        chEq = iChEq;
-      }
-    } else {
-      chEq = chVal;
-    }
-    const q    = c * chEq * a * 10;
-    const eva  = r.evaActive !== false ? aktual * a * 10000 : 0;
-    const neto = Math.max(0, q - eva);
-    const gw   = (typeof gwData !== 'undefined' && gwData[r.id]?.active) ? (parseID(gwData[r.id]?.q) || 0) : 0;
-    return neto + gw;
-  }
-
-  const available = roRows.filter(r => parseID(r.a) > 0);
-  const existing  = new Set(u.catchments.filter(c => c.type === 'runoff').map(c => c.rowId));
-  const options   = available.filter(r => !existing.has(r.id)).map(r => ({ id: r.id, name: r.name || 'Area ' + r.id, q: calcQ(r) }));
-  if (!options.length) { showToast('Semua catchment sudah ditambahkan.', 'error'); return; }
-
-  const escS     = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const methLabel = meth === 'i' ? '<i class=ki-gauge></i>Intensitas (I×Tc)' : '<i class=ki-rain></i>Curah Hujan (CH)';
-  const methColor = meth === 'i' ? '#2399C0' : '#27ae60';
-
-  let html = `<div id="rp-picker-${uid}" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--bg2,#fff);border:1px solid var(--border,#d0d7de);border-radius:12px;padding:20px;z-index:9999;min-width:380px;max-width:520px;box-shadow:0 24px 64px rgba(0,0,0,0.45);color:var(--text,#0C2438)">
-    <div style="font-weight:700;font-size:14px;margin-bottom:6px">Pilih Catchment dari Runoff</div>
-    <div style="font-size:11px;margin-bottom:12px;padding:5px 10px;background:var(--card2,rgba(0,0,0,0.05));border-radius:6px;display:inline-flex;align-items:center;gap:6px">
-      Metode: <strong style="color:${methColor}">${methLabel}</strong>
-    </div>
-    <div style="max-height:300px;overflow-y:auto">`;
-  options.forEach(o => {
-    html += `<label style="display:flex;align-items:center;gap:10px;padding:9px 4px;cursor:pointer;border-bottom:1px solid var(--border,#e0e0e0)">
-      <input type="checkbox" class="rp-pick-cb" data-id="${o.id}" data-name="${escS(o.name)}" data-q="${o.q}" data-meth="${meth}" style="width:15px;height:15px;accent-color:#27ae60">
-      <span style="flex:1;font-size:13px">${escS(o.name)}</span>
-      <span style="font-family:monospace;font-size:12px;color:${methColor};font-weight:600">${spFmt(o.q)} m³/hari</span>
-    </label>`;
-  });
-  html += `</div>
-    <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">
-      <button onclick="document.getElementById('rp-picker-${uid}').remove();document.getElementById('rp-overlay-${uid}').remove()" style="padding:7px 16px;border-radius:6px;border:1px solid var(--border,#ccc);background:var(--card,#f5f5f5);color:var(--text,#333);cursor:pointer;font-size:12px">Batal</button>
-      <button onclick="rpPickerConfirm(${uid},'${meth}')" style="padding:7px 16px;border-radius:6px;border:none;background:#27ae60;color:#fff;cursor:pointer;font-size:12px;font-weight:700">Tambahkan</button>
-    </div>
-  </div>
-  <div id="rp-overlay-${uid}" onclick="document.getElementById('rp-picker-${uid}').remove();this.remove()" style="position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,0.5)"></div>`;
-  document.body.insertAdjacentHTML('beforeend', html);
-}
-
-function rpPickerConfirm(uid, meth) {
-  const u = rpUnits.find(x => x.id === uid);
-  if (!u) return;
-  const picker = document.getElementById(`rp-picker-${uid}`);
-  if (!picker) return;
-  meth = meth || 'ch';
-  const aktual  = evaCurrAktual() || 0;
-  const chVal   = parseFloat(String(document.getElementById('ro-ch')?.value || '0').replace(/\./g, '').replace(',', '.')) || 0;
-  const iResult = (typeof roGetIntensityCalc === 'function') ? roGetIntensityCalc() : null;
-  const iChEq   = (iResult && !isNaN(iResult.chEquivalent)) ? iResult.chEquivalent : 0;
-  picker.querySelectorAll('.rp-pick-cb:checked').forEach(cb => {
-    const rowId = +cb.dataset.id, r = roRows.find(x => x.id === rowId);
-    if (!r) return;
-    const c = parseID(r.c) || 0, a = parseID(r.a) || 0;
-    let chEq = 0;
-    if (meth === 'i') {
-      if (roIsSepMode && roIsSepMode()) {
-        const tcH = (typeof roCalcTcForRow === 'function') ? roCalcTcForRow(r) : NaN;
-        const I   = (typeof roCalcIFromTc  === 'function') ? roCalcIFromTc(tcH) : NaN;
-        chEq = (!isNaN(I) && I > 0 && !isNaN(tcH)) ? I * tcH : 0;
-      } else {
-        chEq = iChEq;
-      }
-    } else {
-      chEq = chVal;
-    }
-    const q    = c * chEq * a * 10;
-    const eva  = r.evaActive !== false ? aktual * a * 10000 : 0;
-    const neto = Math.max(0, q - eva);
-    const gw   = (typeof gwData !== 'undefined' && gwData[r.id]?.active) ? (parseID(gwData[r.id]?.q) || 0) : 0;
-    u.catchments.push({ type: 'runoff', rowId, name: r.name || 'Area ' + rowId, q: neto + gw, active: true, qMethod: meth });
-  });
-  picker.remove();
-  const ov = document.getElementById(`rp-overlay-${uid}`); if (ov) ov.remove();
-  rpRender();
-}
+function rpOpenRunoffPicker(uid, meth) { roPickOpen('rp', uid, meth, roScen.active); }
+function rpPickerConfirm(uid) { roPickConfirm('rp', uid); }
 
 function rpAddCatchManual(uid) {
   const u=rpUnits.find(x=>x.id===uid);
@@ -31772,8 +32171,7 @@ function rpSyncCatch(uid) {
       if(qv) c.q=parseID(qv.value)||0;
     }
     if(c.type==='runoff'){
-      const r=roRows.find(x=>x.id===c.rowId);
-      if(r){c.q=rpCalcCatchQ(r,c.qMethod);c.name=r.name||c.name;}
+      roCatchRefresh(c);
     }
   });
   rpUpdateSummary(uid);
@@ -31862,8 +32260,7 @@ function rpRenderRekap() {
   rpUnits.forEach(u=>{
     u.catchments.forEach(c=>{
       if(c.type==='runoff'){
-        const r=roRows.find(x=>x.id===c.rowId);
-        if(r){c.q=rpCalcCatchQ(r,c.qMethod);c.name=r.name||c.name;}
+        roCatchRefresh(c);
       }
     });
   });
@@ -32166,8 +32563,7 @@ function rpUnitHTML(u) {
   const aktual=evaCurrAktual()||0;
   u.catchments.forEach(c=>{
     if(c.type==='runoff'){
-      const r=roRows.find(x=>x.id===c.rowId);
-      if(r){c.q=rpCalcCatchQ(r,c.qMethod);c.name=r.name||c.name;}
+      roCatchRefresh(c);
     }
   });
   const totalQ=u.catchments.filter(c=>c.active).reduce((s,c)=>s+c.q,0);
@@ -32177,7 +32573,7 @@ function rpUnitHTML(u) {
   const catchRows=u.catchments.map((c,i)=>{
     const nameCell=c.type==='manual'
       ?`<input id="rp-cname-${u.id}-${i}" type="text" value="${escS(c.name)}" style="width:100%;padding:4px 8px;border:1px solid var(--border);border-radius:4px;background:var(--bg-secondary);color:var(--text);font-size:12px" oninput="rpSyncCatch(${u.id})">`
-      :`<span style="font-size:12.5px">${escS(c.name)}</span><span style="font-size:10px;background:rgba(35,153,192,0.1);color:#2399C0;border-radius:3px;padding:1px 5px;margin-left:6px">Runoff</span>`;
+      :`<span style="font-size:12.5px">${escS(c.name)}</span><span style="font-size:10px;background:rgba(35,153,192,0.1);color:#2399C0;border-radius:3px;padding:1px 5px;margin-left:6px">Runoff${roCatchTabBadge(c)}</span>`;
     const qCell=c.type==='manual'
       ?`<input id="rp-cq-${u.id}-${i}" type="text" inputmode="decimal" value="${c.q||''}" style="width:100%;padding:4px 8px;border:1px solid var(--border);border-radius:4px;background:var(--bg-secondary);color:var(--text);font-size:12px;text-align:right;font-family:var(--mono)" placeholder="0" oninput="rpSyncCatch(${u.id})">`
       :`<span id="rp-qval-${u.id}-${i}" style="font-family:var(--mono);font-size:12.5px;color:#27ae60;font-weight:700">${spFmt(c.q)}</span>`;
@@ -38845,7 +39241,7 @@ function rmFreqTabs() {
 function rmFreqPick(dist) {
   const s = rmEl('ra-fd-detdist');
   if (s) s.value = dist;
-  if (typeof raWizGoto === 'function') raWizGoto(4);
+  if (typeof raWizGoto === 'function') raWizGoto(5);
   try { if (typeof raFreqDistCalc === 'function' && rmHasRain()) raFreqDistCalc(); } catch (e) {}
   rmTabsOn('rm-p1-tabs', 'd', dist);
   const det = rmEl('ra-fd-stepdetail'); if (det && det.offsetParent) setTimeout(() => det.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
@@ -39507,6 +39903,35 @@ function rmAiBuildPrompt() {
   t.push('', wsrc === 'koord'
     ? 'PILIHAN BOBOT: aplikasi akan menghitung luas pengaruh sendiri dari KOORDINAT stasiun. Jadi abaikan tabel luas/koefisien/bobot Thiessen di file: kosongkan kolom Luas_km2 dan JANGAN buat bagian [LUAS_TAHUN]. Fokus pada data hujan harian dan koordinat semua stasiun (termasuk yang tak punya data hujan sama sekali jangan dimasukkan).'
     : 'PILIHAN BOBOT: jika file sudah memuat luas pengaruh / koefisien Thiessen per stasiun atau per tahun, SALIN apa adanya ke Luas_km2 dan/atau [LUAS_TAHUN] (jangan hitung ulang). Jika file tidak memuatnya, kosongkan dan sebutkan di ringkasan bahwa bobot tidak ditemukan.');
+  t.push('', 'ATURAN TAMBAHAN:');
+  if (wsrc !== 'koord') t.push(
+'- Bila data hujan mencakup tahun yang tidak ada di tabel luas/koefisien, periksa rumus hujan wilayah di file untuk tahun tersebut. Jika file memakai bobot tahun tertentu, salin ke tahun itu di [LUAS_TAHUN] dan sebutkan di ringkasan. Jika tidak bisa dipastikan, tanyakan dulu.',
+'- Bila luas dipakai sebagai bobot, stasiun yang luasnya 0 atau kosong di semua tahun tidak perlu ditulis. Sebutkan namanya di ringkasan.');
+  t.push(
+'- Bila file memuat hasil hujan wilayah, hitung ulang dari keluaranmu, bandingkan per tanggal, lalu laporkan selisih dan penyebabnya. Jangan mengubah data agar cocok.',
+'- Bila data yang sama ada di beberapa sheet, bandingkan per tanggal dan per stasiun. Laporkan nilai berbeda atau kolom yang tertukar.');
+  t.push(
+'',
+'FILE BISA BERBENTUK APA SAJA. Jangan mengandaikan nama sheet, nama kolom, atau susunan tertentu; kenali dari isinya:',
+'- Periksa SEMUA sheet, termasuk yang tersembunyi. Sebelum mengolah, buat daftar tiap sheet: isinya, stasiunnya, tanggal pertama dan terakhir yang benar-benar berisi data.',
+'- Nama seperti "raw", "all", "final", atau "rekap" tidak menjamin lengkap atau benar. Pilih sumber dari isinya. Data harian harus mencakup sampai tanggal TERAKHIR yang ada di file; bila periode tersebar di beberapa sheet, gabungkan.',
+'- Susunan bisa berupa baris per tanggal, matriks tanggal × bulan, tanggal menyamping, judul bertingkat atau digabung, beberapa tabel dalam satu sheet, tanggal berupa angka serial, nama bulan Indonesia/Inggris, atau desimal koma.',
+'- Bila susunan, stasiun, satuan, atau sumber yang benar tidak bisa dipastikan, TANYAKAN dulu. Jangan menebak.',
+'',
+'CARA MEMBACA FILE (wajib agar akurat):',
+'- Baca file dengan kode, bukan dari pratinjau atau tampilan. Baca SEMUA baris tiap sheet. Untuk Excel ambil nilai hasil rumus, bukan teks rumus.',
+'- Pilih kolom berdasarkan NAMA di baris judul, bukan posisi kolom, karena urutan kolom bisa berbeda antar sheet.',
+'- Laporkan setiap sel berisi bukan angka (mis. "_" atau "x") beserta sheet, tanggal, dan stasiunnya.',
+'',
+'BAGIAN PEMERIKSAAN (wajib, letakkan PALING AKHIR di dalam kotak kode / file). Aplikasi memakainya untuk mencocokkan hasilmu dengan file asli:',
+'[VERIFIKASI]',
+'STASIUN;Nama;Jumlah_hari;Total_mm',
+'WILAYAH;Tahun;Total_mm;Maks_24jam;Maks_96jam',
+'AKHIR;DD/MM/YYYY',
+'- Baris AKHIR: satu baris, tanggal paling akhir yang berisi data hujan harian di SHEET MANA PUN, dicari ke semua sheet, bukan hanya sheet yang kamu pakai.',
+'- Baris STASIUN: satu per stasiun, dihitung langsung dari sel di sheet sumber, BUKAN dari teks [HUJAN] yang kamu tulis.',
+'- Baris WILAYAH: satu per tahun, hanya bila file memuat hasil hujan wilayah. Ambil dari kolom hujan wilayah di file itu, BUKAN dari hitunganmu. Maks_96jam = jumlah terbesar 4 hari berurutan yang berakhir pada tahun tersebut.',
+'- Desimal pakai titik, 2 angka di belakang koma. Jangan menyesuaikan angka pemeriksaan agar cocok.');
   if (note) t.push('', 'CATATAN SAYA: ' + note);
   const txt = t.join('\n'), ta = rmEl('rm-ai-prompt'); if (ta) ta.value = txt;
   return txt;
@@ -39529,7 +39954,7 @@ function rmAiLoadFiles(files) {
 }
 /* Baca teks hasil AI → { crs, st:[{name,area,a,b}], rain:{kunci:{name,map}}, bnd:[[a,b]], skipped } */
 function rmAiParse(raw) {
-  const out = { crs: null, st: [], rain: {}, bnd: [], ly: [], skipped: 0 };
+  const out = { crs: null, st: [], rain: {}, bnd: [], ly: [], ver: [], skipped: 0 };
   const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   let sec = null, hdr = null, blk = null;
   const num = v => { const s = String(v == null ? '' : v).replace(/\s*mm\b/i, '').trim(); return s ? rmNum(s) : NaN; };
@@ -39539,8 +39964,8 @@ function rmAiParse(raw) {
     if (ln.indexOf('|') >= 0) ln = ln.replace(/^\||\|$/g, '').split('|').map(x => x.trim()).join('\t');
     ln = ln.replace(/[`*]/g, '').trim(); if (!ln) return;
     let m = ln.match(/^SISTEM\s*[=:]\s*(xy|geo)/i); if (m) { out.crs = m[1].toLowerCase(); return; }
-    m = ln.match(/^\[\s*(STASIUN|HUJAN|BATAS[_ ]?DAS|LUAS[_ ]?TAHUN)\s*(?:[:=]\s*([^\]]+))?\]/i);
-    if (m) { sec = /^B/i.test(m[1]) ? 'bnd' : /^L/i.test(m[1]) ? 'ly' : m[1].toLowerCase() === 'hujan' ? 'rain' : 'st'; blk = m[2] ? m[2].trim() : null; hdr = null; return; }
+    m = ln.match(/^\[\s*(STASIUN|HUJAN|BATAS[_ ]?DAS|LUAS[_ ]?TAHUN|VERIFIKASI)\s*(?:[:=]\s*([^\]]+))?\]/i);
+    if (m) { sec = /^V/i.test(m[1]) ? 'ver' : /^B/i.test(m[1]) ? 'bnd' : /^L/i.test(m[1]) ? 'ly' : m[1].toLowerCase() === 'hujan' ? 'rain' : 'st'; blk = m[2] ? m[2].trim() : null; hdr = null; return; }
     if (!sec && /^nama\b/i.test(ln) && /(luas|\bx\b|lintang)/i.test(ln)) sec = 'st';
     if (!sec) return;
     let c = ln.split(/[;\t]/).map(x => x.trim());
@@ -39548,6 +39973,8 @@ function rmAiParse(raw) {
     if (sec === 'st') {
       if (/^(nama|stasiun|name)\b/i.test(c[0]) && !isFinite(num(c[2]))) return;
       if (c[0]) out.st.push({ name: c[0], area: num(c[1]), a: num(c[2]), b: num(c[3]) });
+    } else if (sec === 'ver') {
+      out.ver.push(c);
     } else if (sec === 'ly') {
       out.ly.push(c);
     } else if (sec === 'bnd') {
@@ -39599,7 +40026,7 @@ function rmAiApply() {
   let nCoord = 0, nArea = 0;
   P.st.forEach(s => {
     const st = raStations[idx[norm(s.name)]]; if (!st) return;
-    if (!AIK && isFinite(s.area) && s.area > 0) { st.area = rmIn2(s.area); st.unit = 'km2'; nArea++; }
+    if (!AIK && isFinite(s.area) && s.area >= 0) { st.area = rmIn2(s.area); st.unit = 'km2'; if (s.area > 0) nArea++; }
     if (isFinite(s.a) && isFinite(s.b)) { if (geo) { st.y = rmIn2(s.a); st.x = rmIn2(s.b); } else { st.x = rmIn2(s.a); st.y = rmIn2(s.b); } nCoord++; }
   });
   // luas pengaruh per tahun (jaringan stasiun berubah tiap tahun)
@@ -39639,8 +40066,54 @@ function rmAiApply() {
   if (nArea) parts.push('luas pengaruh <b>' + nArea + '</b> stasiun');
   if (nLy) parts.push('luas per tahun <b>' + nLy + '</b> tahun');
   if (nB) parts.push('batas DAS <b>' + nB + '</b> titik');
-  rmAiStatus('✓ Diterapkan: ' + parts.join(' · ') + '.' + warn.map(w => '<span class="w">⚠ ' + rmEsc(w) + '</span>').join(''), 'ok');
-  showToast('✓ Hasil AI diterapkan', 'success');
+  if (rmYrManual()) {   // tahun yang punya data hujan tetapi tidak punya luas
+    const no = rmYrYears().filter(y => raStations.some((st, i) => rmYrCount(i)[y]) && !raStations.some(st => st.areaY && rmNum(st.areaY[y]) > 0));
+    if (no.length) warn.push('Tahun ' + no.join(', ') + ' punya data hujan tetapi TIDAK punya luas pengaruh, sehingga tidak ikut dihitung. Lengkapi [LUAS_TAHUN].');
+  }
+  const vr = rmAiVerify(P, AIK);
+  let vtxt = '';
+  if (!vr.nSt && !vr.nWil) warn.push('BELUM TERVERIFIKASI: hasil AI tidak memuat angka [VERIFIKASI], jadi ketepatan bacaan file tidak bisa dicek.');
+  else if (vr.bad.length) warn.push('TIDAK COCOK dengan file asli (' + vr.bad.length + '): ' + vr.bad.slice(0, 8).join(' | ') + (vr.bad.length > 8 ? ' | …' : ''));
+  else vtxt = ' <b>Cocok dengan angka pemeriksaan:</b> ' + vr.nSt + ' stasiun' + (vr.nWil ? ', ' + vr.nWil + ' tahun hujan wilayah' : '') + '.';
+  rmAiStatus('✓ Diterapkan: ' + parts.join(' · ') + '.' + vtxt + warn.map(w => '<span class="w">⚠ ' + rmEsc(w) + '</span>').join(''), 'ok');
+  if (vr.bad.length) showToast('⚠ Hasil AI tidak cocok dengan file asli — lihat rinciannya', 'warn');
+  else showToast('✓ Hasil AI diterapkan', 'success');
+}
+
+/* Cocokkan hasil impor dengan bagian [VERIFIKASI] (angka yang diambil AI dari file asli) */
+function rmAiVerify(P, skipWil) {
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const bad = [], n2 = v => fN(v, 2), near = (a, b) => Math.abs(a - b) <= 0.1;
+  let nSt = 0, nWil = 0; const seen = new Set();
+  const rows = P.ver.map(c => ({ t: String(c[0] || '').toUpperCase(), id: String(c[1] || '').trim(), v: c.slice(2).map(x => rmNum(x)) }));
+  rows.filter(r => r.t === 'STASIUN' && isFinite(r.v[0])).forEach(r => {
+    nSt++; seen.add(norm(r.id));
+    const got = P.rain[norm(r.id)], vals = got ? Array.from(got.map.values()) : [], tot = vals.reduce((a, b) => a + b, 0);
+    if (vals.length !== r.v[0] || (isFinite(r.v[1]) && !near(tot, r.v[1]))) bad.push(r.id + ': terbaca ' + vals.length + ' hari / ' + n2(tot) + ' mm, di file asli ' + r.v[0] + ' hari / ' + n2(r.v[1]) + ' mm');
+  });
+  if (nSt) Object.keys(P.rain).forEach(k => { if (!seen.has(k)) bad.push(P.rain[k].name + ': tidak ada angka pemeriksaannya'); });
+  const wil = rows.filter(r => r.t === 'WILAYAH' && /^(19|20)\d{2}$/.test(r.id));
+  if (wil.length && !skipWil) {
+    const mb = raMultiBuild();
+    if (mb.error) bad.push('Hujan wilayah tidak bisa dihitung: ' + mb.error);
+    else {
+      const day = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000, m = new Map(mb.results.map(r => [day(r.date), r.value]));
+      wil.forEach(r => {
+        let tot = 0, m1 = 0, m4 = 0;
+        mb.results.forEach(x => { if (String(x.date.getFullYear()) !== r.id) return; const d = day(x.date); tot += x.value; m1 = Math.max(m1, x.value); m4 = Math.max(m4, x.value + (m.get(d - 1) || 0) + (m.get(d - 2) || 0) + (m.get(d - 3) || 0)); });
+        nWil++;
+        const diff = [['total', tot], ['maks 24 jam', m1], ['maks 96 jam', m4]].map((q, j) => isFinite(r.v[j]) && !near(q[1], r.v[j]) ? q[0] + ' ' + n2(q[1]) + ' (file asli ' + n2(r.v[j]) + ')' : '').filter(Boolean);
+        if (diff.length) bad.push('Hujan wilayah ' + r.id + ': ' + diff.join(', '));
+      });
+    }
+  }
+  const akhir = rows.find(r => r.t === 'AKHIR'), da = akhir ? parseDate(akhir.id) : null;
+  if (da) {
+    let last = 0; Object.values(P.rain).forEach(o => o.map.forEach((v, k) => { if (k > last) last = k; }));
+    const want = da.getFullYear() * 10000 + (da.getMonth() + 1) * 100 + da.getDate();
+    if (last < want) bad.unshift('Data BERHENTI di ' + (last ? String(last % 100).padStart(2, '0') + '/' + String(Math.floor(last / 100) % 100).padStart(2, '0') + '/' + Math.floor(last / 10000) : '-') + ', padahal file asli berisi data sampai ' + akhir.id);
+  }
+  return { nSt, nWil, bad };
 }
 
 /* ═══ MODUL 4 — LUAS PENGARUH & HASIL PER TAHUN ═══
