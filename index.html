@@ -1311,6 +1311,38 @@ body.dark #page-evaporation #eva-sensitivity tr:hover td { background: #162530; 
 .ero-table tfoot td.ero-total{text-align:right;color:var(--orange);font-weight:800;font-size:14px;padding-right:18px}
 .ero-foot{margin-top:10px;font-size:10.5px;color:var(--muted);line-height:1.6}
 @media (max-width:900px){.ero-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.ero-formula{grid-template-columns:1fr}}
+/* Bols · Kala Ulang */
+.ero-ctrl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-end;border-top:1px dashed var(--border2);padding-top:10px}
+.ero-ctrl .g{display:flex;flex-direction:column;gap:3px}
+.ero-ctrl .g>span,.ero-ctrl .gl{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.ero-ctrl .g.pc>span{text-transform:none;font:italic 700 13px var(--mono);letter-spacing:0;color:var(--blue2)}
+.scen-note{margin:0 0 12px;padding:8px 12px;border:1px solid var(--border);border-left:3px solid var(--blue);border-radius:8px;background:var(--blue-soft);font-size:12px;color:var(--text);line-height:1.5}
+.scen-note b{color:var(--blue2)}
+.ero-ctrl .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ero-ctrl input,.ero-ctrl select{font:12.5px var(--mono);padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--text);box-sizing:border-box}
+.ero-ctrl input.p{width:72px;text-align:right}.ero-ctrl input.m{width:110px;text-align:right}
+.ero-ctrl input:focus,.ero-ctrl select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.ero-ctrl button{font:600 11px var(--mono);padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer}
+.ero-ctrl button:hover{color:var(--text);border-color:var(--blue)}
+.ero-rbinfo{font:12px var(--mono);color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:6px;padding:6px 10px}
+.ero-rbinfo.warn{color:#c0392b;border-color:#e6b0aa}
+.ero-yr,.ero-ref{margin-top:14px;border:1px solid var(--border);border-radius:var(--rs);padding:0 14px}
+.ero-yr>summary,.ero-ref>summary{cursor:pointer;font-weight:700;font-size:12.5px;padding:11px 0;color:var(--blue2)}
+.ero-yr[open]>summary,.ero-ref[open]>summary{border-bottom:1px solid var(--border);margin-bottom:12px}
+.ero-yr-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font-size:11px;color:var(--muted)}
+.ero-yr-tools input{width:78px;font:12.5px var(--mono);padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--text)}
+.ero-yr-tools button{font:600 11.5px var(--mono);padding:6px 12px;border-radius:6px;border:1px solid var(--blue);background:var(--blue-soft);color:var(--blue2);cursor:pointer}
+.ero-yr-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:12px 0 6px}
+.ero-yrt{min-width:860px}
+.ero-yrt th,.ero-yrt td{padding:3px 4px !important;text-align:center}
+.ero-yrt th.l,.ero-yrt td.l{width:56px;text-align:left;padding-left:10px !important}
+.ero-yrt .ero-in{max-width:none;width:100%;padding:5px 4px;font-size:11.5px;text-align:center}
+.ero-yrt .x{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:14px;padding:2px 6px;border-radius:4px}
+.ero-yrt .x:hover{background:rgba(231,76,60,.15);color:#e74c3c}
+.ero-yr-sum td{background:var(--bg2);font-weight:700;color:var(--blue2)}
+.ero-ref-eq{font:700 14px var(--mono);color:var(--blue2);margin:0 0 10px}
+.ero-reft{min-width:0;table-layout:auto}.ero-reft td,.ero-reft th{padding:7px 12px}.ero-reft td.l{width:auto}
+.ero-reft th.l{width:auto}
 
 /* ══════════ Stepper sejajar judul halaman ══════════ */
 .page-header.has-stepper{align-items:center;flex-wrap:wrap;gap:12px 28px;margin-bottom:16px;padding-bottom:12px}
@@ -4148,6 +4180,7 @@ window.hmDocxHeaderRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
   .catchment-row > :nth-child(4){grid-column:3 / 5}
   .catchment-row > :nth-child(5),.catchment-row > :nth-child(6),.catchment-row > :nth-child(7){grid-column:1 / -1}
   .catchment-row > :nth-child(8){grid-column:1 / -1;text-align:left;padding:6px 10px;background:var(--blue-soft);border-radius:6px}
+  .cr-q-s{font-weight:700;line-height:1.25}.cr-q-d{font-size:12px;line-height:1.25;opacity:.85}.cr-result small{font-size:10px;font-weight:500;color:var(--muted)}
   .catchment-row > :nth-child(8)::before{content:"Q (m³/hari):  ";font-family:var(--sans);font-weight:500;color:var(--muted);font-size:11px}
   .catchment-row > .cr-tc-panel{grid-column:1 / -1}
 }
@@ -4398,11 +4431,29 @@ details.rm-det > div { padding:0 12px 12px; }
 #page-runoff .catchment-row>input:focus,#page-runoff .catchment-row>select:focus{outline:none;border-color:var(--teal,#1b8fb8);box-shadow:0 0 0 3px rgba(27,143,184,.15)}
 #page-runoff .catchment-row .cr-num{text-align:center}
 #page-runoff .catchment-row .cr-result{display:flex;align-items:center;justify-content:flex-end;height:36px;box-sizing:border-box;padding:0 10px;border-radius:8px;background:var(--blue-soft,rgba(27,143,184,.08));font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+#page-runoff .catchment-row .cr-result:has(.cr-q-s){flex-direction:column;align-items:flex-end;justify-content:center;height:auto;min-height:36px;padding:4px 10px}
 #page-runoff .cr-header span:nth-child(8){padding-right:10px}
 #page-runoff .catchment-row .cr-del{width:28px;height:28px;display:flex;align-items:center;justify-content:center;padding:0;justify-self:center}
 body.dark #page-runoff .catchment-row>input,body.dark #page-runoff .catchment-row>select{background:rgba(255,255,255,.05)}
 @media (max-width:1100px) and (min-width:701px){#page-runoff .cr-header,#page-runoff .catchment-row{grid-template-columns:28px minmax(110px,1.4fr) 84px 84px minmax(110px,1fr) minmax(110px,1fr) minmax(90px,.9fr) 92px 28px;column-gap:8px}}
 
+/* ── Bar skenario global (v168): satu baris ringkas yang menyatu dengan halaman ── */
+#scen-gbar{flex-shrink:0;align-items:center;gap:12px;padding:12px 32px 0;background:var(--bg);z-index:150}
+#scen-gbar .scen-gbar-lbl{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);cursor:help;white-space:nowrap}
+#scen-gbar #ro-scen-bar{display:inline-flex !important;flex-wrap:nowrap !important;align-items:center;gap:2px !important;padding:3px;border-radius:11px;background:rgba(27,143,184,.09);border:1px solid var(--border);max-width:100%;overflow-x:auto;scrollbar-width:none}
+#scen-gbar #ro-scen-bar::-webkit-scrollbar{display:none}
+#scen-gbar .ro-tab{border:0;background:transparent;border-radius:8px;padding:5px 6px 5px 12px;color:var(--muted);box-shadow:none;white-space:nowrap;transition:background .15s,color .15s}
+#scen-gbar .ro-tab:hover{background:rgba(27,143,184,.10);color:var(--text)}
+#scen-gbar .ro-tab.on{background:var(--card,#fff);color:var(--text);box-shadow:0 1px 3px rgba(10,46,77,.16)}
+#scen-gbar .ro-tab.on b{color:#1b8fb8}
+#scen-gbar .ro-tab small{font-size:10.5px;color:var(--muted);font-family:var(--mono)}
+#scen-gbar .ro-tab-add,#scen-gbar .ro-tab-copy{border:0;border-radius:8px;background:transparent;padding:5px 10px;font-size:12px;font-weight:600;color:#1b8fb8;cursor:pointer;height:auto}
+#scen-gbar .ro-tab-copy{color:var(--muted);font-weight:500;max-width:130px;padding-right:6px}
+#scen-gbar .ro-tab-add:hover,#scen-gbar .ro-tab-copy:hover{background:rgba(27,143,184,.12);color:var(--text)}
+body.scen-on .page.active{padding-top:16px}
+#scen-gbar .ro-tab-copy{-webkit-appearance:none;appearance:none;background-color:transparent !important;border:0 !important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238aa0ad' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding:5px 24px 5px 10px;box-shadow:none}
+@media (max-width:700px){#scen-gbar .ro-tab small{display:none}}
+@media (max-width:700px){#scen-gbar{padding:10px 12px 0;gap:8px}#scen-gbar .scen-gbar-lbl{display:none}}
 /* ── Baris atas Runoff: kolom setinggi & tanpa ruang kosong (v164) ── */
 #ro-top-grid>div{min-width:0}
 #ro-top-grid>div:not(.card)>.card:last-child{flex:1}
@@ -4555,6 +4606,12 @@ body.dark #page-runoff .catchment-row>input,body.dark #page-runoff .catchment-ro
 
   </div>
 </header>
+
+<!-- Bar tab skenario global: Tab N yang sama berlaku di Runoff, Evaporasi, Groundwater, Kolam, Flow -->
+<div id="scen-gbar" style="display:none" role="tablist" aria-label="Skenario">
+  <span class="scen-gbar-lbl" title="Setiap tab = satu skenario lengkap (hujan, Runoff, Evaporasi, Groundwater, Kolam). Tab yang sama berlaku di semua menu.">Skenario</span>
+  <div id="ro-scen-bar" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"></div>
+</div>
 
 <!-- Watermark -->
 <div class="watermark">Andyka Adhyaksa Sumarno</div>
@@ -5105,6 +5162,7 @@ body.dark #page-runoff .catchment-row>input,body.dark #page-runoff .catchment-ro
             <div class="ero-seg" role="group" aria-label="Metode perhitungan R">
               <button type="button" id="ra-eros-btn-bols" class="ero-seg-btn active" onclick="raErosivitySetMethod('bols')">Bols (1978)</button>
               <button type="button" id="ra-eros-btn-lenvain" class="ero-seg-btn" onclick="raErosivitySetMethod('lenvain')">Lenvain (1975)</button>
+              <button type="button" id="ra-eros-btn-bolst" class="ero-seg-btn" onclick="raErosivitySetMethod('bolsT')" title="Acuan Excel BSI — sheet R USLE: Rb = hujan rancangan kala ulang, Rmax = CH harian maksimum bulanan">Bols · Kala Ulang</button>
             </div>
             <button type="button" class="ero-auto" onclick="raErosivityAutoFill()">⚡ Isi Otomatis dari Data</button>
           </div>
@@ -5122,6 +5180,21 @@ body.dark #page-runoff .catchment-row>input,body.dark #page-runoff .catchment-ro
             Satuan input <b>cm</b> (10 mm = 1 cm). Saat <b>Isi Otomatis</b>, CH mengikuti
             <b>Mode Perhitungan Statistik</b>: <b id="ra-eros-mode-badge" style="color:var(--blue)">Semua Data</b>.
           </div>
+        </div>
+
+        <!-- Rumus: Bols – Kala Ulang (acuan Excel BSI, sheet R USLE) -->
+        <div id="ra-eros-info-bolst" class="ero-formula" style="display:none">
+          <div class="ero-eq">EI<sub>30</sub> = a × Rb<sup>b</sup> × N<sup>c</sup> × Rmax<sup>d</sup></div>
+          <div class="ero-legend">
+            <span><b>Rb</b> CH rancangan kala ulang T (cm)</span>
+            <span><b>N</b> rerata hari hujan bulanan (hari)</span>
+            <span><b>Rmax</b> CH harian maksimum bulanan tertinggi (cm)</span>
+          </div>
+          <div class="ero-desc">
+            Mengikuti perhitungan <b>R USLE</b> pada Excel acuan: koefisien Bols <b>a, b, c, d</b> dapat diubah; <b>Rb</b> memakai hujan rancangan kala ulang (nilai sama untuk 12 bulan);
+            <b>N</b> = rata-rata hari hujan tiap bulan dan <b>Rmax</b> = nilai tertinggi CH harian tiap bulan dari seluruh tahun data. R tahunan = Σ EI<sub>30</sub> 12 bulan. Satuan <b>cm</b> (10 mm = 1 cm).
+          </div>
+          <div id="ra-eros-bt-ctrl" class="ero-ctrl"></div>
         </div>
 
         <!-- Rumus: Bols -->
@@ -5156,12 +5229,39 @@ body.dark #page-runoff .catchment-row>input,body.dark #page-runoff .catchment-ro
         </div>
         <div id="ra-erosivity-incomplete" class="ero-foot" style="display:none">* Belum semua bulan terisi lengkap — total hanya menjumlahkan bulan yang sudah terhitung.</div>
 
+        <details id="ra-eros-yr-wrap" class="ero-yr" style="display:none" open>
+          <summary>Data tahunan per bulan — hari hujan &amp; CH harian maksimum</summary>
+          <div class="ero-yr-tools">
+            <input type="text" id="ra-eros-yr-new" inputmode="numeric" placeholder="Tahun" maxlength="4" onkeydown="if(event.key==='Enter'){raErosYrAdd()}">
+            <button type="button" onclick="raErosYrAdd()">＋ Tambah tahun</button>
+            <span class="ero-yr-hint">Sel kosong diabaikan (seperti AVERAGE/MAX di Excel). <b>⚡ Isi Otomatis</b> mengisi dari data Step 1 — bulan dengan data &lt; 80% hari dikosongkan.</span>
+          </div>
+          <div id="ra-eros-yr-body"></div>
+        </details>
+
         <div class="ero-foot">
           <strong style="color:var(--orange)">📌 Catatan:</strong>
           R tahunan adalah indeks erosivitas hujan pada persamaan USLE; semakin besar R, semakin besar potensi erosi akibat hujan di kawasan tambang.
           <span style="float:right;font-style:italic">Sumber: Hasil Perhitungan, <span id="ra-erosivity-year"></span></span>
         </div>
         <div id="ra-erosivity-source-note" class="ero-foot" style="font-style:italic;display:none"></div>
+
+        <details class="ero-ref">
+          <summary>Tabel Referensi — faktor pada persamaan USLE</summary>
+          <div class="ero-ref-eq">A = R × K × LS × C × P</div>
+          <div class="ero-table-wrap"><table class="ero-table ero-reft">
+            <thead><tr><th class="l" style="width:70px">Faktor</th><th class="l">Keterangan</th><th class="l">Penentuan</th><th class="l">Pada Rainfall Analysis</th></tr></thead>
+            <tbody>
+              <tr><td class="l"><b>R</b></td><td class="l">Erosivitas hujan (curah hujan)</td><td class="l">Banyak metode</td><td class="l">Bols (1978) · Lenvain (1975) · Bols · Kala Ulang — dihitung di kartu ini</td></tr>
+              <tr><td class="l"><b>K</b></td><td class="l">Erodibilitas tanah — kekuatan tahan tanah terhadap erosi</td><td class="l">Banyak metode · estimasi</td><td class="l">Belum tersedia</td></tr>
+              <tr><td class="l"><b>L</b></td><td class="l">Panjang lereng (kondisi lereng)</td><td class="l">Banyak metode</td><td class="l">Belum tersedia</td></tr>
+              <tr><td class="l"><b>S</b></td><td class="l">Kemiringan lereng (kondisi lereng); L dan S digabung menjadi LS</td><td class="l">Banyak metode</td><td class="l">Belum tersedia</td></tr>
+              <tr><td class="l"><b>C</b></td><td class="l">Pengelolaan tanaman / tutupan lahan (usaha manusia)</td><td class="l">Banyak metode</td><td class="l">Belum tersedia</td></tr>
+              <tr><td class="l"><b>P</b></td><td class="l">Tindakan konservasi tanah (usaha manusia)</td><td class="l">Banyak metode</td><td class="l">Belum tersedia</td></tr>
+            </tbody>
+          </table></div>
+          <div class="ero-foot">Sumber: sheet <i>Tabel Referensi</i> pada Excel acuan. R sudah dapat dihitung di sini; faktor lain masih diisi di perhitungan USLE terpisah.</div>
+        </details>
       </div>
 
     </div>
@@ -6322,7 +6422,6 @@ body.dark #page-runoff .catchment-row>input,body.dark #page-runoff .catchment-ro
       <div class="page-title">Runoff Contact Water</div>
       <div class="page-subtitle">Perhitungan debit air limpasan dari area terkontaminasi tambang</div>
     </div>
-    <div id="ro-scen-bar" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:auto"></div>
     <style>
       .ro-tab{display:inline-flex;align-items:center;gap:7px;padding:6px 6px 6px 12px;border-radius:8px;border:1.5px solid var(--border);background:var(--bg-secondary);color:var(--text);cursor:pointer;font:inherit;font-size:12px;line-height:1.2}
       .ro-tab b{font-weight:700}
@@ -6439,8 +6538,13 @@ body.dark #page-runoff .catchment-row>input,body.dark #page-runoff .catchment-ro
         </div>
 
         <div class="form-group" id="ro-i-dur-manual-wrap" style="margin-bottom:4px">
-          <label class="form-label">Durasi (t) <span>(menit)</span></label>
-          <input type="text" id="ro-i-dur-manual" inputmode="decimal" placeholder="contoh: 60" oninput="roRecalcAll()">
+          <label class="form-label">Durasi (t) <span id="ro-i-dur-unit-lbl">(menit)</span></label>
+          <div style="display:flex;gap:8px;align-items:stretch">
+            <input type="text" id="ro-i-dur-manual" inputmode="decimal" placeholder="contoh: 60" oninput="roRecalcAll()" style="flex:1;min-width:0">
+            <select id="ro-i-dur-unit" aria-label="Satuan durasi" onfocus="this.dataset.prev=this.value" onchange="roChangeDurUnit()" style="width:92px;flex:none">
+              <option value="detik">detik</option><option value="menit" selected>menit</option><option value="jam">jam</option>
+            </select>
+          </div>
         </div>
 
         <div class="form-group" id="ro-i-dur-tc-wrap" style="margin-bottom:4px;display:none">
@@ -6610,7 +6714,7 @@ body.dark #page-runoff .catchment-row>input,body.dark #page-runoff .catchment-ro
       <span>Lokasi Pengolahan</span>
       <span>Lokasi Penampungan</span>
       <span>Grup</span>
-      <span style="text-align:right">Q (m³/hari)</span>
+      <span style="text-align:right" id="cr-head-q">Q (m³/hari)</span>
       <span></span>
     </div>
 
@@ -6625,7 +6729,7 @@ body.dark #page-runoff .catchment-row>input,body.dark #page-runoff .catchment-ro
     <div class="total-debit-row" style="margin-top:14px">
       <div>
         <div class="tdr-label">Total Debit Limpasan Keseluruhan</div>
-        <div style="font-size:11px;color:var(--muted);margin-top:2px">Q = Σ (C × CH × A × 10)</div>
+        <div id="ro-total-sub" style="font-size:11px;color:var(--muted);margin-top:2px">Q = Σ (C × CH × A × 10)</div>
       </div>
       <div class="tdr-val" id="ro-total-q">0.00 <span style="font-size:13px;color:var(--muted)">m³/hari</span></div>
     </div>
@@ -7369,6 +7473,8 @@ body.dark #page-runoff .catchment-row>input,body.dark #page-runoff .catchment-ro
     </button>
   </div>
 
+  <div id="rekap-scen-compare" style="display:none"></div>
+
   <!-- ══ HERO BANNER ══ -->
   <div class="rekap-hero">
     <div class="rekap-hero-label">Nilai Akhir Debit Air Limbah Tambang</div>
@@ -7973,6 +8079,7 @@ body.dark #page-runoff .catchment-row>input,body.dark #page-runoff .catchment-ro
     </button>
   </div>
 
+  <div id="lap-scen-note" class="scen-note" style="display:none"></div>
   <!-- ══ EXPORT CARDS ══ -->
   <div class="lap-export-bar">
     <button class="lap-export-card lap-card-excel" id="btn-lap-excel" onclick="lapExportExcel('hidrologi')">
@@ -8206,6 +8313,10 @@ function nav(page) {
     if (gb) gb.classList.add('has-active');
   }
 
+  try {
+    const _gb = document.getElementById('scen-gbar');
+    if (_gb) { const on = RO_SCEN_BAR_PAGES.includes(page); _gb.style.display = on ? 'flex' : 'none'; document.body.classList.toggle('scen-on', on); if (on && typeof roScenRenderTabs === 'function') roScenRenderTabs(); if (page === 'laporan' && typeof roScenLaporanNote === 'function') roScenLaporanNote(); }
+  } catch (e) {}
   if (page === 'rainfall' && typeof rmRender === 'function' && typeof RM !== 'undefined' && RM.mod !== 1) rmRender(RM.mod);
   if (page === 'flow')   { buildFlow(); }
   if (page === 'groundwater') gwRefresh();
@@ -12764,9 +12875,158 @@ function raCalcRLenvain(rainCm) {
   return 2.21 * Math.pow(rainCm, 1.36);
 }
 
+// ══ Bols · Kala Ulang — mengikuti Excel acuan (sheet "R USLE") ══
+//    EI30(bulan) = a × Rb^b × N^c × Rmax^d      (Rb, Rmax dalam cm; N dalam hari)
+//    Rb   = CH rancangan kala ulang T (cm), sama untuk 12 bulan
+//    N    = rata-rata hari hujan bulan tsb dari seluruh tahun      (sel kosong diabaikan)
+//    Rmax = CH harian maksimum bulan tsb, nilai tertinggi seluruh tahun (sel kosong diabaikan)
+const RA_EROS_BT_DEF = { a: 6.119, b: 1.21, c: -0.474, d: 0.526 };
+let raErosBT = { ...RA_EROS_BT_DEF };
+let raErosRb = { src: 'freq', dur: 84, T: 5, manual: '' };      // src: 'freq' (Analisis Frekuensi) | 'manual'
+let raErosYr = { years: [], days: {}, maxp: {} };               // days[y][m] = hari hujan · maxp[y][m] = CH harian maks (mm)
+const RA_EROS_BT_T = [2, 5, 10, 20, 25, 50, 100];
+const RA_EROS_BT_DUR = [24, 48, 72, 84, 96];
+
+function raCalcRBolsT(rbCm, n, rmaxCm) {
+  const p = raErosBT;
+  if (!(rbCm > 0) || !(n > 0) || !(rmaxCm > 0)) return null;
+  const v = p.a * Math.pow(rbCm, p.b) * Math.pow(n, p.c) * Math.pow(rmaxCm, p.d);
+  return isFinite(v) ? v : null;
+}
+// CH rancangan (mm) untuk Rb — dari Analisis Frekuensi (Step 5/6) atau input manual
+function raErosRbMm() {
+  const R = raErosRb;
+  if (R.src === 'manual') { const v = raErosNum(R.manual); return { mm: v > 0 ? v : NaN, note: 'Input manual' }; }
+  try { raIhSyncDist(); } catch (e) {}
+  const de = document.getElementById('ra-ih-dist');
+  const dist = (de && de.value) ? de.value : 'Gumbel';
+  const at = d => {
+    try { const v = raAMS(d).vals; if (!v || v.length < 3) return NaN; return raFreqDistCalcXT(R.T, raFDStats(v), dist); }
+    catch (e) { return NaN; }
+  };
+  let mm;
+  if (R.dur === 84) { const a = at(72), b = at(96); mm = a + (b - a) * ((84 - 72) / (96 - 72)); }   // interpolasi 72–96 jam (sama dengan CH 84 jam di Step 4)
+  else mm = at(R.dur);
+  const how = R.dur === 84 ? 'interpolasi CH 72 & 96 jam' : 'CH ' + R.dur + ' jam';
+  return { mm: mm > 0 ? mm : NaN, note: `${dist}, T = ${R.T} th, ${how}` };
+}
+function raErosBTMonthly() {
+  const rbCm = raErosRbMm().mm / 10;
+  return BULAN_NAMES.map((_, m) => {
+    const dv = [], mv = [];
+    raErosYr.years.forEach(y => {
+      const d = raErosNum((raErosYr.days[y] || [])[m]), x = raErosNum((raErosYr.maxp[y] || [])[m]);
+      if (!isNaN(d) && d >= 0) dv.push(d);
+      if (!isNaN(x) && x >= 0) mv.push(x);
+    });
+    const n = dv.length ? dv.reduce((a, b) => a + b, 0) / dv.length : NaN;
+    const rmax = mv.length ? Math.max(...mv) / 10 : NaN;
+    return { rb: rbCm, n, rmax, r: raCalcRBolsT(rbCm, n, rmax), ny: dv.length };
+  });
+}
+// Isi tabel tahunan dari data harian (Step 1). Bulan dengan data < 80% hari dikosongkan agar rata-rata tidak bias.
+function raErosYrFromData() {
+  if (!raData || !raData.length) return false;
+  const cnt = {}, wet = {}, mx = {}, ys = new Set();
+  raData.forEach(d => {
+    const y = d.date.getFullYear(), m = d.date.getMonth(), k = y + '-' + m;
+    ys.add(y); cnt[k] = (cnt[k] || 0) + 1;
+    if (d.value > 0.5) wet[k] = (wet[k] || 0) + 1;
+    if (mx[k] === undefined || d.value > mx[k]) mx[k] = d.value;
+  });
+  const years = [...ys].sort((a, b) => a - b), days = {}, maxp = {};
+  years.forEach(y => {
+    days[y] = Array(12).fill(''); maxp[y] = Array(12).fill('');
+    for (let m = 0; m < 12; m++) {
+      const k = y + '-' + m, dim = new Date(y, m + 1, 0).getDate();
+      if ((cnt[k] || 0) >= 0.8 * dim) { days[y][m] = String(wet[k] || 0); maxp[y][m] = String(+mx[k].toFixed(6)); }
+    }
+  });
+  raErosYr = { years, days, maxp };
+  return true;
+}
+function raErosBTSet(k, v) {            // koefisien a,b,c,d
+  const n = raErosNum(v);
+  if (!isNaN(n)) raErosBT[k] = n;
+  raErosivityRefreshOutputs();
+  if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
+}
+function raErosBTReset() { raErosBT = { ...RA_EROS_BT_DEF }; raErosBTCtrlRender(); raErosivityRefreshOutputs(); if (typeof scheduleAutoSave === 'function') scheduleAutoSave(); }
+function raErosRbSet(k, v) {
+  if (k === 'dur' || k === 'T') v = parseInt(v);
+  raErosRb[k] = v;
+  if (k === 'src') raErosBTCtrlRender();
+  raErosivityRefreshOutputs();
+  if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
+}
+function raErosBTCtrlRender() {
+  const box = document.getElementById('ra-eros-bt-ctrl'); if (!box) return;
+  const P = raErosBT, R = raErosRb, f = v => String(v).replace('.', ',');
+  const pin = k => `<div class="g pc"><span>${k}</span><input class="p" type="text" inputmode="decimal" value="${f(P[k])}" onchange="raErosBTSet('${k}',this.value)"></div>`;
+  box.innerHTML = `
+    <div class="g"><span class="gl">Koefisien Bols</span><div class="row">${['a', 'b', 'c', 'd'].map(pin).join('')}<button type="button" onclick="raErosBTReset()" title="Kembalikan ke 6,119 · 1,21 · −0,474 · 0,526">Reset</button></div></div>
+    <div class="g"><span class="gl">Sumber Rb</span><div class="row">
+      <select onchange="raErosRbSet('src',this.value)"><option value="freq"${R.src === 'freq' ? ' selected' : ''}>Analisis Frekuensi (Step 5/6)</option><option value="manual"${R.src === 'manual' ? ' selected' : ''}>Input manual</option></select>
+      ${R.src === 'freq'
+        ? `<select onchange="raErosRbSet('dur',this.value)" title="Durasi CH rancangan">${RA_EROS_BT_DUR.map(d => `<option value="${d}"${R.dur === d ? ' selected' : ''}>${d} jam${d === 84 ? ' (interpolasi)' : ''}</option>`).join('')}</select>
+           <select onchange="raErosRbSet('T',this.value)" title="Kala ulang">${RA_EROS_BT_T.map(t => `<option value="${t}"${R.T === t ? ' selected' : ''}>T = ${t} th</option>`).join('')}</select>`
+        : `<input class="m" type="text" inputmode="decimal" placeholder="CH rancangan (mm)" value="${R.manual == null ? '' : String(R.manual).replace('.', ',')}" oninput="raErosRbSet('manual',this.value.replace(/[^0-9.,]/g,''))"> <span style="font-size:11px;color:var(--muted)">mm</span>`}
+    </div></div>
+    <div class="g" style="flex:1;min-width:200px"><span class="gl">Rb terpakai</span><div class="ero-rbinfo" id="ra-eros-bt-rbinfo">—</div></div>`;
+}
+function raErosYrRender() {
+  const body = document.getElementById('ra-eros-yr-body'); if (!body) return;
+  const ys = raErosYr.years;
+  if (!ys.length) { body.innerHTML = '<div class="ero-empty">Belum ada data tahunan. Klik <b>⚡ Isi Otomatis dari Data</b> atau tambahkan tahun secara manual.</div>'; return; }
+  const head = '<tr><th class="l">Tahun</th>' + ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'].map(b => `<th>${b}</th>`).join('') + '<th style="width:34px"></th></tr>';
+  const tbl = (kind, label, dec) => `<div class="ero-yr-h">${label}</div><div class="ero-table-wrap"><table class="ero-table ero-yrt"><thead>${head}</thead><tbody>` +
+    ys.map(y => `<tr><td class="l">${y}</td>` + Array.from({ length: 12 }, (_, m) => {
+      const v = (raErosYr[kind][y] || [])[m];
+      return `<td><input type="text" inputmode="decimal" class="ero-in" data-k="${kind}" data-y="${y}" data-m="${m}" value="${v == null || v === '' ? '' : String(v).replace('.', ',')}" placeholder="—" autocomplete="off" oninput="raErosYrInput(this)"></td>`;
+    }).join('') + `<td><button type="button" class="x" title="Hapus tahun ${y}" onclick="raErosYrDel(${y})">×</button></td></tr>`).join('') +
+    `</tbody><tfoot><tr class="ero-yr-sum"><td class="l" style="text-align:left">${kind === 'days' ? 'Rerata (N)' : 'Maks (Rmax)'}</td>` + Array.from({ length: 12 }, (_, m) => `<td id="ra-eros-ys-${kind}-${m}" style="text-align:center;font:600 11.5px var(--mono);color:var(--blue2)">—</td>`).join('') + '<td></td></tr></tfoot></table></div>';
+  body.innerHTML = tbl('days', 'Jumlah hari hujan per bulan (hari)', 0) + tbl('maxp', 'CH harian maksimum per bulan (mm)', 1);
+  raErosYrSummary();
+}
+function raErosYrSummary() {
+  const bt = raErosBTMonthly();
+  bt.forEach((o, m) => {
+    const a = document.getElementById('ra-eros-ys-days-' + m); if (a) a.textContent = isNaN(o.n) ? '—' : raErosFmt(o.n, 2);
+    const b = document.getElementById('ra-eros-ys-maxp-' + m); if (b) b.textContent = isNaN(o.rmax) ? '—' : raErosFmt(o.rmax * 10, 1);
+  });
+}
+function raErosYrInput(el) {
+  const clean = el.value.replace(/[^0-9.,]/g, '');
+  if (clean !== el.value) el.value = clean;
+  const y = +el.dataset.y, m = +el.dataset.m, k = el.dataset.k;
+  if (!raErosYr[k][y]) raErosYr[k][y] = Array(12).fill('');
+  raErosYr[k][y][m] = clean.replace(',', '.');
+  raErosAuto = false;
+  raErosivityRefreshOutputs();
+  if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
+}
+function raErosYrAdd() {
+  const inp = document.getElementById('ra-eros-yr-new');
+  let y = parseInt(inp && inp.value);
+  if (!(y >= 1900 && y <= 2200)) { if (typeof showToast === 'function') showToast('⚠ Isi tahun 4 digit (mis. 2024).', 'error'); return; }
+  if (raErosYr.years.includes(y)) { if (typeof showToast === 'function') showToast('Tahun ' + y + ' sudah ada.', 'info'); return; }
+  raErosYr.years.push(y); raErosYr.years.sort((a, b) => a - b);
+  raErosYr.days[y] = Array(12).fill(''); raErosYr.maxp[y] = Array(12).fill('');
+  if (inp) inp.value = '';
+  raErosAuto = false; raErosYrRender(); raErosivityRefreshOutputs();
+  if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
+}
+function raErosYrDel(y) {
+  raErosYr.years = raErosYr.years.filter(v => v !== y); delete raErosYr.days[y]; delete raErosYr.maxp[y];
+  raErosAuto = false; raErosYrRender(); raErosivityRefreshOutputs();
+  if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
+}
+
 function raErosivitySetMethod(method) {
-  raErosMethod = (method === 'lenvain') ? 'lenvain' : 'bols';
+  raErosMethod = (method === 'lenvain' || method === 'bolsT') ? method : 'bols';
+  if (raErosMethod === 'bolsT' && !raErosYr.years.length) raErosYrFromData();
   raErosivityRenderTable();
+  if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
 }
 
 function raErosModeLabel() {
@@ -12807,17 +13067,21 @@ function raErosInput(el) {
 function raErosivityRenderTable() {
   const tbody = document.getElementById('ra-erosivity-tbody');
   if (!tbody) return;
-  const isLv = raErosMethod === 'lenvain';
+  const isLv = raErosMethod === 'lenvain', isBT = raErosMethod === 'bolsT';
 
   // ── UI sesuai metode ──
   const setDisp = (id, v) => { const e = document.getElementById(id); if (e) e.style.display = v; };
-  setDisp('ra-eros-info-bols',    isLv ? 'none' : 'grid');
+  setDisp('ra-eros-info-bols',    (isLv || isBT) ? 'none' : 'grid');
   setDisp('ra-eros-info-lenvain', isLv ? 'grid' : 'none');
+  setDisp('ra-eros-info-bolst',   isBT ? 'grid' : 'none');
+  setDisp('ra-eros-yr-wrap',      isBT ? '' : 'none');
   const ttl = document.getElementById('ra-eros-title');
-  if (ttl) ttl.textContent = isLv
+  if (ttl) ttl.textContent = isBT
+    ? 'Faktor Erosivitas Hujan (R) — Bols · Kala Ulang (acuan R USLE)'
+    : isLv
     ? 'Faktor Erosivitas Hujan (R) — Lenvain (1975)'
     : 'Faktor Erosivitas Hujan (R) — Bols (1978) dalam Arsyad (2000)';
-  [['bols', !isLv], ['lenvain', isLv]].forEach(([m, active]) => {
+  [['bols', !isLv && !isBT], ['lenvain', isLv], ['bolst', isBT]].forEach(([m, active]) => {
     const btn = document.getElementById('ra-eros-btn-' + m);
     if (btn) btn.classList.toggle('active', active);
   });
@@ -12825,13 +13089,15 @@ function raErosivityRenderTable() {
   if (badge) badge.textContent = raErosModeLabel();
 
   const thead = document.getElementById('ra-erosivity-thead');
-  if (thead) thead.innerHTML = '<tr><th class="l">Bulan</th>' + (isLv
+  if (thead) thead.innerHTML = '<tr><th class="l">Bulan</th>' + (isBT
+    ? '<th>Rb <i>(cm)</i></th><th>N <i>(hari)</i></th><th>Rmax <i>(cm)</i></th><th class="r-col">EI<sub>30</sub></th>'
+    : isLv
     ? '<th>CH rerata <i>(cm)</i></th><th>CH <i>(mm)</i></th><th class="r-col">R<sub>m</sub></th>'
     : '<th>RAIN <i>(cm)</i></th><th>DAYS <i>(hari)</i></th><th>MAXP <i>(cm)</i></th><th class="r-col">R</th>') + '</tr>';
   const lbl = document.getElementById('ra-erosivity-total-label');
   if (lbl) {
     lbl.colSpan = isLv ? 3 : 4;
-    lbl.textContent = isLv ? 'Total Erosivitas Tahunan (ΣRm)' : 'Total Erosivitas Tahunan';
+    lbl.textContent = isLv ? 'Total Erosivitas Tahunan (ΣRm)' : isBT ? 'Total Erosivitas Tahunan (ΣEI30)' : 'Total Erosivitas Tahunan';
   }
 
   const inp = (i, f) => `<td><input type="text" inputmode="decimal" class="ero-in" data-i="${i}" data-f="${f}"
@@ -12839,23 +13105,42 @@ function raErosivityRenderTable() {
       onfocus="raErosFocus(this)" onblur="raErosBlur(this)" oninput="raErosInput(this)"></td>`;
   tbody.innerHTML = BULAN_NAMES.map((bln, i) => `<tr>
       <td class="l">${bln}</td>
-      ${isLv
+      ${isBT
+        ? `<td class="ero-mm" id="ra-eros-bt-rb-${i}">—</td><td class="ero-mm" id="ra-eros-bt-n-${i}">—</td><td class="ero-mm" id="ra-eros-bt-rmax-${i}">—</td>`
+        : isLv
         ? inp(i, 'rain') + `<td class="ero-mm" id="ra-eros-mm-${i}">—</td>`
         : inp(i, 'rain') + inp(i, 'days') + inp(i, 'maxp')}
       <td class="r-col"><div class="ero-rbar"><span class="ero-rbar-fill" id="ra-eros-bar-${i}"></span><span class="ero-rval" id="ra-eros-r-${i}">—</span></div></td>
     </tr>`).join('');
 
+  if (isBT) { raErosBTCtrlRender(); raErosYrRender(); }
   raErosivityRefreshOutputs();
 }
 
 // Hitung ulang kolom R, total, ringkasan & catatan (tanpa membangun ulang input)
 function raErosivityRefreshOutputs() {
-  const isLv = raErosMethod === 'lenvain';
+  const isLv = raErosMethod === 'lenvain', isBT = raErosMethod === 'bolsT';
+  const bt = isBT ? raErosBTMonthly() : null;
   const rs = BULAN_NAMES.map((_, i) => {
+    if (isBT) return bt[i].r;
     const d = raErosivityData[i];
     const rain = raErosNum(d.rain);
     return isLv ? raCalcRLenvain(rain) : raCalcR(rain, raErosNum(d.days), raErosNum(d.maxp));
   });
+  if (isBT) {
+    bt.forEach((o, i) => {
+      const set = (id, v, dec) => { const e = document.getElementById(id + i); if (e) e.textContent = (v > 0 || v === 0) && !isNaN(v) ? raErosFmt(v, dec) : '—'; };
+      set('ra-eros-bt-rb-', o.rb, 4); set('ra-eros-bt-n-', o.n, 3); set('ra-eros-bt-rmax-', o.rmax, 3);
+    });
+    const rb = raErosRbMm(), info = document.getElementById('ra-eros-bt-rbinfo');
+    if (info) {
+      const ok = rb.mm > 0;
+      info.classList.toggle('warn', !ok);
+      info.textContent = ok ? `${raErosFmt(rb.mm, 2)} mm = ${raErosFmt(rb.mm / 10, 4)} cm  ·  ${rb.note}`
+        : (raErosRb.src === 'manual' ? 'Isi CH rancangan (mm)' : 'Data belum cukup (min. 3 tahun) — jalankan Step 1/5 atau pilih Input manual');
+    }
+    raErosYrSummary();
+  }
   const valid = rs.filter(r => r !== null);
   const total = valid.reduce((a, r) => a + r, 0);
   const rMax = valid.length ? Math.max(...valid) : 0;
@@ -12896,7 +13181,11 @@ function raErosivityRefreshOutputs() {
   // ── Catatan sumber data (hanya bila hasil isi otomatis) ──
   const noteEl = document.getElementById('ra-erosivity-source-note');
   if (noteEl) {
-    if (raErosAuto && raErosNYears) {
+    if (isBT) {
+      const yrs = raErosYr.years.length;
+      noteEl.style.display = 'block';
+      noteEl.textContent = `* Rb = CH rancangan kala ulang T (sama untuk semua bulan); N = rata-rata hari hujan dan Rmax = CH harian maksimum tertinggi tiap bulan dari ${yrs} tahun pada tabel data tahunan. Koefisien: a = ${raErosFmt(raErosBT.a, 3)}, b = ${raErosFmt(raErosBT.b, 3)}, c = ${raErosFmt(raErosBT.c, 3)}, d = ${raErosFmt(raErosBT.d, 3)}.`;
+    } else if (raErosAuto && raErosNYears) {
       noteEl.style.display = 'block';
       noteEl.textContent = isLv
         ? `* CH bulanan = rerata total CH tiap bulan dari ${raErosNYears} tahun data (mm → cm), mengikuti Mode Perhitungan Statistik: ${raErosModeLabel()}.`
@@ -12961,6 +13250,7 @@ function raErosivityAutoFill(silent) {
 
   raErosAuto = true;
   raErosNYears = nYears;
+  raErosYrFromData();            // tabel tahunan untuk metode Bols · Kala Ulang
   raErosivityRenderTable();
   if (!silent) showToast('✓ Data erosivitas diisi otomatis dari data curah hujan.', 'success');
 }
@@ -13690,11 +13980,13 @@ function roUpdateQCell(id) {
   const c = parseID(row.c) || 0;
   const a = parseID(row.a) || 0;
   let ch = 0;
+  let iVal = NaN;   // intensitas (mm/jam) — hanya mode I; dipakai untuk Q (m³/detik)
 
   if (roIsSepMode()) {
     // Hitung Tc dan I per row
     const tcHour = roCalcTcForRow(row);
     const I      = roCalcIFromTc(tcHour);
+    iVal = I;
     const resultEl = document.getElementById(`cr-tc-result-${id}`);
     if (!isNaN(I) && I > 0 && !isNaN(tcHour)) {
       ch = I * tcHour; // CH ekuivalen
@@ -13708,7 +14000,8 @@ function roUpdateQCell(id) {
       }
     }
   } else {
-    ch = parseFloat(getCH()) || 0;
+    if (roCalcMode === 'i') { const _r = roGetIntensityCalc(); iVal = _r.I; ch = isNaN(_r.chEquivalent) ? 0 : _r.chEquivalent; }
+    else ch = parseFloat(getCH()) || 0;
     // Kosongkan result label jika tidak sep mode
     const resultEl = document.getElementById(`cr-tc-result-${id}`);
     if (resultEl) resultEl.innerHTML = '';
@@ -13716,9 +14009,17 @@ function roUpdateQCell(id) {
 
   const q = c * ch * a * 10;
   const ok = ch > 0 && c > 0 && a > 0;
-  cell.textContent = ok ? f2(q) : '—';
+  if (ok && roCalcMode === 'i' && iVal > 0) {
+    // Mode Intensitas: tampilkan debit (m³/detik) dulu — sebelum dikali durasi (t/Tc) — lalu volume per hari
+    const qs = roQsFromI(c, iVal, a);
+    cell.innerHTML = `<div class="cr-q-s">${fmtID(qs, 3)} <small>m³/detik</small></div><div class="cr-q-d">${f2(q)} <small>m³/hari</small></div>`;
+  } else {
+    cell.textContent = ok ? f2(q) : '—';
+  }
   cell.style.color = ok ? 'var(--green)' : 'var(--muted)';
 }
+// Debit puncak rasional: Q (m³/detik) = C × I (mm/jam) × A (ha) × 10 ÷ 3600 = C × I × A ÷ 360
+function roQsFromI(c, iMmJam, aHa) { return c * iMmJam * aHa * 10 / 3600; }
 
 function roDeleteRow(id) {
   roRows = roRows.filter(r => r.id !== id);
@@ -13822,30 +14123,35 @@ function roRecalcAll() {
   const sep = roIsSepMode();
   const globalCh = sep ? 0 : (parseFloat(getCH()) || 0);
 
-  let totalQ = 0, totalA = 0;
+  let totalQ = 0, totalA = 0, totalQs = 0;
   const nameArr = [], qArr = [];
 
   roRows.forEach(r => {
     roUpdateQCell(r.id); // refresh Q cell (handles sep per-row calc)
     const c = parseID(r.c) || 0;
     const a = parseID(r.a) || 0;
-    let ch;
+    let ch, iRow = NaN;
     if (sep) {
       const tcHour = roCalcTcForRow(r);
       const I      = roCalcIFromTc(tcHour);
+      iRow = I;
       ch = (!isNaN(I) && I > 0 && !isNaN(tcHour)) ? I * tcHour : 0;
     } else {
       ch = globalCh;
+      if (roCalcMode === 'i') iRow = roGetIntensityCalc().I;
     }
     const q = c * ch * a * 10;
+    if (roCalcMode === 'i' && q > 0 && iRow > 0) totalQs += roQsFromI(c, iRow, a);
     totalQ += q; totalA += a;
     nameArr.push(r.name || `Area ${r.id}`);
     qArr.push(q);
   });
 
   // Total row
-  document.getElementById('ro-total-q').innerHTML =
-    `${f2(totalQ)} <span style="font-size:13px;color:var(--muted)">m³/hari</span>`;
+  document.getElementById('ro-total-q').innerHTML = (roCalcMode === 'i' && totalQs > 0)
+    ? `${fmtID(totalQs, 3)} <span style="font-size:13px;color:var(--muted)">m³/detik</span><div style="font-size:15px;margin-top:2px">${f2(totalQ)} <span style="font-size:12px;color:var(--muted)">m³/hari</span></div>`
+    : `${f2(totalQ)} <span style="font-size:13px;color:var(--muted)">m³/hari</span>`;
+  { const _sub = document.getElementById('ro-total-sub'); if (_sub) _sub.textContent = roCalcMode === 'i' ? 'Q (m³/detik) = Σ (C × I × A ÷ 360) · Q (m³/hari) = Σ (C × I × t × A × 10)' : 'Q = Σ (C × CH × A × 10)'; }
 
   // WTP grouping — pass totalQ; roRenderWTPSummary recomputes per-row when sep
   roRenderWTPSummary(sep ? null : globalCh, totalQ);
@@ -14091,6 +14397,7 @@ function roSetCalcMode(mode) {
 
   const eqEl   = document.getElementById('ro-formula-eq');
   const varsEl = document.getElementById('ro-formula-vars');
+  { const _h = document.getElementById('cr-head-q'); if (_h) _h.textContent = mode === 'i' ? 'Q (detik · hari)' : 'Q (m³/hari)'; }
   if (mode === 'i') {
     if (eqEl) eqEl.innerHTML = `
       <span class="fvar">Q</span><span class="fop">=</span>
@@ -14099,7 +14406,7 @@ function roSetCalcMode(mode) {
       <span class="fvar">t</span><span class="fop">×</span>
       <span class="fvar">A</span>`;
     if (varsEl) varsEl.innerHTML = `
-      <div class="fv"><strong>Q</strong> = Debit limpasan (m³/hari)</div>
+      <div class="fv"><strong>Q</strong> = Debit limpasan: <strong>m³/detik</strong> = C × I × A ÷ 360 (sebelum × t), lalu <strong>m³/hari</strong> = Q(m³/detik) × 3600 × t</div>
       <div class="fv"><strong>C</strong> = Koefisien limpasan (0–1)</div>
       <div class="fv"><strong>I</strong> = Intensitas hujan (mm/jam) — Step 6, metode Mononobe</div>
       <div class="fv"><strong>t</strong> = Durasi (jam) — manual atau dari Tc (Step 7)</div>
@@ -14137,6 +14444,34 @@ function roSetDurSource(src) {
 }
 
 // Hitung Intensitas (I), durasi (t, jam), dan "CH ekuivalen" (I × t) untuk mode 'i'
+// ── Durasi manual: input bisa detik / menit / jam → selalu dikonversi ke JAM sebelum masuk rumus ──
+const RO_DUR_HOURS = { detik: 1 / 3600, menit: 1 / 60, jam: 1 };
+function roDurUnit() { const u = (document.getElementById('ro-i-dur-unit') || {}).value; return RO_DUR_HOURS[u] ? u : 'menit'; }
+function roManualDurHour() {
+  const el = document.getElementById('ro-i-dur-manual');
+  const v = el ? parseID(el.value) : NaN;
+  return (!isNaN(v) && v > 0) ? v * RO_DUR_HOURS[roDurUnit()] : NaN;
+}
+function roDurUnitUI() {
+  const u = roDurUnit();
+  const lbl = document.getElementById('ro-i-dur-unit-lbl'); if (lbl) lbl.textContent = '(' + u + ')';
+  const inp = document.getElementById('ro-i-dur-manual'); if (inp) inp.placeholder = 'contoh: ' + ({ detik: '3600', menit: '60', jam: '1' }[u]);
+}
+// Ganti satuan: angka ikut dikonversi supaya durasi (dan hasil hitung) tidak berubah diam-diam
+function roChangeDurUnit() {
+  const sel = document.getElementById('ro-i-dur-unit'), inp = document.getElementById('ro-i-dur-manual');
+  if (!sel || !inp) return;
+  const prev = RO_DUR_HOURS[sel.dataset.prev] ? sel.dataset.prev : 'menit', now = roDurUnit();
+  const v = parseID(inp.value);
+  if (!isNaN(v) && v > 0 && prev !== now) {
+    const nv = v * RO_DUR_HOURS[prev] / RO_DUR_HOURS[now];
+    inp.value = String(parseFloat(nv.toPrecision(10))).replace('.', ',');
+  }
+  sel.dataset.prev = now;
+  roDurUnitUI();
+  roRecalcAll();
+  if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
+}
 function roGetIntensityCalc() {
   const tHintEl  = document.getElementById('ro-i-t-hint');
   const tcHintEl = document.getElementById('ro-i-tc-hint');
@@ -14162,9 +14497,7 @@ function roGetIntensityCalc() {
     }
     if (tcHintEl) tcHintEl.textContent = tSrcLabel;
   } else {
-    const manualEl = document.getElementById('ro-i-dur-manual');
-    const tMin = manualEl ? parseID(manualEl.value) : NaN;
-    if (!isNaN(tMin) && tMin > 0) tHour = tMin / 60;
+    tHour = roManualDurHour();   // input detik/menit/jam → jam
   }
   result.tHour = tHour;
 
@@ -14189,11 +14522,11 @@ function roGetIntensityCalc() {
       const msg = !tOk
         ? (roDurSource === 'tc'
             ? 'Durasi (t) belum ada: Tc belum dihitung. Buka Rainfall Analysis → Step 7 Waktu Konsentrasi dan hitung Tc, atau ganti Sumber Durasi ke Manual.'
-            : 'Durasi (t) belum diisi. Isi durasi (menit) pada kolom Manual, atau ganti Sumber Durasi ke Tc (Step 7).')
+            : 'Durasi (t) belum diisi. Isi durasi (detik/menit/jam) pada kolom Manual, atau ganti Sumber Durasi ke Tc (Step 7).')
         : 'Data R24 untuk kala ulang T = ' + T + ' tahun belum tersedia. Pastikan Step 5 &amp; Step 6 Rainfall Analysis sudah dihitung.';
       hintEl.innerHTML = `<span style="color:#e74c3c">⚠ ${msg}</span>`;
     } else {
-      hintEl.innerHTML = `✓ I = ${fmtID(result.I,2)} mm/jam × t = ${fmtID(tHour,3)} jam → CH efektif = <strong>${fmtID(result.chEquivalent,2)} mm</strong>`;
+      hintEl.innerHTML = `✓ I = ${fmtID(result.I,2)} mm/jam × t = ${fmtID(tHour, tHour < 0.1 ? 5 : 3)} jam → CH efektif = <strong>${fmtID(result.chEquivalent,2)} mm</strong>`;
     }
   }
 
@@ -14207,7 +14540,22 @@ function roGetIntensityCalc() {
 //  • Tiap Step menyimpan satu set lengkap: Runoff, Sediment Pond, Retention Pond,
 //    Groundwater, dan kombinasi hujannya. Modul lain selalu memakai Step yang aktif.
 // ═══════════════════════════════════════════════════════════════
-const RO_SCEN_PAGES = ['page-runoff', 'page-sedpond', 'page-retpond', 'page-groundwater'];
+const RO_SCEN_PAGES = ['page-runoff', 'page-evaporation', 'page-sedpond', 'page-retpond', 'page-groundwater'];
+// Halaman yang menampilkan bar tab (halaman hasil — Flow/Rekap/Laporan — membaca tab aktif)
+const RO_SCEN_BAR_PAGES = ['runoff', 'evaporation', 'groundwater', 'sedpond', 'retpond', 'flow', 'rekap', 'laporan'];
+function roScenRefreshPage() {
+  const a = document.querySelector('.page.active'); const id = a ? a.id.replace('page-', '') : '';
+  try {
+    if (id === 'runoff' && typeof roChRefresh === 'function') roChRefresh(true);
+    if (id === 'evaporation' && typeof evaCalc === 'function') evaCalc();
+    if (id === 'groundwater' && typeof gwRefresh === 'function') gwRefresh();
+    if (id === 'sedpond' && typeof spUnitRender === 'function') spUnitRender();
+    if (id === 'retpond' && typeof rpRender === 'function') rpRender();
+    if (id === 'flow' && typeof buildFlow === 'function') buildFlow();
+    if (id === 'rekap' && typeof buildRekap === 'function') buildRekap();
+    if (id === 'laporan' && typeof buildLaporan === 'function') buildLaporan();
+  } catch (e) { console.warn('roScenRefreshPage', e); }
+}
 let roScen = { active: 1, order: [1], names: {}, nextId: 2, slots: {} };
 let _roScenBusy = false;
 
@@ -14266,7 +14614,7 @@ function roScenCapture() {
   return JSON.parse(JSON.stringify({
     roQ,
     runoff: full.runoff, sedpond: full.sedpond, retpond: full.retpond, rpUnitsSaved: full.rpUnitsSaved,
-    groundwater: full.groundwater, idCounters: full.idCounters, formFields: ff,
+    groundwater: full.groundwater, evaporation: full.evaporation, idCounters: full.idCounters, formFields: ff,
     rain: { fdDur: raFDDur, fdDetDist: gv('ra-fd-detdist'), ihKala: gv('ra-ih-kala'), ihDist: gv('ra-ih-dist'), ihFollow5: raIhFollowS5 }
   }));
 }
@@ -14296,7 +14644,7 @@ function roScenSwitch(id) {
   roScen.slots[roScen.active] = roScenCapture();
   roScen.active = id;
   if (roScen.slots[id]) roScenApply(roScen.slots[id]); else roRainPull();
-  roScenRenderTabs();
+  roScenRenderTabs(); roScenRefreshPage();
   if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
 }
 function roScenAdd() {
@@ -14306,13 +14654,13 @@ function roScenAdd() {
   roScen.order.push(id);
   roScen.slots[id] = JSON.parse(JSON.stringify(roScen.slots[roScen.active]));
   roScen.active = id;
-  roScenRenderTabs();
+  roScenRenderTabs(); roScenRefreshPage();
   if (typeof showToast === 'function') showToast(roScenName(id) + ' dibuat sebagai salinan', 'info');
   if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
 }
 function roScenDelete(id) {
   if (roScen.order.length < 2) return;
-  if (!confirm('Hapus ' + roScenName(id) + '? Isinya (Runoff, Kolam, Groundwater, kombinasi hujan) akan hilang.')) return;
+  if (!confirm('Hapus ' + roScenName(id) + '? Isinya (kombinasi hujan, Runoff, Evaporasi, Groundwater, Kolam) akan hilang.')) return;
   const wasActive = roScen.active === id;
   roScen.order = roScen.order.filter(x => x !== id);
   delete roScen.slots[id]; delete roScen.names[id];
@@ -14321,7 +14669,7 @@ function roScenDelete(id) {
     const sl = roScen.slots[roScen.active];
     if (sl) roScenApply(sl);
   }
-  roScenRenderTabs();
+  roScenRenderTabs(); roScenRefreshPage();
   if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
 }
 function roScenRename(id) {
@@ -14337,10 +14685,10 @@ function roScenCopyFrom(srcId) {
   if (!srcId || srcId === roScen.active || !roScen.order.includes(srcId)) return;
   const src = roScen.slots[srcId];
   if (!src) return;
-  if (!confirm('Timpa seluruh isi ' + roScenName(roScen.active) + ' (Runoff, Kolam, Groundwater, kombinasi hujan) dengan salinan dari ' + roScenName(srcId) + '?')) { roScenRenderTabs(); return; }
+  if (!confirm('Timpa seluruh isi ' + roScenName(roScen.active) + ' (kombinasi hujan, Runoff, Evaporasi, Groundwater, Kolam) dengan salinan dari ' + roScenName(srcId) + '?')) { roScenRenderTabs(); return; }
   roScenApply(src);
   roScen.slots[roScen.active] = roScenCapture();
-  roScenRenderTabs();
+  roScenRenderTabs(); roScenRefreshPage();
   if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
 }
 function roScenSummary(rain) {
@@ -14361,12 +14709,66 @@ function roScenRenderTabs() {
     const x = roScen.order.length > 1 ? `<span class="x" title="Hapus tab" onclick="event.stopPropagation();roScenDelete(${id})">×</span>` : '';
     return `<button class="ro-tab${act ? ' on' : ''}" onclick="roScenSwitch(${id})" ondblclick="roScenRename(${id})" title="Klik untuk pindah · klik 2× untuk ganti nama"><b>${esc(roScenName(id))}</b><small>${esc(roScenSummary(rain))}</small>${x}</button>`;
   }).join('');
-  h += `<button class="ro-tab-add" onclick="roScenAdd()" title="Tab baru (salinan tab aktif)">+ Tab</button>`;
+  h += `<button class="ro-tab-add" onclick="roScenAdd()" title="Tab baru = salinan tab yang sedang aktif (semua menu)">+ Tab</button>`;
   const others = roScen.order.filter(id => id !== roScen.active && roScen.slots[id]);
   if (others.length) {
     h += `<select class="ro-tab-copy" onchange="roScenCopyFrom(this.value)" title="Timpa tab aktif dengan salinan tab lain"><option value="">⧉ Salin dari…</option>${others.map(id => `<option value="${id}">${esc(roScenName(id))}</option>`).join('')}</select>`;
   }
   bar.innerHTML = h;
+}
+// ── Rekap: perbandingan semua tab/skenario berdampingan ──
+function roScenCompareRender() {
+  const box = document.getElementById('rekap-scen-compare'); if (!box) return;
+  if (roScen.order.length < 2) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // Semua tab (termasuk yang aktif) dihitung dari snapshot agar rumusnya seragam
+  const snap = {}; roScen.order.forEach(id => { snap[id] = (id === roScen.active) ? roScenCapture() : roScen.slots[id]; });
+  const rows = roScen.order.map(id => {
+    const act = id === roScen.active, s = snap[id], nm = `<b>${esc(roScenName(id))}</b>${act ? ' <small style="color:var(--muted)">(aktif)</small>' : ''}`;
+    if (!s) return `<tr><td>${nm}</td><td colspan="9" style="color:var(--muted)">belum tersimpan</td></tr>`;
+    const rn = s.runoff || {}, ff = s.formFields || {}, fv = k => (ff[k] && ff[k].value != null) ? ff[k].value : '';
+    const meth = rn.calcMode === 'i' ? 'i' : 'ch';
+    const eva = evaCurrAktual({ temp: fv('eva-temp'), rh: fv('eva-rh'), press: fv('eva-press'), factor: fv('eva-factor') }) || 0;
+    const chEq = (s.roQ && s.roQ.chEq) || 0, rowEq = (s.roQ && s.roQ.rowChEq) || {}, ch = parseID(rn.ch || '0') || 0;
+    const gw = (s.groundwater && s.groundwater.data) || {};
+    let n = 0, A = 0, kotor = 0, ev = 0, gwT = 0;
+    (rn.rows || []).forEach(r => {
+      const a = parseID(r.a) || 0; if (!(a > 0)) return;
+      n++; A += a;
+      const c = parseID(r.c) || 0, e = meth === 'i' ? (rowEq[r.id] != null ? rowEq[r.id] : chEq) : ch;
+      const q = c * e * a * 10, evr = r.evaActive !== false ? eva * a * 10000 : 0;
+      kotor += q; ev += Math.min(q, evr);
+      const g = gw[r.id]; if (g && g.active) gwT += parseID(g.q) || 0;
+    });
+    const akhir = Math.max(0, kotor - ev) + gwT;     // sama dengan debit yang masuk ke kolam
+    const sp = ((s.sedpond && s.sedpond.spUnits) || []).length + ((s.sedpond && s.sedpond.manual) || []).length;
+    const rp = (s.rpUnitsSaved || []).length + ((s.retpond && s.retpond.rpManual) || []).length;
+    const rain = act ? s.rain : s.rain;
+    return `<tr${act ? ' style="background:var(--blue-soft)"' : ''}><td>${nm}</td>
+      <td>${esc(roScenSummary(rain))}</td><td>${meth === 'i' ? 'Intensitas' : 'CH'}</td>
+      <td style="text-align:right">${n}</td><td style="text-align:right">${f2(A)}</td>
+      <td style="text-align:right">${f2(kotor)}</td><td style="text-align:right">${f2(ev)}</td><td style="text-align:right">${f2(gwT)}</td>
+      <td style="text-align:right;font-weight:700">${f2(akhir)}</td>
+      <td style="text-align:right">${sp} · ${rp}</td></tr>`;
+  }).join('');
+  box.style.display = '';
+  box.innerHTML = `<div class="card" style="margin-bottom:14px"><div class="section-title"><div class="dot"></div>Perbandingan Skenario (Tab)</div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Tab</th><th>Hujan rencana</th><th>Metode</th><th style="text-align:right">Catchment</th><th style="text-align:right">Σ Area (ha)</th><th style="text-align:right">Q kotor (m³/hari)</th><th style="text-align:right">Evaporasi (m³/hari)</th><th style="text-align:right">Groundwater (m³/hari)</th><th style="text-align:right">Debit akhir (m³/hari)</th><th style="text-align:right" title="Jumlah unit Sediment Pond · Retention Pond">Kolam SP · RP</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div style="font-size:11px;color:var(--muted);margin-top:6px">Debit akhir = Q kotor − evaporasi + groundwater (yang masuk ke kolam). Rincian di bawah mengikuti tab aktif; klik tab di atas untuk melihat tab lain.</div></div>`;
+}
+(function () { const o = buildLaporan; buildLaporan = function () { const r = o.apply(this, arguments); try { roScenLaporanNote(); } catch (e) { console.warn(e); } return r; }; })();
+function roScenLaporanNote() {
+  const el = document.getElementById('lap-scen-note'); if (!el) return;
+  if (roScen.order.length < 2) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  const nm = String(roScenName(roScen.active)).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  el.style.display = '';
+  el.innerHTML = `Seluruh isi laporan dan file ekspor mengikuti <b>${nm}</b> (tab aktif). Nama tab ikut dicantumkan pada nama file dan cover. Untuk mengekspor tab lain, pindah tab dahulu di bar skenario.`;
+}
+(function () { const o = buildRekap; buildRekap = function () { const r = o.apply(this, arguments); try { roScenCompareRender(); } catch (e) { console.warn(e); } return r; }; })();
+// Label tab untuk output (nama file + cover). Kosong bila hanya ada satu tab.
+function roScenLabel() { try { return roScen.order.length > 1 ? '  ·  Skenario: ' + roScenName(roScen.active) : ''; } catch (e) { return ''; } }
+function roScenFileTag() {
+  try { return roScen.order.length > 1 ? '_' + String(roScenName(roScen.active)).normalize('NFKD').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '') : ''; } catch (e) { return ''; }
 }
 function roScenExport() {
   if (_roScenBusy) return null;
@@ -14427,7 +14829,7 @@ const RO_PK = {
 function roPickOpen(k, uid, meth, srcTab) {
   const cfg = RO_PK[k], u = cfg.units().find(x => x.id === uid);
   if (!u) return;
-  if (srcTab == null || !roScen.order.includes(srcTab)) srcTab = roScen.active;
+  srcTab = roScen.active;   // tab = skenario lengkap: kolam hanya mengambil catchment dari tab yang sama
   const old = document.getElementById(`${k}-picker-${uid}`); if (old) old.remove();
   const oldOv = document.getElementById(`${k}-overlay-${uid}`); if (oldOv) oldOv.remove();
 
@@ -14444,7 +14846,7 @@ function roPickOpen(k, uid, meth, srcTab) {
   const mLabel = m === 'i' ? '<i class=ki-gauge></i>Intensitas (I×Tc)' : '<i class=ki-rain></i>Curah Hujan (CH)';
 
   let tabsHtml = '';
-  if (roScen.order.length > 1) {
+  if (false) {   // pemilih tab sumber dinonaktifkan
     tabsHtml = `<div style="font-size:11px;font-weight:600;color:var(--muted);margin-bottom:6px">1. Pilih Tab Runoff</div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">` +
       roScen.order.map(id => {
@@ -14458,7 +14860,7 @@ function roPickOpen(k, uid, meth, srcTab) {
     const b = (v, lbl) => `<button onclick="roPickOpen('${k}',${uid},'${v}',${srcTab})" style="padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;border:none;background:${m === v ? mColor : 'var(--card,#f5f5f5)'};color:${m === v ? '#fff' : 'var(--text,#333)'}">${lbl}</button>`;
     methHtml = `<div style="display:inline-flex;border:1px solid var(--border,#ccc);border-radius:6px;overflow:hidden;margin-left:8px">${b('ch', 'CH')}${b('i', 'I×Tc')}</div>`;
   }
-  const step = roScen.order.length > 1 ? '2. ' : '';
+  const step = '';
   let listHtml = options.length ? '' : `<div style="text-align:center;padding:18px 8px;font-size:12.5px;color:var(--muted)">${ctx.rows.some(r => parseID(r.a) > 0) ? 'Semua catchment di tab ini sudah ditambahkan.' : 'Belum ada data catchment di tab ini.'}</div>`;
   options.forEach(o => {
     listHtml += `<label style="display:flex;align-items:center;gap:10px;padding:9px 4px;cursor:pointer;border-bottom:1px solid var(--border,#e0e0e0)">
@@ -14468,7 +14870,7 @@ function roPickOpen(k, uid, meth, srcTab) {
     </label>`;
   });
   const html = `<div id="${k}-picker-${uid}" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--bg2,#fff);border:1px solid var(--border,#d0d7de);border-radius:12px;padding:20px;z-index:9999;min-width:400px;max-width:560px;width:calc(100vw - 32px);box-shadow:0 24px 64px rgba(0,0,0,0.45);color:var(--text,#0C2438)">
-    <div style="font-weight:700;font-size:14px;margin-bottom:12px">Pilih Catchment dari Runoff</div>
+    <div style="font-weight:700;font-size:14px;margin-bottom:12px">Pilih Catchment dari Runoff · ${esc(roScenName(srcTab))}</div>
     ${tabsHtml}
     <div style="font-size:11px;font-weight:600;color:var(--muted);margin-bottom:6px">${step}Pilih Catchment (CA)</div>
     <div style="font-size:11px;margin-bottom:10px;display:flex;align-items:center;flex-wrap:wrap"><span style="padding:5px 10px;background:var(--card2,rgba(0,0,0,0.05));border-radius:6px">Metode: <strong style="color:${mColor}">${mLabel}</strong></span>${methHtml}</div>
@@ -16055,7 +16457,7 @@ async function exportExcel(part) {
     [{v:'HYDROSAN',s:cs({bg:C.DARK_BG,fc:C.GOLD,bold:true,sz:22,halign:'left',border:true})},EM(C.DARK_BG),EM(C.DARK_BG),EM(C.DARK_BG)],
     [{v:'Hydrosan Analysis Tool',s:cs({bg:C.DARK_BG,fc:C.BLUE_SOFT,sz:13,halign:'left',border:true,italic:true})},EM(C.DARK_BG),EM(C.DARK_BG),EM(C.DARK_BG)],
     [{v:(part==='desain' ? 'ANALISIS DESAIN — SEDIMENT POND & RETENTION POND' : part==='hidrologi' ? 'ANALISIS HIDROLOGI TAMBANG' : 'LAPORAN ANALISIS HIDROLOGI TAMBANG'),s:cs({bg:C.BLUE_MID,fc:C.WHITE,sz:11,halign:'left',bold:true,border:true})},EM(C.BLUE_MID),EM(C.BLUE_MID),EM(C.BLUE_MID)],
-    [{v:'Tanggal Export: '+stamp,s:cs({bg:C.BLUE_SOFT,fc:C.BLUE_HDR,sz:10,halign:'left',border:true,italic:true})},EM(C.BLUE_SOFT),EM(C.BLUE_SOFT),EM(C.BLUE_SOFT)],
+    [{v:'Tanggal Export: '+stamp+roScenLabel(),s:cs({bg:C.BLUE_SOFT,fc:C.BLUE_HDR,sz:10,halign:'left',border:true,italic:true})},EM(C.BLUE_SOFT),EM(C.BLUE_SOFT),EM(C.BLUE_SOFT)],
     null,
     [{v:'RINGKASAN DATA',s:cs({bg:C.DARK_BG,fc:C.GOLD,bold:true,sz:11,border:true})},EM(C.DARK_BG),EM(C.DARK_BG),EM(C.DARK_BG)],
     [LB('CH Maksimum (Runoff)'),{v:ch+' mm/hari',s:cs({bg:C.BLUE_SOFT,fc:C.BLUE_HDR,bold:true,sz:12,border:true,halign:'right'})},EM(),EM()],
@@ -16312,9 +16714,8 @@ async function exportExcel(part) {
     const _iAktif = _mode==='i';
 
     // ─── t jam untuk blok I ─────────────────────────────────
-    const _manualEl = document.getElementById('ro-i-dur-manual');
-    const _tManMin  = _manualEl ? parseID(_manualEl.value) : NaN;
-    const _tManHour = (!isNaN(_tManMin)&&_tManMin>0) ? _tManMin/60 : NaN;
+    const _tManHour = roManualDurHour();            // sudah dikonversi dari detik/menit/jam
+    const _tManMin  = isNaN(_tManHour) ? NaN : +(_tManHour*60).toPrecision(10);
 
     // Ambil [tcHour, IVal] untuk satu baris sesuai mode
     function _rowTI(r){
@@ -18303,6 +18704,44 @@ async function exportExcel(part) {
       ? `Isi otomatis dari data curah hujan harian (${raErosNYears} tahun)`
       : 'Input manual / diedit pengguna';
 
+    erosBlock: {
+    if((typeof raErosMethod!=='undefined')&&raErosMethod==='bolsT'){
+      const P=raErosBT, rbo=raErosRbMm(), btm=raErosBTMonthly();
+      const inS=(bg)=>cs({bg,fc:C.GRAY_LBL,sz:10,halign:'right',border:true});
+      const inN=(v,bg)=>(!isNaN(v)&&v>=0)?{v:v,s:inS(bg)}:{v:'—',s:cs({bg,fc:C.GRAY_LBL,sz:10,halign:'center',border:true})};
+      erP([H1('FAKTOR EROSIVITAS HUJAN (R) — BOLS · KALA ULANG',C.DARK_BG),...Array.from({length:nCols-1},()=>EM(C.DARK_BG))]);
+      erP(bar('① Koefisien dan Rb',C.GREEN_HDR));
+      erP(hdrRow(['Parameter','Nilai','','Keterangan'],C.GREEN_SOFT));
+      const pr={};
+      [['a',P.a],['b',P.b],['c',P.c],['d',P.d]].forEach(([k,v])=>{ pr[k]=erP([LB('Koefisien '+k),{v:v,s:inS(C.TEAL_SOFT)},EM(C.TEAL_SOFT),note(k==='a'?'EI30 = a × Rb^b × N^c × Rmax^d':'Koefisien Bols (dapat diubah)'),EM()]); });
+      const rMmRow=erP([LB('CH rancangan (mm)'),inN(rbo.mm,C.TEAL_SOFT),EM(C.TEAL_SOFT),note(rbo.note),EM()]);
+      const rCmRow=erP([LB('Rb (cm)'),isNaN(rbo.mm)?{v:'—',s:cs({bg:C.WHITE,sz:10,halign:'center',border:true})}:FMSx(`B${rMmRow}/10`,rbo.mm/10,cs({bg:C.TEAL_SOFT,fc:C.TEAL_HDR,bold:true,sz:10,halign:'right',border:true})),EM(C.TEAL_SOFT),note('Rb = CH rancangan ÷ 10 (sama untuk 12 bulan)'),EM()]);
+      erP(null);
+      erP(bar('② Tabel Perhitungan Erosivitas Hujan Bulanan',C.AMBER_HDR));
+      erP(hdrRow(['Bulan','Rb (cm)','N (hari)','Rmax (cm)','EI30'],C.AMBER_SOFT));
+      const fR=erRow+1, rv=[];
+      BULAN_NAMES.forEach((bln,i)=>{
+        const o=btm[i], bg=i%2===0?C.STRIPE_A:C.STRIPE_B, rr=erRow+1;
+        if(o.r!==null) rv.push(o.r);
+        erP([{v:bln,s:cs({bg,fc:C.BLUE_HDR,bold:true,sz:10,border:true})},
+             isNaN(o.rb)?{v:'—',s:cs({bg,fc:C.GRAY_LBL,sz:10,halign:'center',border:true})}:FMSx(`$B$${rCmRow}`,o.rb,inS(bg)),
+             inN(o.n,bg),inN(o.rmax,bg),
+             o.r!==null?FMSx(`$B$${pr.a}*B${rr}^$B$${pr.b}*C${rr}^$B$${pr.c}*D${rr}^$B$${pr.d}`,o.r,cs({bg:C.AMBER_SOFT,fc:C.AMBER_HDR,bold:true,sz:10,halign:'right',border:true})):{v:'—',s:cs({bg:C.AMBER_SOFT,fc:C.GRAY_LBL,sz:10,halign:'center',border:true})}]);
+      });
+      const lR=erRow, rgB=`E${fR}:E${lR}`, sumB=rv.reduce((a,b)=>a+b,0), nB=rv.length;
+      { const r=Array.from({length:nCols},()=>EM(C.BLUE_SOFT)); r[0]={v:'Total Erosivitas Tahunan (ΣEI30)',s:cs({bg:C.BLUE_SOFT,fc:C.BLUE_HDR,bold:true,sz:11,border:true})};
+        r[4]=nB?FMTOTx(`SUM(${rgB})`,sumB):{v:'—',s:cs({bg:C.BLUE_SOFT,fc:C.GRAY_LBL,bold:true,sz:11,halign:'center',border:true})}; erP(r); }
+      const stB=(lab,f,v)=>{ const r=[LB(lab),...Array.from({length:nCols-1},()=>EM())]; r[4]=nB?FM(f,v):VL('—'); return r; };
+      erP(stB('Rerata R per bulan',`AVERAGE(${rgB})`,nB?sumB/nB:0));
+      erP(stB('R bulanan tertinggi',`MAX(${rgB})`,nB?Math.max(...rv):0));
+      erP(stB('R bulanan terendah',`MIN(${rgB})`,nB?Math.min(...rv):0));
+      erP(null);
+      erP([note('Catatan: N = rata-rata hari hujan dan Rmax = CH harian maksimum tertinggi tiap bulan dari '+raErosYr.years.length+' tahun data. R tahunan adalah indeks erosivitas hujan pada persamaan USLE.',{italic:true}),...Array.from({length:nCols-1},()=>EM())]);
+      er.forEach(row=>{ if(!Array.isArray(row)) return; row.forEach((c,i)=>{ const nx=row[i+1];
+        if(c&&typeof c.v==='string'&&c.v.length>14&&nx&&(nx.v===''||nx.v==null)&&!nx.f) c.skipFit=true; }); });
+      addSS('Erosivitas Hujan',er.filter(r=>r!=null),[26,20,20,26,26]);
+      break erosBlock;
+    }
     erP([H1('FAKTOR EROSIVITAS HUJAN (R)',C.DARK_BG),...Array.from({length:nCols-1},()=>EM(C.DARK_BG))]);
     erP(bar('① Informasi Metode',C.GREEN_HDR));
     erP(hdrRow(['Parameter','Nilai','','Keterangan'],C.GREEN_SOFT));
@@ -18369,6 +18808,7 @@ async function exportExcel(part) {
     er.forEach(row=>{ if(!Array.isArray(row)) return; row.forEach((c,i)=>{ const nx=row[i+1];
       if(c&&typeof c.v==='string'&&c.v.length>14&&nx&&(nx.v===''||nx.v==null)&&!nx.f) c.skipFit=true; }); });
     addSS('Erosivitas Hujan',er.filter(r=>r!=null),[26,20,20,26,26]);
+    }
   } catch(e) { console.warn('Sheet Erosivitas Hujan dilewati:', e); }
 
   // ═══ SHEET 11: GRAFIK ══════════════════════════════════════
@@ -18685,7 +19125,7 @@ async function exportExcel(part) {
     const ts=new Date().toISOString().slice(0,10).replace(/-/g,'');
     const blob=await writeXlsxBlob(wb);
     const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');a.href=url;a.download=(part==='desain'?'Analisis_Desain_':part==='hidrologi'?'Analisis_Hidrologi_':'Hydrosan_')+ts+'.xlsx';
+    const a=document.createElement('a');a.href=url;a.download=(part==='desain'?'Analisis_Desain_':part==='hidrologi'?'Analisis_Hidrologi_':'Hydrosan_')+ts+roScenFileTag()+'.xlsx';
     document.body.appendChild(a);a.click();
     setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},1000);
     showToast(part==='desain' ? '✅ Excel Analisis Desain berhasil diunduh — '+wb.sheets.length+' sheet' : part==='hidrologi' ? '✅ Excel Analisis Hidrologi berhasil diunduh — '+wb.sheets.length+' sheet + 4 grafik embedded' : '✅ Excel berhasil diunduh — '+wb.sheets.length+' sheet + 4 grafik embedded','ok');
@@ -20061,7 +20501,43 @@ function hxBuildRunoff(fq, idf, eva, roc, tcRef) {
 // ════════════════════════════════════════════════════════════════════════════
 //  EROSIVITAS HUJAN
 // ════════════════════════════════════════════════════════════════════════════
+function hxBuildErosBT() {
+  const widths = [22, 14, 14, 14, 18];
+  const sh = new HSheet('Erosivitas', widths, { orient: 'portrait' });
+  const lastC = widths.length, P = raErosBT, rb = raErosRbMm(), bt = raErosBTMonthly();
+  sh.head('FAKTOR EROSIVITAS HUJAN (R)', 'Bols · Kala Ulang (acuan R USLE):  EI30 = a × Rb^b × N^c × Rmax^d      Rb, Rmax : cm      N : hari', lastC);
+  let r = 4;
+  sh.sec(r, '1.  Koefisien dan Rb', lastC); r++;
+  const rp = {};
+  [['a', P.a], ['b', P.b], ['c', P.c], ['d', P.d]].forEach(([k, v]) => { sh.c(r, 1, 'Koefisien ' + k, HX.lab); sh.c(r, 2, v, HX.inp(NF.d3)); rp[k] = r; r++; });
+  sh.c(r, 1, 'CH rancangan (mm)', HX.lab); sh.c(r, 2, isNaN(rb.mm) ? '' : rb.mm, HX.inp(NF.d2)); sh.c(r, 3, rb.note, HX.note); sh.m(r, 3, lastC); const rMm = r; r++;
+  sh.c(r, 1, 'Rb (cm)', HX.lab); sh.f(r, 2, `IF(${hxA(rMm, 2)}="","",${hxA(rMm, 2)}/10)`, isNaN(rb.mm) ? '' : rb.mm / 10, HX.tn(NF.d4)); const rCm = r; r += 2;
+  sh.sec(r, '2.  Perhitungan bulanan', lastC); r++;
+  ['Bulan', 'Rb (cm)', 'N (hari)', 'Rmax (cm)', 'EI30'].forEach((t, i) => sh.c(r, 1 + i, t, i === 0 ? HX.thl : HX.th)); sh.h(r, 24); r++;
+  const r1 = r, vals = [];
+  BULAN_NAMES.forEach((b, i) => {
+    const o = bt[i];
+    sh.c(r, 1, b, HX.td);
+    sh.f(r, 2, `${hxA(rCm, 2, 1)}`, isNaN(o.rb) ? '' : o.rb, HX.tn(NF.d4));
+    isNaN(o.n) ? sh.c(r, 3, '', HX.td) : sh.c(r, 3, o.n, HX.inp(NF.d3));
+    isNaN(o.rmax) ? sh.c(r, 4, '', HX.td) : sh.c(r, 4, o.rmax, HX.inp(NF.d3));
+    if (o.r !== null) vals.push(o.r);
+    sh.f(r, 5, `IF(COUNT(${hxA(r, 2)}:${hxA(r, 4)})<3,"",${hxA(rp.a, 2, 1)}*${hxA(r, 2)}^${hxA(rp.b, 2, 1)}*${hxA(r, 3)}^${hxA(rp.c, 2, 1)}*${hxA(r, 4)}^${hxA(rp.d, 2, 1)})`, o.r === null ? '' : o.r, HX.key(NF.d2));
+    r++;
+  });
+  const r2 = r - 1, rg = `${hxA(r1, 5, 1)}:${hxA(r2, 5, 1)}`, sum = vals.reduce((a, b) => a + b, 0), nn = vals.length;
+  sh.c(r, 1, 'Total tahunan (ΣEI30)', HX.totl); for (let c = 2; c < 5; c++) sh.c(r, c, '', HX.totl); sh.m(r, 1, 4);
+  sh.f(r, 5, `SUM(${rg})`, sum, HX.tot(NF.d2)); r += 2;
+  sh.sec(r, '3.  Ringkasan', lastC); r++;
+  [['Rata-rata R per bulan', `IFERROR(AVERAGE(${rg}),0)`, nn ? sum / nn : 0], ['R bulanan tertinggi', `MAX(${rg})`, nn ? Math.max(...vals) : 0], ['R bulanan terendah', `MIN(${rg})`, nn ? Math.min(...vals) : 0]].forEach(q => {
+    sh.c(r, 1, q[0], HX.lab).c(r, 2, '', HX.lab).m(r, 1, 2); sh.f(r, 3, q[1], q[2], HX.tn(NF.d2)); r++;
+  });
+  r++;
+  sh.note(r, 1, lastC, 'N = rata-rata hari hujan dan Rmax = CH harian maksimum tertinggi tiap bulan dari ' + raErosYr.years.length + ' tahun data. Rb = CH rancangan kala ulang (sama untuk semua bulan). Sel biru adalah masukan; koefisien dapat diubah langsung di sheet ini.' + (nn && nn < 12 ? ' Baru ' + nn + ' dari 12 bulan terhitung.' : ''));
+  return { sheet: sh };
+}
 function hxBuildEros() {
+  if ((typeof raErosMethod !== 'undefined') && raErosMethod === 'bolsT') return hxBuildErosBT();
   const isLv = (typeof raErosMethod !== 'undefined') && raErosMethod === 'lenvain';
   const widths = isLv ? [20, 16, 16, 18, 30] : [20, 14, 14, 14, 18, 22];
   const sh = new HSheet('Erosivitas', widths, { orient: 'portrait' });
@@ -20169,7 +20645,7 @@ function hxBuildCover(c) {
   const lastC = 5;
   sh.c(1, 1, 'ANALISIS HIDROLOGI TAMBANG', { b: 1, sz: 16, fc: HXC.navy, bd: 'title' }); for (let k = 2; k <= lastC; k++) sh.c(1, k, '', { bd: 'title' }); sh.h(1, 30);
   sh.c(2, 1, 'Hydrosan  ·  Curah hujan rencana, intensitas, debit limpasan, dan evaporasi', HX.sub);
-  sh.c(3, 1, 'Tanggal ekspor: ' + new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) + '   ·   Acuan: ' + (c.method === 'std' ? 'Metode Klasik' : 'SNI 2415:2026'), HX.sub);
+  sh.c(3, 1, 'Tanggal ekspor: ' + new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) + roScenLabel() + '   ·   Acuan: ' + (c.method === 'std' ? 'Metode Klasik' : 'SNI 2415:2026'), HX.sub);
   let r = 5;
   sh.sec(r, 'Ringkasan hasil', lastC); r++;
   const FS = hxQ(c.fq.ref.sheet), IS = hxQ(c.idf.ref.sheet), ES = hxQ(c.eva.ref.sheet);
@@ -20247,7 +20723,7 @@ async function exportExcelHidrologi() {
   const ts = new Date().toISOString().slice(0, 10).replace(/-/g, '');
   const blob = await writeXlsxBlob(wb);
   const url = URL.createObjectURL(blob), a = document.createElement('a');
-  a.href = url; a.download = 'Analisis_Hidrologi_' + ts + '.xlsx'; document.body.appendChild(a); a.click();
+  a.href = url; a.download = 'Analisis_Hidrologi_' + ts + roScenFileTag() + '.xlsx'; document.body.appendChild(a); a.click();
   setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
   showToast('✅ Excel Analisis Hidrologi diunduh — ' + wb.sheets.length + ' sheet, rumus merujuk sheet Lampiran');
 }
@@ -20821,7 +21297,7 @@ function hxBuildCoverDesain(info) {
   const lastC = 5;
   sh.c(1, 1, 'ANALISIS DESAIN — SEDIMENT POND DAN RETENTION POND', { b: 1, sz: 15, fc: HXC.navy, bd: 'title' }); for (let k = 2; k <= lastC; k++) sh.c(1, k, '', { bd: 'title' }); sh.h(1, 30);
   sh.c(2, 1, 'Hydrosan  ·  Neraca air, dimensi dan kriteria desain kolam pengendap', HX.sub);
-  sh.c(3, 1, 'Tanggal ekspor: ' + new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }), HX.sub);
+  sh.c(3, 1, 'Tanggal ekspor: ' + new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) + roScenLabel(), HX.sub);
   let r = 5;
   sh.sec(r, 'Ringkasan data', lastC); r++;
   info.rows.forEach(q => { sh.c(r, 1, q[0], HX.lab).c(r, 2, '', HX.lab).m(r, 1, 2); sh.c(r, 3, q[1], { b: 1, bd: 'all', h: 'right', bg: HXC.head, fc: HXC.navy }); sh.c(r, 4, q[2] || '', HX.unit); r++; });
@@ -21470,7 +21946,7 @@ async function generateWordReport() {
     const url=URL.createObjectURL(blob);
     const a=document.createElement('a');
     const dd=new Date(),stamp=dd.getFullYear()+String(dd.getMonth()+1).padStart(2,'0')+String(dd.getDate()).padStart(2,'0');
-    a.href=url; a.download='Hydrosan_Laporan_'+stamp+'.docx';
+    a.href=url; a.download='Hydrosan_Laporan_'+stamp+roScenFileTag()+'.docx';
     a.click(); URL.revokeObjectURL(url);
     showToast('✅ Word Report berhasil diunduh!','success');
   } catch(e) {
@@ -23851,6 +24327,7 @@ function collectState() {
       erosivity: (typeof raErosivityData !== 'undefined') ? JSON.parse(JSON.stringify(raErosivityData)) : null,
       erosMethod: (typeof raErosMethod !== 'undefined') ? raErosMethod : 'bols',
       erosAuto:   (typeof raErosAuto   !== 'undefined') ? raErosAuto   : false,
+      erosBT:     (typeof raErosBT !== 'undefined') ? { p: { ...raErosBT }, rb: { ...raErosRb }, yr: JSON.parse(JSON.stringify(raErosYr)) } : null,
     },
     // Snapshot generik SEMUA kolom input/pilihan (dropdown, checkbox, teks) yang punya id —
     // jaring pengaman agar tidak ada pilihan/input yang terlewat.
@@ -23883,6 +24360,7 @@ function collectState() {
       calcMode:  (typeof roCalcMode  !== 'undefined') ? roCalcMode  : 'ch',
       durSource: (typeof roDurSource !== 'undefined') ? roDurSource : 'manual',
       iDurManual: getV('ro-i-dur-manual'),
+      iDurUnit:   getV('ro-i-dur-unit') || 'menit',
       wtpList:   wtpList.map(w => ({ id: w.id, name: w.name })),
       pondList:  pondList.map(p => ({ id: p.id, name: p.name })),
       pondId,
@@ -24019,7 +24497,13 @@ function restoreState(state) {
         raErosivityData = ra.erosivity.map(e => ({ rain: e.rain ?? '', days: e.days ?? '', maxp: e.maxp ?? '' }));
       }
       if (typeof raErosMethod !== 'undefined') {
-        raErosMethod = ra.erosMethod === 'lenvain' ? 'lenvain' : 'bols';
+        raErosMethod = (ra.erosMethod === 'lenvain' || ra.erosMethod === 'bolsT') ? ra.erosMethod : 'bols';
+        if (ra.erosBT) {
+          const e = ra.erosBT, n = v => (typeof v === 'number' && isFinite(v)) ? v : null;
+          raErosBT = { a: n(e.p && e.p.a) ?? RA_EROS_BT_DEF.a, b: n(e.p && e.p.b) ?? RA_EROS_BT_DEF.b, c: n(e.p && e.p.c) ?? RA_EROS_BT_DEF.c, d: n(e.p && e.p.d) ?? RA_EROS_BT_DEF.d };
+          raErosRb = { src: (e.rb && e.rb.src === 'manual') ? 'manual' : 'freq', dur: RA_EROS_BT_DUR.includes(e.rb && e.rb.dur) ? e.rb.dur : 84, T: RA_EROS_BT_T.includes(e.rb && e.rb.T) ? e.rb.T : 5, manual: (e.rb && e.rb.manual) || '' };
+          const yr = e.yr || {}; raErosYr = { years: (yr.years || []).map(Number), days: yr.days || {}, maxp: yr.maxp || {} };
+        }
         raErosAuto   = !!ra.erosAuto;
       }
       if (typeof raErosivityRenderTable === 'function') raErosivityRenderTable();
@@ -24080,6 +24564,7 @@ function restoreState(state) {
         const el = document.getElementById('ro-i-dur-manual');
         if (el) el.value = ro.iDurManual;
       }
+      { const _u = document.getElementById('ro-i-dur-unit'); if (_u) { _u.value = RO_DUR_HOURS[ro.iDurUnit] ? ro.iDurUnit : 'menit'; _u.dataset.prev = _u.value; } if (typeof roDurUnitUI === 'function') roDurUnitUI(); }
       if (ro.calcMode && typeof roSetCalcMode === 'function') {
         roSetCalcMode(ro.calcMode);
       }
@@ -24296,6 +24781,7 @@ function restoreState(state) {
         if ('checked' in f) el.checked = !!f.checked;
         else if (f.value !== undefined && f.value !== null && el.value !== f.value) el.value = f.value;
       });
+      try { if (typeof roDurUnitUI === 'function') { const _u = document.getElementById('ro-i-dur-unit'); if (_u) _u.dataset.prev = _u.value; roDurUnitUI(); } } catch(e) {}
       // Hitung ulang semua modul dengan nilai yang baru dipulihkan
       try { if (typeof evaCalc === 'function') evaCalc(); } catch(e) {}
       try { if (typeof raIntensityCalc === 'function') raIntensityCalc(); } catch(e) {}
@@ -26777,7 +27263,7 @@ async function generateWordReportGSM(opts) {
     const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
     const url = URL.createObjectURL(blob), a = document.createElement('a');
     const dd = new Date(), stamp = dd.getFullYear() + String(dd.getMonth() + 1).padStart(2, '0') + String(dd.getDate()).padStart(2, '0');
-    a.href = url; a.download = 'Hydrosan_Neraca_Air_' + stamp + '.docx';
+    a.href = url; a.download = 'Hydrosan_Neraca_Air_' + stamp + roScenFileTag() + '.docx';
     document.body.appendChild(a); a.click();
     setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
     showToast('✅ Word (format Pertek) berhasil diunduh!', 'success');
