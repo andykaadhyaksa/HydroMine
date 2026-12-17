@@ -6552,6 +6552,22 @@ body.scen-on .page.active{padding-top:16px}
           <div id="ro-i-tc-hint" style="font-size:11px;color:var(--muted);background:var(--bg-secondary);border-radius:6px;padding:6px 10px;line-height:1.5">—</div>
         </div>
 
+        <div class="form-group" id="ro-rain-wrap" style="margin-bottom:4px;display:none">
+          <label class="form-label">Lama Hujan untuk Q (m³/hari) <span id="ro-rain-unit-lbl">(jam)</span></label>
+          <div style="display:flex;gap:0;border:1.5px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:6px">
+            <button id="ro-rain-m-tc" class="grpby-btn grpby-active" onclick="roSetRainMode('tc')" style="flex:1;font-size:10.5px;padding:5px 8px">= Tc</button>
+            <button id="ro-rain-m-input" class="grpby-btn" onclick="roSetRainMode('input')" style="flex:1;font-size:10.5px;padding:5px 8px">✍️ Input lama hujan</button>
+          </div>
+          <div id="ro-rain-input-row" style="display:none;gap:8px;align-items:stretch">
+            <input type="text" id="ro-rainq-dur" inputmode="decimal" placeholder="contoh: 1" oninput="roRainUI();roRecalcAll();if(typeof scheduleAutoSave==='function')scheduleAutoSave()" style="flex:1;min-width:0">
+            <select id="ro-rain-unit" aria-label="Satuan lama hujan" onfocus="this.dataset.prev=this.value" onchange="roChangeRainUnit()" style="width:92px;flex:none">
+              <option value="detik">detik</option><option value="menit">menit</option><option value="jam" selected>jam</option>
+            </select>
+          </div>
+          <div id="ro-rain-warn" style="display:none;font-size:11px;color:#e74c3c;margin-top:4px">⚠ Isi lama hujan (lebih dari 0); selama kosong Q (m³/hari) dihitung 0.</div>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.5">I tetap dihitung pada Tc. Q (m³/detik) tidak berubah; Q (m³/hari) = Q (m³/detik) × 3600 × lama hujan.</div>
+        </div>
+
         <div class="form-hint" id="ro-i-hint" style="margin-top:6px;font-size:11px"></div>
       </div>
 
@@ -7091,6 +7107,8 @@ body.scen-on .page.active{padding-top:16px}
 
         <div id="eva-catchment-cards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-bottom:16px"></div>
 
+        <div id="eva-rp-wrap" style="margin-bottom:16px"></div>
+
         <div id="eva-sp-wrap" style="margin-bottom:16px"></div>
 
         <div class="card" style="border-top:3px solid #95caf0;margin-bottom:16px">
@@ -7587,7 +7605,7 @@ body.scen-on .page.active{padding-top:16px}
             <th style="color:var(--muted);text-align:right">Luas Total<br>(ha)</th>
             <th style="color:#2fb5e1;text-align:right">Q Limpasan<br>(m³/hari)</th>
             <th style="color:#f39c12;text-align:right">Evaporasi CA<br>(m³/hari)</th>
-            <th style="color:#e67e22;text-align:right">Evaporasi SP<br>(m³/hari)</th>
+            <th style="color:#e67e22;text-align:right">Evaporasi Kolam<br>RP + SP (m³/hari)</th>
             <th style="color:#27ae60;text-align:right">Q Neto<br>(m³/hari)</th>
             <th style="color:#059669;text-align:right">Groundwater<br>(m³/hari)</th>
             <th style="color:#7c3aed;text-align:right" class="col-final">⚡ Debit Akhir<br>(m³/hari)</th>
@@ -7625,7 +7643,7 @@ body.scen-on .page.active{padding-top:16px}
             <th style="color:#059669;text-align:right">Air Tanah<br>(m³/hari)</th>
             <th style="color:#f39c12;text-align:right">Evaporasi CA<br>(m³/hari)</th>
             <th style="color:#2fb5e1;text-align:right">Debit Puncak (Qp)<br>(m³/detik)</th>
-            <th style="color:#e67e22;text-align:right">Evaporasi SP<br>(m³/hari)</th>
+            <th style="color:#e67e22;text-align:right">Evaporasi Kolam<br>RP + SP (m³/hari)</th>
             <th style="color:#7c3aed;text-align:right" class="col-final">⚡ Total Debit Harian<br>(m³/hari)</th>
           </tr>
         </thead>
@@ -7657,7 +7675,7 @@ body.scen-on .page.active{padding-top:16px}
             <th style="color:var(--muted);text-align:right">Luas Total<br>(ha)</th>
             <th style="color:#2fb5e1;text-align:right">Q Limpasan<br>(m³/hari)</th>
             <th style="color:#f39c12;text-align:right">Evaporasi CA<br>(m³/hari)</th>
-            <th style="color:#e67e22;text-align:right">Evaporasi SP<br>(m³/hari)</th>
+            <th style="color:#e67e22;text-align:right">Evaporasi Kolam<br>RP + SP (m³/hari)</th>
             <th style="color:#27ae60;text-align:right">Q Neto<br>(m³/hari)</th>
             <th style="color:#059669;text-align:right">Groundwater<br>(m³/hari)</th>
             <th style="color:#7c3aed;text-align:right" class="col-final">⚡ Debit Akhir<br>(m³/hari)</th>
@@ -13607,6 +13625,7 @@ let roGroupList = []; // [{id, label}] — custom group labels
 let roGroupId   = 0;
 let roGroupBy   = 'wtp'; // 'wtp' | 'group' | 'none'
 let roCalcMode  = 'ch';  // 'ch' (Curah Hujan) | 'i' (Intensitas Hujan)
+let roRainMode = 'tc';      // 'tc' | 'input' — lama hujan untuk konversi Q m³/detik → m³/hari (hanya bila sumber durasi = Tc)
 let roDurSource = 'manual'; // 'manual' | 'tc' — sumber durasi (t) saat mode = 'i'
 let roChartInst    = null;
 let roWtpChartInst = null;
@@ -13989,7 +14008,7 @@ function roUpdateQCell(id) {
     iVal = I;
     const resultEl = document.getElementById(`cr-tc-result-${id}`);
     if (!isNaN(I) && I > 0 && !isNaN(tcHour)) {
-      ch = I * tcHour; // CH ekuivalen
+      ch = roChEqFromTc(I, tcHour); // CH ekuivalen = I × lama hujan (Tc atau input)
       if (resultEl) resultEl.innerHTML =
         `<span style="color:var(--green)">✓ Tc = ${fmtID(tcHour*60,2)} menit → I = ${fmtID(I,2)} mm/jam → CH efektif = ${fmtID(ch,2)} mm</span>`;
     } else {
@@ -14135,7 +14154,7 @@ function roRecalcAll() {
       const tcHour = roCalcTcForRow(r);
       const I      = roCalcIFromTc(tcHour);
       iRow = I;
-      ch = (!isNaN(I) && I > 0 && !isNaN(tcHour)) ? I * tcHour : 0;
+      ch = roChEqFromTc(I, tcHour);
     } else {
       ch = globalCh;
       if (roCalcMode === 'i') iRow = roGetIntensityCalc().I;
@@ -14180,7 +14199,7 @@ function roRenderWTPSummary(ch, grandTotal) {
     if (sep) {
       const tcHour = roCalcTcForRow(r);
       const I      = roCalcIFromTc(tcHour);
-      return (!isNaN(I) && I > 0 && !isNaN(tcHour)) ? I * tcHour : 0;
+      return roChEqFromTc(I, tcHour);
     }
     return ch || 0;
   }
@@ -14339,7 +14358,7 @@ function roUpdateWTPChart(ch, grandTotal) {
 
   wtpList.forEach(w => {
     const totalQ = roRows.filter(r => r.wtpId === w.id).reduce((s, r) => {
-      return s + (parseID(r.c)||0) * ch * (parseID(r.a)||0) * 10;
+      return s + (parseID(r.c)||0) * (roIsSepMode() ? roRowCh(r) : ch) * (parseID(r.a)||0) * 10;
     }, 0);
     if (totalQ > 0) {
       labels.push(w.name); vals.push(totalQ);
@@ -14439,6 +14458,7 @@ function roSetDurSource(src) {
   if (wrapM) wrapM.style.display = src === 'manual' ? '' : 'none';
   if (wrapT) wrapT.style.display = src === 'tc' ? '' : 'none';
 
+  roRainUI();
   roRefreshTcPanels();
   roRecalcAll();
 }
@@ -14451,6 +14471,56 @@ function roManualDurHour() {
   const el = document.getElementById('ro-i-dur-manual');
   const v = el ? parseID(el.value) : NaN;
   return (!isNaN(v) && v > 0) ? v * RO_DUR_HOURS[roDurUnit()] : NaN;
+}
+// ── Lama hujan (konversi Q m³/detik → m³/hari) bila sumber durasi = Tc: bisa = Tc atau input detik/menit/jam ──
+function roRainUnit() { const u = (document.getElementById('ro-rain-unit') || {}).value; return RO_DUR_HOURS[u] ? u : 'jam'; }
+function roRainDurHour() {
+  const el = document.getElementById('ro-rainq-dur');
+  const v = el ? parseID(el.value) : NaN;
+  return (!isNaN(v) && v > 0) ? v * RO_DUR_HOURS[roRainUnit()] : NaN;
+}
+function roRainActive() { return typeof roDurSource !== 'undefined' && roDurSource === 'tc' && roRainMode === 'input'; }
+// Lama hujan efektif (jam) untuk satu Tc: input pengguna bila dipilih, kalau tidak = Tc
+function roRainHours(tcH) { return roRainActive() ? roRainDurHour() : tcH; }
+// CH ekuivalen (mm) = I × lama hujan; 0 bila data belum lengkap
+function roChEqFromTc(I, tcH) {
+  const t = roRainHours(tcH);
+  return (!isNaN(I) && I > 0 && !isNaN(tcH) && tcH > 0 && !isNaN(t) && t > 0) ? I * t : 0;
+}
+// CH ekuivalen (mm) untuk SATU catchment, mengikuti mode aktif: CH harian / Intensitas (Tc per area atau global, lama hujan = Tc atau input)
+function roRowCh(r) {
+  if (roIsSepMode()) { const tc = roCalcTcForRow(r), I = roCalcIFromTc(tc); return roChEqFromTc(I, tc); }
+  return parseFloat(getCH()) || 0;
+}
+function roSetRainMode(m) {
+  roRainMode = (m === 'input') ? 'input' : 'tc';
+  roRainUI(); roRecalcAll();
+  if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
+}
+function roRainUI() {
+  const on = roDurSource === 'tc';
+  const wrap = document.getElementById('ro-rain-wrap'); if (wrap) wrap.style.display = on ? '' : 'none';
+  const bT = document.getElementById('ro-rain-m-tc'), bI = document.getElementById('ro-rain-m-input');
+  if (bT) bT.classList.toggle('grpby-active', roRainMode === 'tc');
+  if (bI) bI.classList.toggle('grpby-active', roRainMode === 'input');
+  const f = document.getElementById('ro-rain-input-row'); if (f) f.style.display = roRainMode === 'input' ? 'flex' : 'none';
+  const wn = document.getElementById('ro-rain-warn');
+  if (wn) wn.style.display = (roRainMode === 'input' && isNaN(roRainDurHour())) ? '' : 'none';
+  const u = roRainUnit();
+  const lbl = document.getElementById('ro-rain-unit-lbl'); if (lbl) lbl.textContent = '(' + u + ')';
+  const inp = document.getElementById('ro-rainq-dur'); if (inp) inp.placeholder = 'contoh: ' + ({ detik: '3600', menit: '60', jam: '1' }[u]);
+}
+function roChangeRainUnit() {
+  const sel = document.getElementById('ro-rain-unit'), inp = document.getElementById('ro-rainq-dur');
+  if (!sel || !inp) return;
+  const prev = RO_DUR_HOURS[sel.dataset.prev] ? sel.dataset.prev : 'jam', now = roRainUnit();
+  const v = parseID(inp.value);
+  if (!isNaN(v) && v > 0 && prev !== now) {
+    inp.value = String(parseFloat((v * RO_DUR_HOURS[prev] / RO_DUR_HOURS[now]).toPrecision(10))).replace('.', ',');
+  }
+  sel.dataset.prev = now;
+  roRainUI(); roRecalcAll();
+  if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
 }
 function roDurUnitUI() {
   const u = roDurUnit();
@@ -14511,7 +14581,9 @@ function roGetIntensityCalc() {
   }
 
   if (!isNaN(result.I) && result.I > 0 && !isNaN(tHour) && tHour > 0) {
-    result.chEquivalent = result.I * tHour; // mm terakumulasi selama durasi t
+    const tq = (roDurSource === 'tc') ? roRainHours(tHour) : tHour;   // lama hujan untuk konversi ke m³/hari
+    result.rainHour = tq;
+    result.chEquivalent = (!isNaN(tq) && tq > 0) ? result.I * tq : NaN; // mm terakumulasi selama lama hujan
   }
 
   if (hintEl) {
@@ -14526,7 +14598,9 @@ function roGetIntensityCalc() {
         : 'Data R24 untuk kala ulang T = ' + T + ' tahun belum tersedia. Pastikan Step 5 &amp; Step 6 Rainfall Analysis sudah dihitung.';
       hintEl.innerHTML = `<span style="color:#e74c3c">⚠ ${msg}</span>`;
     } else {
-      hintEl.innerHTML = `✓ I = ${fmtID(result.I,2)} mm/jam × t = ${fmtID(tHour, tHour < 0.1 ? 5 : 3)} jam → CH efektif = <strong>${fmtID(result.chEquivalent,2)} mm</strong>`;
+      hintEl.innerHTML = (roDurSource === 'tc' && roRainActive())
+        ? `✓ I = ${fmtID(result.I,2)} mm/jam (pada Tc = ${fmtID(tHour, tHour < 0.1 ? 5 : 3)} jam) × lama hujan = ${fmtID(result.rainHour, result.rainHour < 0.1 ? 5 : 3)} jam → CH efektif = <strong>${fmtID(result.chEquivalent,2)} mm</strong>`
+        : `✓ I = ${fmtID(result.I,2)} mm/jam × t = ${fmtID(tHour, tHour < 0.1 ? 5 : 3)} jam → CH efektif = <strong>${fmtID(result.chEquivalent,2)} mm</strong>`;
     }
   }
 
@@ -14608,7 +14682,7 @@ function roScenCapture() {
   try {
     const ir = roGetIntensityCalc();
     const rowChEq = {};
-    if (roIsSepMode()) roRows.forEach(r => { const tcH = roCalcTcForRow(r), I = roCalcIFromTc(tcH); rowChEq[r.id] = (!isNaN(I) && I > 0 && !isNaN(tcH)) ? I * tcH : 0; });
+    if (roIsSepMode()) roRows.forEach(r => { const tcH = roCalcTcForRow(r), I = roCalcIFromTc(tcH); rowChEq[r.id] = roChEqFromTc(I, tcH); });
     roQ = { chEq: (ir && !isNaN(ir.chEquivalent)) ? ir.chEquivalent : 0, rowChEq };
   } catch (e) {}
   return JSON.parse(JSON.stringify({
@@ -14753,8 +14827,8 @@ function roScenCompareRender() {
   }).join('');
   box.style.display = '';
   box.innerHTML = `<div class="card" style="margin-bottom:14px"><div class="section-title"><div class="dot"></div>Perbandingan Skenario (Tab)</div>
-    <div style="overflow-x:auto"><table><thead><tr><th>Tab</th><th>Hujan rencana</th><th>Metode</th><th style="text-align:right">Catchment</th><th style="text-align:right">Σ Area (ha)</th><th style="text-align:right">Q kotor (m³/hari)</th><th style="text-align:right">Evaporasi (m³/hari)</th><th style="text-align:right">Groundwater (m³/hari)</th><th style="text-align:right">Debit akhir (m³/hari)</th><th style="text-align:right" title="Jumlah unit Sediment Pond · Retention Pond">Kolam SP · RP</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <div style="font-size:11px;color:var(--muted);margin-top:6px">Debit akhir = Q kotor − evaporasi + groundwater (yang masuk ke kolam). Rincian di bawah mengikuti tab aktif; klik tab di atas untuk melihat tab lain.</div></div>`;
+    <div style="overflow-x:auto"><table><thead><tr><th>Tab</th><th>Hujan rencana</th><th>Metode</th><th style="text-align:right">Catchment</th><th style="text-align:right">Σ Area (ha)</th><th style="text-align:right">Q kotor (m³/hari)</th><th style="text-align:right">Evaporasi (m³/hari)</th><th style="text-align:right">Groundwater (m³/hari)</th><th style="text-align:right" title="Sebelum dikurangi evaporasi permukaan kolam (RP/SP)">Debit akhir* (m³/hari)</th><th style="text-align:right" title="Jumlah unit Sediment Pond · Retention Pond">Kolam SP · RP</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div style="font-size:11px;color:var(--muted);margin-top:6px">*Debit akhir = Q kotor − evaporasi catchment + groundwater, belum dikurangi evaporasi permukaan Retention/Sediment Pond (lihat rincian di bawah untuk nilai akhirnya). Rincian di bawah mengikuti tab aktif; klik tab di atas untuk melihat tab lain.</div></div>`;
 }
 (function () { const o = buildLaporan; buildLaporan = function () { const r = o.apply(this, arguments); try { roScenLaporanNote(); } catch (e) { console.warn(e); } return r; }; })();
 function roScenLaporanNote() {
@@ -14796,6 +14870,31 @@ function roSrcCtx(id) {
     chEq: (s.roQ && s.roQ.chEq) || 0, rowChEq: (s.roQ && s.roQ.rowChEq) || {}
   };
 }
+// Porsi evaporasi Retention Pond + Sediment Pond untuk satu catchment (tab aktif), m³/hari.
+// RP: dibagi menurut luas catchment di lokasi penampungannya; SP: dibagi menurut luas catchment di lokasi pengolahannya.
+function roPondEvaShare(r) {
+  const out = { rp: 0, sp: 0 };
+  try {
+    const aktual = evaCurrAktual() || 0;
+    out.rp = evaRpShares(aktual).byRow[r.id] || 0;
+    const rows = roRows.filter(x => parseID(x.a) > 0 && x.wtpId === r.wtpId);
+    const tA = rows.reduce((q, x) => q + (parseID(x.a) || 0), 0);
+    if (r.wtpId && tA > 0) {
+      const d = evaSpData(aktual).find(x => x.w.id === r.wtpId);
+      if (d && d.vol > 0) out.sp = d.vol * (parseID(r.a) || 0) / tA;
+    }
+  } catch (e) {}
+  return out;
+}
+// Q catchment untuk Sediment Pond: sudah dikurangi evaporasi catchment, Retention Pond dan Sediment Pond
+function roSrcCalcQnet(ctx, r, meth, ev) {
+  ev = ev || { ca: true, rp: true, sp: true };
+  if (!ctx.live) return roSrcCalcQ(ctx, r, meth);
+  const gw = (typeof gwData !== 'undefined' && gwData[r.id]?.active) ? (parseID(gwData[r.id]?.q) || 0) : 0;
+  const neto = rpCalcCatchQ(r, meth, ev.ca === false) - gw;   // ev.ca=false → evaporasi catchment tidak dikurangkan
+  const sh = roPondEvaShare(r);
+  return Math.max(0, neto - (ev.rp !== false ? sh.rp : 0) - (ev.sp !== false ? sh.sp : 0)) + gw;
+}
 function roSrcCalcQ(ctx, r, meth) {
   if (ctx.live) return rpCalcCatchQ(r, meth);
   const cv = parseID(r.c) || 0, a = parseID(r.a) || 0;
@@ -14806,16 +14905,17 @@ function roSrcCalcQ(ctx, r, meth) {
   return Math.max(0, q - eva) + ((gwr && gwr.active) ? (parseID(gwr.q) || 0) : 0);
 }
 // Segarkan Q + nama satu catchment bertipe runoff milik kolam
-function roCatchRefresh(c) {
+function roCatchRefresh(c, k) {
+  const calc = (k === 'sp') ? ((ctx, r, m) => roSrcCalcQnet(ctx, r, m, c.ev)) : roSrcCalcQ;
   const src = c.srcTab;
   if (src && src !== roScen.active) {
     const ctx = roSrcCtx(src); if (!ctx) return;          // tab sumber sudah dihapus → pertahankan nilai terakhir
     const r = ctx.rows.find(x => x.id === c.rowId);
-    if (r) { c.q = roSrcCalcQ(ctx, r, c.qMethod); c.name = r.name || c.name; }
+    if (r) { c.q = calc(ctx, r, c.qMethod); c.name = r.name || c.name; }
     return;
   }
   const r = roRows.find(x => x.id === c.rowId);
-  if (r) { c.q = rpCalcCatchQ(r, c.qMethod); c.name = r.name || c.name; }
+  if (r) { c.q = (k === 'sp') ? roSrcCalcQnet({ live: true }, r, c.qMethod, c.ev) : rpCalcCatchQ(r, c.qMethod); c.name = r.name || c.name; }
 }
 function roCatchTabBadge(c) {
   if (!c.srcTab || c.srcTab === roScen.active) return '';
@@ -14839,7 +14939,7 @@ function roPickOpen(k, uid, meth, srcTab) {
   const m = isActive ? (meth === 'i' && ctx.mode === 'i' ? 'i' : 'ch') : (ctx.mode === 'i' ? 'i' : 'ch');
   const existing = new Set(u.catchments.filter(c => c.type === 'runoff' && (c.srcTab || roScen.active) === srcTab).map(c => c.rowId));
   const options = ctx.rows.filter(r => parseID(r.a) > 0 && !existing.has(r.id))
-    .map(r => ({ id: r.id, name: r.name || 'Area ' + r.id, q: roSrcCalcQ(ctx, r, m) }));
+    .map(r => ({ id: r.id, name: r.name || 'Area ' + r.id, q: (k === 'sp' ? roSrcCalcQnet : roSrcCalcQ)(ctx, r, m) }));
 
   const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const mColor = m === 'i' ? '#2399C0' : '#27ae60';
@@ -14866,7 +14966,7 @@ function roPickOpen(k, uid, meth, srcTab) {
     listHtml += `<label style="display:flex;align-items:center;gap:10px;padding:9px 4px;cursor:pointer;border-bottom:1px solid var(--border,#e0e0e0)">
       <input type="checkbox" class="ro-pick-cb" data-id="${o.id}" data-src="${srcTab}" data-meth="${m}" style="width:15px;height:15px;accent-color:${cfg.color}">
       <span style="flex:1;font-size:13px">${esc(o.name)}</span>
-      <span style="font-family:monospace;font-size:12px;color:${mColor};font-weight:600">${spFmt(o.q)} m³/hari</span>
+      <span class="ro-pick-q" data-id="${o.id}" style="font-family:monospace;font-size:12px;color:${mColor};font-weight:600">${spFmt(o.q)} m³/hari</span>
     </label>`;
   });
   const html = `<div id="${k}-picker-${uid}" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--bg2,#fff);border:1px solid var(--border,#d0d7de);border-radius:12px;padding:20px;z-index:9999;min-width:400px;max-width:560px;width:calc(100vw - 32px);box-shadow:0 24px 64px rgba(0,0,0,0.45);color:var(--text,#0C2438)">
@@ -14874,7 +14974,12 @@ function roPickOpen(k, uid, meth, srcTab) {
     ${tabsHtml}
     <div style="font-size:11px;font-weight:600;color:var(--muted);margin-bottom:6px">${step}Pilih Catchment (CA)</div>
     <div style="font-size:11px;margin-bottom:10px;display:flex;align-items:center;flex-wrap:wrap"><span style="padding:5px 10px;background:var(--card2,rgba(0,0,0,0.05));border-radius:6px">Metode: <strong style="color:${mColor}">${mLabel}</strong></span>${methHtml}</div>
-    <div style="max-height:300px;overflow-y:auto">${listHtml}</div>
+    ${k === 'sp' ? `<div style="font-size:11px;margin-bottom:8px;padding:8px 10px;background:var(--card2,rgba(0,0,0,0.05));border-radius:6px;line-height:1.9">
+      <div style="font-weight:700;margin-bottom:2px">Kurangi Q dengan evaporasi di:</div>
+      <label style="margin-right:14px;cursor:pointer"><input type="checkbox" class="ro-ev-opt" data-k="ca" checked onchange="roPickRefreshQ('${k}',${uid})"> Catchment Area (sumber air limbah)</label>
+      <label style="margin-right:14px;cursor:pointer"><input type="checkbox" class="ro-ev-opt" data-k="rp" checked onchange="roPickRefreshQ('${k}',${uid})"> Retention Pond</label>
+      <label style="cursor:pointer"><input type="checkbox" class="ro-ev-opt" data-k="sp" checked onchange="roPickRefreshQ('${k}',${uid})"> Sediment Pond</label>
+      <div style="font-size:10px;color:var(--muted)">Berlaku bila evaporasinya aktif di menu Evaporasi.</div></div>` : ''}<div style="max-height:300px;overflow-y:auto">${listHtml}</div>
     <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">
       <button onclick="document.getElementById('${k}-picker-${uid}').remove();document.getElementById('${k}-overlay-${uid}').remove()" style="padding:7px 16px;border-radius:6px;border:1px solid var(--border,#ccc);background:var(--card,#f5f5f5);color:var(--text,#333);cursor:pointer;font-size:12px">Batal</button>
       <button onclick="roPickConfirm('${k}',${uid})" style="padding:7px 16px;border-radius:6px;border:none;background:${cfg.color};color:#fff;cursor:pointer;font-size:12px;font-weight:700">Tambahkan</button>
@@ -14883,15 +14988,32 @@ function roPickOpen(k, uid, meth, srcTab) {
   <div id="${k}-overlay-${uid}" onclick="document.getElementById('${k}-picker-${uid}').remove();this.remove()" style="position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,0.5)"></div>`;
   document.body.insertAdjacentHTML('beforeend', html);
 }
+function roPickEvOpts(picker) {
+  const ev = { ca: true, rp: true, sp: true };
+  picker.querySelectorAll('.ro-ev-opt').forEach(x => { ev[x.dataset.k] = x.checked; });
+  return ev;
+}
+function roPickRefreshQ(k, uid) {
+  const picker = document.getElementById(`${k}-picker-${uid}`); if (!picker) return;
+  const ev = roPickEvOpts(picker);
+  picker.querySelectorAll('.ro-pick-cb').forEach(cb => {
+    const ctx = roSrcCtx(+cb.dataset.src); if (!ctx) return;
+    const r = ctx.rows.find(x => x.id === +cb.dataset.id); if (!r) return;
+    const el = picker.querySelector(`.ro-pick-q[data-id="${cb.dataset.id}"]`);
+    if (el) el.textContent = spFmt(roSrcCalcQnet(ctx, r, cb.dataset.meth, ev)) + ' m³/hari';
+  });
+}
 function roPickConfirm(k, uid) {
   const cfg = RO_PK[k], u = cfg.units().find(x => x.id === uid);
   const picker = document.getElementById(`${k}-picker-${uid}`);
   if (!u || !picker) return;
+  const evOpt = (k === 'sp') ? roPickEvOpts(picker) : null;
   picker.querySelectorAll('.ro-pick-cb:checked').forEach(cb => {
     const src = +cb.dataset.src, meth = cb.dataset.meth, rowId = +cb.dataset.id;
     const ctx = roSrcCtx(src); if (!ctx) return;
     const r = ctx.rows.find(x => x.id === rowId); if (!r) return;
-    const c = { type: 'runoff', rowId, name: r.name || 'Area ' + rowId, q: roSrcCalcQ(ctx, r, meth), active: true, qMethod: meth };
+    const c = { type: 'runoff', rowId, name: r.name || 'Area ' + rowId, q: (k === 'sp' ? roSrcCalcQnet : roSrcCalcQ)(ctx, r, meth, evOpt), active: true, qMethod: meth };
+    if (evOpt) c.ev = evOpt;
     if (src !== roScen.active) c.srcTab = src;      // tanpa srcTab = dari tab yang sama dengan kolam ini
     u.catchments.push(c);
   });
@@ -15044,7 +15166,7 @@ function buildFlow() {
   const aktual  = evaCurrAktual() || 0;
 
   const validRows = roRows.filter(r => parseID(r.a) > 0);
-  const hasData   = validRows.length > 0 && ch > 0;
+  const hasData   = validRows.length > 0 && (ch > 0 || roIsSepMode());
 
   if (!hasData) {
     emptyEl.style.display   = 'block';
@@ -15055,17 +15177,19 @@ function buildFlow() {
   contentEl.style.display = 'block';
 
   // ── Per-catchment calculations ──────────────────
+  const rpSh = evaRpShares(aktual);        // evaporasi Retention Pond (sebelum Sediment Pond)
   const catchData = validRows.map((r, i) => {
     const c       = parseID(r.c) || 0;
     const aHa     = parseID(r.a) || 0;
     const aM2     = aHa * 10000;
-    const qLimpas = c * ch * aHa * 10;
+    const qLimpas = c * roRowCh(r) * aHa * 10;
     const evaVol  = (r.evaActive !== false) ? aktual * aM2 : 0;
-    const neto    = Math.max(0, qLimpas - evaVol);
+    const rpEva   = Math.min(rpSh.byRow[r.id] || 0, Math.max(0, qLimpas - evaVol));
+    const neto    = Math.max(0, qLimpas - evaVol - rpEva);
     const wtpObj  = r.wtpId ? wtpList.find(w => w.id === r.wtpId) : null;
     const wtpName = wtpObj ? wtpObj.name : '(Tidak Dialokasikan)';
     const wtpId   = r.wtpId || 'none';
-    return { r, name: r.name || `Area ${r.id}`, aHa, aM2, qLimpas, evaVol, neto, wtpName, wtpId,
+    return { r, name: r.name || `Area ${r.id}`, aHa, aM2, qLimpas, evaVol, rpEva, neto, wtpName, wtpId,
              active: r.evaActive !== false };
   });
 
@@ -15078,7 +15202,7 @@ function buildFlow() {
     const g = wtpGroups[d.wtpId] || wtpGroups['none'];
     g.rows.push(d);
     g.totalQ    += d.qLimpas;
-    g.totalEva  += d.evaVol;
+    g.totalEva  += d.evaVol + d.rpEva;
     g.totalNeto += d.neto;
   });
   const activeGroups = Object.values(wtpGroups).filter(g => g.rows.length > 0);
@@ -15087,7 +15211,7 @@ function buildFlow() {
   _flowGroupCache = activeGroups;
 
   const grandQ    = catchData.reduce((s,d)=>s+d.qLimpas,0);
-  const grandEva  = catchData.reduce((s,d)=>s+d.evaVol,0);
+  const grandEva  = catchData.reduce((s,d)=>s+d.evaVol+d.rpEva,0);
   const grandNeto = catchData.reduce((s,d)=>s+d.neto,0);
   const pctEva    = grandQ > 0 ? (grandEva/grandQ*100) : 0;
 
@@ -15097,9 +15221,13 @@ function buildFlow() {
 
   // ── Summary cards ────────────────────────────────
   document.getElementById('flow-total-q').innerHTML   = fSmart(grandQ)    + '<span class="u">m³/hari</span>';
-  document.getElementById('flow-total-eva').innerHTML = fSmart(grandEva)  + '<span class="u">m³/hari</span>';
-  document.getElementById('flow-total-neto').innerHTML= fSmart(grandNeto) + '<span class="u">m³/hari</span>';
-  document.getElementById('flow-pct-eva').innerHTML   = fN(pctEva,2)     + '<span class="u">%</span>';
+  // Kartu ringkasan = total sampai keluar Sediment Pond: evaporasi CA + Retention Pond + Sediment Pond
+  let spEvaSum = 0;
+  try { evaSpData(aktual).forEach(d => { if (d.vol > 0 && catchData.some(c => c.wtpId === d.w.id)) spEvaSum += d.vol; }); } catch (e) {}
+  const cardEva = grandEva + spEvaSum, cardNeto = Math.max(0, grandNeto - spEvaSum);
+  document.getElementById('flow-total-eva').innerHTML = fSmart(cardEva)  + '<span class="u">m³/hari</span>';
+  document.getElementById('flow-total-neto').innerHTML= fSmart(cardNeto) + '<span class="u">m³/hari</span>';
+  document.getElementById('flow-pct-eva').innerHTML   = fN(grandQ > 0 ? cardEva/grandQ*100 : 0,2) + '<span class="u">%</span>';
 
   // ── Catchment table ──────────────────────────────
   document.getElementById('flow-catchment-tbody').innerHTML = catchData.map((d) => `
@@ -15108,7 +15236,7 @@ function buildFlow() {
         <strong style="font-size:12px">${d.name}</strong>
       </span><br><span style="font-size:10px;color:var(--muted)">${fN(d.aHa,2)} ha</span></td>
       <td class="td-num" style="color:#2399C0">${fSmart(d.qLimpas)}</td>
-      <td class="td-num" style="color:${d.evaVol>0?'#e67e22':'var(--muted)'}">${d.evaVol>0?fSmart(d.evaVol):'—'}</td>
+      <td class="td-num" style="color:${(d.evaVol+d.rpEva)>0?'#e67e22':'var(--muted)'}" ${d.rpEva>0?`title="CA ${fSmart(d.evaVol)} + Retention Pond ${fSmart(d.rpEva)}"`:''}>${(d.evaVol+d.rpEva)>0?fSmart(d.evaVol+d.rpEva):'—'}</td>
       <td class="td-num" style="color:#27ae60;font-weight:700">${fSmart(d.neto)}</td>
       <td style="font-size:11px;color:var(--muted)">${d.wtpName}</td>
     </tr>`).join('');
@@ -15187,7 +15315,7 @@ function _renderFlowSVG() {
   }
 
   const grandQ    = filtCatch.reduce((s,d)=>s+d.qLimpas,0);
-  const grandEva  = filtCatch.reduce((s,d)=>s+d.evaVol,0);
+  const grandEva  = filtCatch.reduce((s,d)=>s+d.evaVol+d.rpEva,0);
   const grandNeto = filtCatch.reduce((s,d)=>s+d.neto,0);
 
   drawFlowSVG(filtCatch, filtGroups, grandQ, grandEva, grandNeto, ch, aktual);
@@ -15261,8 +15389,9 @@ function drawFlowSVG(catchData, wtpGroups, grandQ, grandEva, grandNeto, ch, aktu
     const sumpY = sumpMid - SUMP_H / 2;
     const sumQ = rows.reduce((a, d) => a + d.qLimpas, 0);
     const sumEva = rows.reduce((a, d) => a + d.evaVol, 0);
+    const sumRp = rows.reduce((a, d) => a + (d.rpEva || 0), 0);       // evaporasi Retention Pond
     const sumGW = rows.reduce((a, d) => a + gwOf(d), 0);
-    const sumpOut = Math.max(0, sumQ - sumEva + sumGW);
+    const sumpOut = Math.max(0, sumQ - sumEva - sumRp + sumGW);
     const pEva = pondEva[g.id] || 0;
     const pondOut = Math.max(0, sumpOut - pEva);
     const trunkX = RAIN_X + RAIN_W / 2;
@@ -15285,16 +15414,16 @@ function drawFlowSVG(catchData, wtpGroups, grandQ, grandEva, grandNeto, ch, aktu
       body += TX((CA_X + CA_W + BUS_X) / 2, mid - 22, [num2(d.qLimpas), 'm³/hari'], { fs: 13, lh: 16 });
     });
 
-    // Sump Pit
+    // Retention Pond
     const sCx = SUMP_X + SUMP_W / 2;
     body += RECT(SUMP_X, sumpY, SUMP_W, SUMP_H, FILL, INK, 2);
     const sumpInf = _flowSumpInfo(g, gc, kapTxt);
     body += TX(sCx, sumpY + 32, [{ t: sumpInf.title.length > 26 ? sumpInf.title.slice(0, 25) + '…' : sumpInf.title, b: 1 }, `Kap : ${sumpInf.kap}`].concat(sumpInf.note ? [{ t: sumpInf.note, fs: 10.5, fill: dark ? '#94a3b8' : '#475569' }] : []), { lh: 18 });
-    if (sumEva > 0) {
-      const ey = sumpY - EVA_GAP - EVA_H;
-      body += RECT(SUMP_X, ey, SUMP_W, EVA_H, FILL, INK, 2);
-      body += TX(sCx, ey + 22, [{ t: 'EVAPORASI', b: 1, i: 1 }, `${num2(sumEva)} m³/hari`], { lh: 20 });
-      body += PL([[sCx, sumpY], [sCx, ey + EVA_H]], C_EVA, true, 1.2);
+    if (sumEva + sumRp > 0) {
+      const eh = sumRp > 0 ? EVA_H + 16 : EVA_H, ey = sumpY - EVA_GAP - eh;
+      body += RECT(SUMP_X, ey, SUMP_W, eh, FILL, INK, 2);
+      body += TX(sCx, ey + 22, [{ t: 'EVAPORASI', b: 1, i: 1 }, `${num2(sumEva + sumRp)} m³/hari`].concat(sumRp > 0 ? [{ t: `termasuk Retention Pond ${num2(sumRp)}`, fs: 10.5, fill: dark ? '#94a3b8' : '#475569' }] : []), { lh: 20 });
+      body += PL([[sCx, sumpY], [sCx, ey + eh]], C_EVA, true, 1.2);
     }
     if (sumGW > 0) {
       const gy = sumpY + SUMP_H + GW_GAP;
@@ -15379,7 +15508,7 @@ function spreadPositions(xs, minGap, minX, maxX) {
 
 // ═══════════════════════════════════════════════════════════════
 //  EXPORT DRAW.IO — Template "Diagram Alir Neraca Air"
-//  Hujan → Catchment (C, I(tc), A) → Sump Pit (+Evaporasi, +Groundwater)
+//  Hujan → Catchment (C, I(tc), A) → Retention Pond (+Evaporasi, +Groundwater)
 //        → Sediment Pond (+Evaporasi) → Badan Air Penerima
 //  Satu blok diagram per Lokasi Pengolahan.
 // ═══════════════════════════════════════════════════════════════
@@ -15420,7 +15549,7 @@ function buildDrawIO(catchData, wtpGroups, grandQ, grandEva, grandNeto, ch) {
   window._drawioArgs = { catchData, wtpGroups, ch };
 }
 
-// ── Sumber Sump Pit (Retention Pond) & Sediment Pond dari menu Kolam ──
+// ── Sumber Retention Pond & Sediment Pond dari menu Kolam ──
 function _flowNz(t) { return String(t == null ? '' : t).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
 function _flowRpList() {
   const out = [];
@@ -15500,7 +15629,7 @@ function _flowSpFor(g, sel) {
 function _flowSumpInfo(g, gc, kapTxt) {
   const rp = _flowRpFor(g, gc.rpSel);
   if (rp) return { title: rp.name, kap: rp.vol > 0 ? `${fN(rp.vol, _flowDec())} m³` : `${kapTxt(gc.sump)} m³/hari`, note: _flowKapNote(rp) };
-  return { title: 'SUMP PIT', kap: `${kapTxt(gc.sump)} m³/hari`, note: '' };
+  return { title: 'RETENTION POND', kap: `${kapTxt(gc.sump)} m³/hari`, note: '' };
 }
 function _flowPondInfo(g, gc, kapTxt) {
   const sp = _flowSpFor(g, gc.spSel);
@@ -15594,8 +15723,9 @@ function _drawioGenXML(cfg) {
     // Total per lokasi
     const sumQ   = rows.reduce((s, d) => s + d.qLimpas, 0);
     const sumEva = rows.reduce((s, d) => s + d.evaVol, 0);
+    const sumRp  = rows.reduce((s, d) => s + (d.rpEva || 0), 0);      // evaporasi Retention Pond
     const sumGW  = rows.reduce((s, d) => s + gwOf(d), 0);
-    const sumpOut = Math.max(0, sumQ - sumEva + sumGW);
+    const sumpOut = Math.max(0, sumQ - sumEva - sumRp + sumGW);
     const pEva   = pondEva[g.id] || 0;
     const pondOut = Math.max(0, sumpOut - pEva);
 
@@ -15604,7 +15734,7 @@ function _drawioGenXML(cfg) {
     cells += cell(rainId, rainLabel, S_RAIN, RAIN_X, rainY, RAIN_W, RAIN_H);
     const trunkX = RAIN_X + RAIN_W / 2;
 
-    // ── Sump Pit (dibuat dulu agar id tersedia) ──
+    // ── Retention Pond (dibuat dulu agar id tersedia) ──
     const sumpId = nid();
     const sumpInf = _flowSumpInfo(g, gc, kapTxt);
     cells += cell(sumpId, `<b>${hx(sumpInf.title)}</b><br>Kap : ${sumpInf.kap}${sumpInf.note ? `<br><font style="font-size:10px;color:#475569">${hx(sumpInf.note)}</font>` : ''}`, S_BOX, SUMP_X, sumpY, SUMP_W, SUMP_H);
@@ -15622,17 +15752,17 @@ function _drawioGenXML(cfg) {
 
       // Hujan → CA (biru)
       cells += edge(rainId, caId, eStyle(C_RAIN, 'exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeWidth=1;'), [[trunkX, cy + CA_H / 2]]);
-      // CA → Sump (merah) lewat bus vertikal
+      // CA → Retention Pond (merah) lewat bus vertikal
       cells += edge(caId, sumpId, eStyle(C_ACID, 'exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeWidth=1;'),
         [[BUS_X, cy + CA_H / 2], [BUS_X, sumpMid]]);
       // Label debit di atas garis
       cells += cell(nid(), `${num2(d.qLimpas)}<br>m³/hari`, S_LBL, CA_X + CA_W + 6, cy + CA_H / 2 - 40, BUS_X - (CA_X + CA_W) - 12, 38);
     });
 
-    // ── Evaporasi Sump (atas) ──
-    if (sumEva > 0) {
-      const eId = nid();
-      cells += cell(eId, `<b><i>EVAPORASI</i></b><br>${num2(sumEva)} m³/hari`, S_BOX, SUMP_X, sumpY - EVA_GAP - EVA_H, SUMP_W, EVA_H);
+    // ── Evaporasi Retention Pond (atas) ──
+    if (sumEva + sumRp > 0) {
+      const eId = nid(), eh = sumRp > 0 ? EVA_H + 16 : EVA_H;
+      cells += cell(eId, `<b><i>EVAPORASI</i></b><br>${num2(sumEva + sumRp)} m³/hari` + (sumRp > 0 ? `<br><font style="font-size:10px;color:#475569">termasuk Retention Pond ${num2(sumRp)}</font>` : ''), S_BOX, SUMP_X, sumpY - EVA_GAP - eh, SUMP_W, eh);
       cells += edge(sumpId, eId, eStyle(C_EVA, 'dashed=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;strokeWidth=1;'));
     }
     // ── Groundwater (bawah) ──
@@ -15647,7 +15777,7 @@ function _drawioGenXML(cfg) {
     const pondId = nid();
     cells += cell(pondId, (() => { const pi = _flowPondInfo(g, gc, kapTxt); return `<b>SEDIMENT POND<br>${hx(g.name)}</b><br>Kap : ${pi.kap}${pi.note ? `<br><font style="font-size:10px;color:#475569">${hx(pi.note)}</font>` : ''}`; })(), S_POND, POND_X, pondY, POND_W, POND_H);
     const inFrac = (POND_IN_Y / POND_H).toFixed(4);
-    // Sump → Pond (merah)
+    // Retention Pond → Sediment Pond (merah)
     cells += edge(sumpId, pondId, eStyle(C_ACID, `exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=${inFrac};entryDx=0;entryDy=0;strokeWidth=1;`));
     cells += cell(nid(), `${num2(sumpOut)}<br>m³/hari`, S_LBL, SUMP_X + SUMP_W + 6, sumpMid - 40, POND_X - SUMP_X - SUMP_W - 12, 38);
 
@@ -15710,7 +15840,7 @@ function _drawioDownloadXML(xml) {
   showToast('✅ File .drawio berhasil diunduh — buka di draw.io atau diagrams.net', 'success');
 }
 
-// Dialog kecil: kapasitas Sump Pit / Sediment Pond & nama badan air penerima (tersimpan per lokasi)
+// Dialog kecil: kapasitas Retention Pond / Sediment Pond & nama badan air penerima (tersimpan per lokasi)
 function _drawioOpenDialog(A, renderOnly) {
   const old = document.getElementById('drawio-dlg'); if (old) old.remove();
   const cfg = _drawioLoadCfg();
@@ -15728,11 +15858,11 @@ function _drawioOpenDialog(A, renderOnly) {
     return `<div style="border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px">
       <div style="font-size:13px;font-weight:800;color:var(--text);margin-bottom:12px">📍 ${esc(g.name)}</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;align-items:start">
-        ${col(`<label style="${lbl}margin:0">Sump Pit ← Retention Pond</label>`, `<select id="dd-rpsel-${i}" style="${inp}">${rpOpts(c.rpSel)}</select>` + infoBox('dd-rpinfo-' + i))}
+        ${col(`<label style="${lbl}margin:0">Retention Pond (sumber)</label>`, `<select id="dd-rpsel-${i}" style="${inp}">${rpOpts(c.rpSel)}</select>` + infoBox('dd-rpinfo-' + i))}
         ${col(`<label style="${lbl}margin:0">Sediment Pond ← Menu Kolam</label>`, `<select id="dd-spsel-${i}" style="${inp}">${spOpts(c.spSel)}</select>` + infoBox('dd-spinfo-' + i))}
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;align-items:start">
-        ${col(`<label style="${lbl}margin:0">Kapasitas cadangan Sump Pit (m³/hari)</label>`, `<input id="dd-sump-${i}" style="${inp}" inputmode="decimal" placeholder="mis. 2.360.000" value="${esc(c.sump)}">`)}
+        ${col(`<label style="${lbl}margin:0">Kapasitas cadangan Retention Pond (m³/hari)</label>`, `<input id="dd-sump-${i}" style="${inp}" inputmode="decimal" placeholder="mis. 2.360.000" value="${esc(c.sump)}">`)}
         ${col(`<label style="${lbl}margin:0">Kapasitas cadangan Sediment Pond (m³/hari)</label>`, `<input id="dd-pond-${i}" style="${inp}" inputmode="decimal" placeholder="mis. 99.000" value="${esc(c.pond)}">`)}
       </div>
       ${col(`<label style="${lbl}margin:0">Badan Air Penerima</label>`, `<input id="dd-river-${i}" style="${inp}" placeholder="mis. Sungai Taluduyunu" value="${esc(c.river)}">`)}
@@ -16733,8 +16863,8 @@ async function exportExcel(part) {
     const _tSrcLbl = _isManI
       ? `Sumber durasi: INPUT MANUAL  t = ${!isNaN(_tManMin)?_tManMin+' menit ('+(_tManHour||0).toFixed(3)+' jam)':'belum diisi'}  |  I=(R24/24)×(24/t)^(2/3)  |  Q=C×(I×t)×A×10`
       : _isSep
-        ? 'Sumber durasi: Tc kritis per catchment (Separasi)  |  I=(R24/24)×(24/Tc)^(2/3)  |  Q=C×(I×Tc)×A×10'
-        : 'Sumber durasi: Tc global dari Step 7  |  I=(R24/24)×(24/Tc)^(2/3)  |  Q=C×(I×Tc)×A×10';
+        ? 'Sumber durasi: Tc kritis per catchment (Separasi)  |  I=(R24/24)×(24/Tc)^(2/3)  |  '+(roRainActive()?'Q=C×(I×lama hujan '+(roRainDurHour()||0).toFixed(4)+' jam)×A×10':'Q=C×(I×Tc)×A×10')
+        : 'Sumber durasi: Tc global dari Step 7  |  I=(R24/24)×(24/Tc)^(2/3)  |  '+(roRainActive()?'Q=C×(I×lama hujan '+(roRainDurHour()||0).toFixed(4)+' jam)×A×10':'Q=C×(I×Tc)×A×10');
 
     // ─── Palet grup ──────────────────────────────────────────
     const _GPAL=[
@@ -17042,11 +17172,13 @@ async function exportExcel(part) {
       const _rn=_er+1;
       const [tcH,IVal]=_rowTI(r);
       const tcLit=tcH>0?tcH:0, ILit=IVal>0?IVal:0;
-      const chEkvI=tcLit>0&&ILit>0?ILit*tcLit:0;
+      const _rainH=roRainActive()?roRainDurHour():NaN, _useRain=roRainActive();
+      const tqLit=_useRain?(isNaN(_rainH)?0:_rainH):tcLit;   // lama hujan untuk konversi m³/hari (Tc atau input)
+      const chEkvI=tcLit>0&&ILit>0&&tqLit>0?ILit*tqLit:0;
       const qI=c*chEkvI*a*10, evaI=evaOn?aktRO*a*10000:0;
       const netoI=Math.max(0,qI-evaI), gw=(gwData[r.id]?.active)?(parseID(gwData[r.id]?.q)||0):0;
       const fI=tcLit>0?`IF(G${_rn}>0,($B$${rIparam}/24)*(24/G${_rn})^(2/3),0)`:'0';
-      const fCE=tcLit>0?`H${_rn}*G${_rn}`:'0';
+      const fCE=tcLit>0?(_useRain?`H${_rn}*${+tqLit.toFixed(8)}`:`H${_rn}*G${_rn}`):'0';
       const fQI=tcLit>0?`C${_rn}*I${_rn}*D${_rn}*10`:'0';
       const fEI=evaOn?`D${_rn}*$D$${rIparam}*10000`:'0';
       const fNI=`MAX(0,J${_rn}-K${_rn})`;
@@ -17271,7 +17403,7 @@ async function exportExcel(part) {
     const _getCHEq2 = r => {
       if (_isSep2) {
         const tcH=roCalcTcForRow(r), I=roCalcIFromTc(tcH);
-        return (!isNaN(I)&&I>0&&!isNaN(tcH))?I*tcH:0;
+        return roChEqFromTc(I,tcH);
       }
       return parseFloat(getCH())||0;
     };
@@ -18659,7 +18791,7 @@ async function exportExcel(part) {
             hasParams?FMSx(`0.0195*C${rThis}^0.77*E${rThis}^(-0.385)`,isNaN(tcH2)?0:+(tcH2*60).toFixed(4),cs({bg,fc:C.TEAL_HDR,bold:true,sz:10,halign:'right',border:true})):{v:'—',s:cs({bg,fc:C.GRAY_LBL,sz:10,halign:'center',border:true})},
             hasParams?FMSx(`F${rThis}/60`,isNaN(tcH2)?0:+tcH2.toFixed(6),cs({bg,fc:C.TEAL_HDR,sz:10,halign:'right',border:true})):{v:'—',s:cs({bg,fc:C.GRAY_LBL,sz:10,halign:'center',border:true})},
             hasI?{v:isNaN(I2)?0:+I2.toFixed(4),f:xlFID(`(${R24lit.toFixed(4)}/24)*(24/G${rThis})^(2/3)`),s:cs({bg,fc:C.AMBER_HDR,bold:true,sz:10,halign:'right',border:true})}:{v:'—',s:cs({bg,fc:C.GRAY_LBL,sz:10,halign:'center',border:true})},
-            hasI?FMSx(`H${rThis}*G${rThis}`,isNaN(I2)?0:+(I2*tcH2).toFixed(4),cs({bg,fc:C.GREEN_HDR,bold:true,sz:10,halign:'right',border:true})):{v:'—',s:cs({bg,fc:C.GRAY_LBL,sz:10,halign:'center',border:true})}
+            hasI?FMSx(roRainActive()?`H${rThis}*${+roRainDurHour().toFixed(8)}`:`H${rThis}*G${rThis}`,isNaN(I2)?0:+(I2*(roRainActive()?roRainDurHour():tcH2)).toFixed(4),cs({bg,fc:C.GREEN_HDR,bold:true,sz:10,halign:'right',border:true})):{v:'—',s:cs({bg,fc:C.GRAY_LBL,sz:10,halign:'center',border:true})}
           ]);
         });
       } else {
@@ -18679,7 +18811,7 @@ async function exportExcel(part) {
             hasA?FMSx(`0.76*D${rThis}^0.38`,isNaN(tcH2)?0:+tcH2.toFixed(6),cs({bg,fc:C.TEAL_HDR,bold:true,sz:10,halign:'right',border:true})):{v:'—',s:cs({bg,fc:C.GRAY_LBL,sz:10,border:true})},
             hasA?FMSx(`E${rThis}*60`,isNaN(tcH2)?0:+(tcH2*60).toFixed(4),cs({bg,fc:C.TEAL_HDR,sz:10,halign:'right',border:true})):{v:'—',s:cs({bg,fc:C.GRAY_LBL,sz:10,border:true})},
             hasI?{v:isNaN(I2)?0:+I2.toFixed(4),f:xlFID(`(${R24lit.toFixed(4)}/24)*(24/E${rThis})^(2/3)`),s:cs({bg,fc:C.AMBER_HDR,bold:true,sz:10,halign:'right',border:true})}:{v:'—',s:cs({bg,fc:C.GRAY_LBL,sz:10,border:true})},
-            hasI?FMSx(`G${rThis}*E${rThis}`,isNaN(I2)?0:+(I2*tcH2).toFixed(4),cs({bg,fc:C.GREEN_HDR,bold:true,sz:10,halign:'right',border:true})):{v:'—',s:cs({bg,fc:C.GRAY_LBL,sz:10,border:true})},
+            hasI?FMSx(roRainActive()?`G${rThis}*${+roRainDurHour().toFixed(8)}`:`G${rThis}*E${rThis}`,isNaN(I2)?0:+(I2*(roRainActive()?roRainDurHour():tcH2)).toFixed(4),cs({bg,fc:C.GREEN_HDR,bold:true,sz:10,halign:'right',border:true})):{v:'—',s:cs({bg,fc:C.GRAY_LBL,sz:10,border:true})},
             EM(bg)
           ]);
         });
@@ -19930,11 +20062,12 @@ function hxBuildTc(fq, idf) {
     const cTc = kir ? 7 : 5, cI = kir ? 8 : 7, cCH = kir ? 9 : 8;
     const I = isNaN(tcH) ? NaN : (r24 / 24) * (24 / tcH) ** (2 / 3);
     sh.f(rr, cI, `IFERROR((${hxA(rR24, 3, 1)}/24)*(24/${hxA(rr, cTc)})^(2/3),"")`, isNaN(I) ? '' : I, HX.key(NF.d2));
-    sh.f(rr, cCH, `IFERROR(${hxA(rr, cI)}*${hxA(rr, cTc)},"")`, isNaN(I) ? '' : I * tcH, HX.tn(NF.d2));
+    const rainOn = (typeof roRainActive === 'function') && roRainActive() && !isNaN(roRainDurHour());
+    sh.f(rr, cCH, rainOn ? `IFERROR(${hxA(rr, cI)}*${+roRainDurHour().toFixed(8)},"")` : `IFERROR(${hxA(rr, cI)}*${hxA(rr, cTc)},"")`, isNaN(I) ? '' : I * (rainOn ? roRainDurHour() : tcH), HX.tn(NF.d2));
     out.push({ tcH, I, cell: { tc: hxA(rr, cTc, 1), i: hxA(rr, cI, 1) } });
   });
   r += items.length + 1;
-  sh.note(r, 1, lastC, 'Intensitas I dihitung dengan rumus Mononobe pada durasi t = Tc dan R24 kala ulang rencana (sheet Intensitas Hujan). Sel biru adalah masukan dari menu Runoff / Rainfall Analysis.');
+  sh.note(r, 1, lastC, 'Intensitas I dihitung dengan rumus Mononobe pada durasi t = Tc dan R24 kala ulang rencana (sheet Intensitas Hujan).' + ((typeof roRainActive === 'function' && roRainActive() && !isNaN(roRainDurHour())) ? ' CH efektif = I × lama hujan input (' + roRainDurHour().toFixed(6) + ' jam), bukan I × Tc.' : '') + ' Sel biru adalah masukan dari menu Runoff / Rainfall Analysis.');
   return { sheet: sh, ref: { sheet: 'Waktu Konsentrasi', sep: sepMode && roRows.length > 0, out, r24 } };
 }
 
@@ -20233,7 +20366,8 @@ function hxRoCtx(eva, fq, idf) {
   const unitName = r => r.wtpId ? ((wl.find(w => w.id === r.wtpId) || { name: 'Tidak Dialokasikan' }).name) : 'Tidak Dialokasikan';
   const grpName = r => r.groupId ? ((gl.find(g => g.id === r.groupId) || { label: '(Tanpa Grup)' }).label) : '(Tanpa Grup)';
   let sp = []; try { sp = evaSpData(akt); } catch (e) {}
-  return { akt, mode, sep, chG, ic, rows, wl, gl, unitName, grpName, sp };
+  let rpd = [], rp = { byRow: {}, byPond: {}, total: 0, areaM2: 0 }; try { rpd = evaRpData(akt); rp = evaRpShares(akt); } catch (e) {}
+  return { akt, mode, sep, chG, ic, rows, wl, gl, unitName, grpName, sp, rpd, rp };
 }
 // tata letak sheet 'Evaporasi CA-SP' (deterministik agar sheet Runoff dapat merujuk sebelum sheet dibangun)
 const HX_EVACS = 'Evaporasi CA-SP';
@@ -20243,12 +20377,12 @@ function hxEvaCsLay(nCA, nU) {
 }
 
 function hxBuildEvaCS(eva, roc, roD1) {
-  const widths = [5, 28, 26, 12, 14, 14, 15, 15, 14];
+  const widths = [5, 28, 26, 12, 14, 14, 15, 15, 14, 16];
   const sh = new HSheet(HX_EVACS, widths, { orient: 'landscape' });
   const lastC = widths.length, ES = hxQ(eva.ref.sheet), RS = hxQ('Runoff');
   const nCA = roc.rows.length, nU = roc.sp.length, L = hxEvaCsLay(nCA, nU);
   const akt = roc.akt;
-  sh.head('EVAPORASI DAERAH TANGKAPAN DAN PERMUKAAN SEDIMENT POND', 'Volume evaporasi = laju evaporasi aktual (sheet Evaporasi) × luas permukaan.  Hasil sheet ini dipakai sheet Runoff.', lastC);
+  sh.head('EVAPORASI DAERAH TANGKAPAN, RETENTION POND DAN SEDIMENT POND', 'Volume evaporasi = laju evaporasi aktual (sheet Evaporasi) × luas permukaan.  Evaporasi Retention Pond terjadi sebelum air masuk Sediment Pond dan dikurangkan dari debit catchment yang mengalir ke lokasi penampungannya.  Hasil sheet ini dipakai sheet Runoff.', lastC);
   let r = 4;
   sh.sec(r, '1.  Laju evaporasi aktual', lastC); r++;
   const aA = hxA(L.aktR, 4, 1);
@@ -20257,20 +20391,23 @@ function hxBuildEvaCS(eva, roc, roD1) {
   sh.c(r, 1, 'Setara tinggi penguapan', HX.lab).c(r, 2, '', HX.lab).c(r, 3, '', HX.lab).m(r, 1, 3);
   sh.f(r, 4, `${aA}*1000`, akt * 1000, HX.tn(NF.d4)); sh.c(r, 5, 'mm/hari', HX.unit); r += 2;
   sh.sec(r, '2.  Evaporasi per daerah tangkapan (CA)', lastC); r++;
-  ['No', 'Daerah tangkapan', 'Unit pengolahan', 'A (ha)', 'A (m²)', 'Status', 'Evaporasi (m³/hari)', 'Evaporasi (L/hari)', '% dari total'].forEach((t, i) => sh.c(r, 1 + i, t, i === 1 || i === 2 ? HX.thl : HX.th));
+  ['No', 'Daerah tangkapan', 'Unit pengolahan', 'A (ha)', 'A (m²)', 'Status', 'Evaporasi CA + RP (m³/hari)', 'Evaporasi (L/hari)', '% dari total', 'Porsi Evaporasi RP (m³/hari)'].forEach((t, i) => sh.c(r, 1 + i, t, i === 1 || i === 2 ? HX.thl : HX.th));
   sh.h(r, 30); r++;
   if (r !== L.caS) throw new Error('tata letak EvaCS tidak sesuai');
   let tot = 0; const evs = [];
-  roc.rows.forEach(row => { const on = row.evaActive !== false; const a = parseID(row.a) || 0; const e = on ? akt * a * 10000 : 0; evs.push(e); tot += e; });
+  let rpTotCA = 0;
+  roc.rows.forEach(row => { const on = row.evaActive !== false; const a = parseID(row.a) || 0; const rpv = roc.rp.byRow[row.id] || 0; const e = (on ? akt * a * 10000 : 0) + rpv; evs.push(e); tot += e; rpTotCA += rpv; });
   roc.rows.forEach((row, i) => {
     const a = parseID(row.a) || 0, on = row.evaActive !== false;
     sh.c(r, 1, i + 1, HX.tdc).c(r, 2, row.name || 'Area ' + row.id, HX.td).c(r, 3, roc.unitName(row), HX.td);
     sh.f(r, 4, `${RS}!${hxA(roD1 + i, 6)}`, a, HX.tn(NF.d2));
     sh.f(r, 5, `${hxA(r, 4)}*10000`, a * 10000, HX.tn(NF.d2));
     sh.c(r, 6, on ? 'Aktif' : 'Nonaktif', { bd: 'all', h: 'center', fc: HXC.blue });
-    sh.f(r, 7, `IF(${hxA(r, 6)}="Aktif",${hxA(r, 5)}*${aA},0)`, evs[i], HX.key(NF.d2));
+    const rpv = roc.rp.byRow[row.id] || 0;
+    sh.f(r, 7, `IF(${hxA(r, 6)}="Aktif",${hxA(r, 5)}*${aA},0)+${hxA(r, 10)}`, evs[i], HX.key(NF.d2));
     sh.f(r, 8, `${hxA(r, 7)}*1000`, evs[i] * 1000, HX.tn(NF.th));
     sh.f(r, 9, `IF(${hxA(L.caT, 7, 1)}>0,${hxA(r, 7)}/${hxA(L.caT, 7, 1)},0)`, tot > 0 ? evs[i] / tot : 0, HX.tn('0.0%'));
+    sh.c(r, 10, rpv, HX.inp(NF.d2));
     r++;
   });
   sh.validate(`F${L.caS}:F${L.caT - 1}`, '"Aktif,Nonaktif"');
@@ -20281,7 +20418,8 @@ function hxBuildEvaCS(eva, roc, roD1) {
   sh.c(r, 6, '', HX.totl);
   sh.f(r, 7, `SUM(${hxA(L.caS, 7)}:${hxA(L.caT - 1, 7)})`, tot, HX.tot(NF.d2));
   sh.f(r, 8, `SUM(${hxA(L.caS, 8)}:${hxA(L.caT - 1, 8)})`, tot * 1000, HX.tot(NF.th));
-  sh.f(r, 9, `SUM(${hxA(L.caS, 9)}:${hxA(L.caT - 1, 9)})`, tot > 0 ? 1 : 0, HX.tot('0.0%')); r += 2;
+  sh.f(r, 9, `SUM(${hxA(L.caS, 9)}:${hxA(L.caT - 1, 9)})`, tot > 0 ? 1 : 0, HX.tot('0.0%'));
+  sh.f(r, 10, `SUM(${hxA(L.caS, 10)}:${hxA(L.caT - 1, 10)})`, rpTotCA, HX.tot(NF.d2)); r += 2;
   // ── SP
   r = L.spS - 2;
   sh.sec(r, '3.  Evaporasi permukaan Sediment Pond (SP) per unit pengolahan', lastC); r++;
@@ -20313,15 +20451,45 @@ function hxBuildEvaCS(eva, roc, roD1) {
   } else {
     sh.c(r, 1, 'Belum ada unit pengolahan / Sediment Pond pada proyek ini.', { sz: 9, fc: HXC.gray, i: 1 }); r += 2;
   }
+  // ── RP: informasi per lokasi penampungan (volume yang teralokasi ke CA ada di kolom J tabel 2)
+  const nRp = roc.rpd.length;
+  sh.sec(r, '3b.  Evaporasi permukaan Retention Pond (RP) per lokasi penampungan', lastC); r++;
+  ['No', 'Lokasi penampungan', 'Retention Pond (kolam)', 'Jml RP', 'Luas manual (m²)', 'Luas DXF (m²)', 'Luas permukaan (m²)', 'Status', 'Evaporasi RP (m³/hari)'].forEach((t, i) => sh.c(r, 1 + i, t, i === 1 || i === 2 ? HX.thl : HX.th));
+  sh.h(r, 30); r++;
+  const rpS = r; let rpPotTot = 0;
+  if (nRp) {
+    roc.rpd.forEach((d, i) => {
+      const aM2 = d.aM2, on = d.on, vol = on ? akt * aM2 : 0; rpPotTot += vol;
+      const nm = d.us.map(u => u.name || ('RP ' + u.id)).join(', ') || '—';
+      sh.c(r, 1, i + 1, HX.tdc).c(r, 2, d.p.name, HX.td).c(r, 3, nm, { bd: 'all', wrap: 1 });
+      sh.c(r, 4, d.us.length, { bd: 'all', h: 'center' });
+      sh.c(r, 5, d.manA, HX.inp(NF.d2)).c(r, 6, Math.max(0, d.aM2 - d.manA), HX.inp(NF.d2));
+      sh.f(r, 7, `${hxA(r, 5)}+${hxA(r, 6)}`, aM2, HX.tn(NF.d2));
+      sh.c(r, 8, !d.us.length ? 'Tanpa RP' : (on ? 'Aktif' : 'Nonaktif'), { bd: 'all', h: 'center', fc: HXC.blue });
+      sh.f(r, 9, `IF(AND(${hxA(r, 8)}="Aktif",${hxA(r, 7)}>0),${hxA(r, 7)}*${aA},0)`, vol, HX.key(NF.d2));
+      if (nm.length > 28) sh.h(r, 26);
+      r++;
+    });
+    sh.validate(`H${rpS}:H${r - 1}`, '"Aktif,Nonaktif,Tanpa RP"');
+    sh.c(r, 1, 'TOTAL', HX.totl); sh.c(r, 2, '', HX.totl).c(r, 3, '', HX.totl).m(r, 1, 3);
+    sh.f(r, 4, `SUM(${hxA(rpS, 4)}:${hxA(r - 1, 4)})`, roc.rpd.reduce((q, d) => q + d.us.length, 0), HX.tot(NF.i));
+    sh.f(r, 5, `SUM(${hxA(rpS, 5)}:${hxA(r - 1, 5)})`, roc.rpd.reduce((q, d) => q + d.manA, 0), HX.tot(NF.d2));
+    sh.f(r, 6, `SUM(${hxA(rpS, 6)}:${hxA(r - 1, 6)})`, roc.rpd.reduce((q, d) => q + Math.max(0, d.aM2 - d.manA), 0), HX.tot(NF.d2));
+    sh.f(r, 7, `SUM(${hxA(rpS, 7)}:${hxA(r - 1, 7)})`, roc.rpd.reduce((q, d) => q + d.aM2, 0), HX.tot(NF.d2)); sh.c(r, 8, '', HX.totl);
+    sh.f(r, 9, `SUM(${hxA(rpS, 9)}:${hxA(r - 1, 9)})`, rpPotTot, HX.tot(NF.d2)); r += 2;
+  } else {
+    sh.c(r, 1, 'Belum ada Retention Pond pada proyek ini.', { sz: 9, fc: HXC.gray, i: 1 }); r += 2;
+  }
   sh.sec(r, '4.  Rekapitulasi evaporasi', lastC); r++;
   ['', 'Komponen', '', '', '', '', 'Evaporasi (m³/hari)', 'Evaporasi (L/hari)', '% dari total'].forEach((t, i) => sh.c(r, 1 + i, t, i === 1 ? HX.thl : HX.th)); sh.m(r, 2, 6); sh.h(r, 30); r++;
-  const g0 = r, grand = tot + spTot;
+  const caOnly = tot - rpTotCA, g0 = r, grand = tot + spTot;
   const rr = (lab, f, v, st) => { sh.c(r, 1, '', HX.td).c(r, 2, lab, st.l).c(r, 3, '', st.l).c(r, 4, '', st.l).c(r, 5, '', st.l).c(r, 6, '', st.l).m(r, 2, 6); sh.f(r, 7, f, v, st.n(NF.d2)); sh.f(r, 8, `${hxA(r, 7)}*1000`, v * 1000, st.n(NF.th)); r++; };
   const S1 = { l: HX.td, n: HX.tn }, S2 = { l: HX.totl, n: HX.tot };
-  rr('Evaporasi daerah tangkapan (CA)', `${hxA(L.caT, 7)}`, tot, S1);
+  rr('Evaporasi daerah tangkapan (CA)', `${hxA(L.caT, 7)}-${hxA(L.caT, 10)}`, caOnly, S1);
+  rr('Evaporasi permukaan Retention Pond (RP) yang teralokasi ke CA', `${hxA(L.caT, 10)}`, rpTotCA, S1);
   rr('Evaporasi permukaan Sediment Pond (SP)', nU ? `${hxA(L.spT, 9)}` : '0', spTot, S1);
-  rr('TOTAL EVAPORASI (CA + SP)', `${hxA(g0, 7)}+${hxA(g0 + 1, 7)}`, grand, S2);
-  for (let k = 0; k < 3; k++) { const st = k === 2 ? HX.tot('0.0%') : HX.tn('0.0%'); const v = k === 0 ? tot : k === 1 ? spTot : grand; sh.f(g0 + k, 9, `IF(${hxA(g0 + 2, 7, 1)}>0,${hxA(g0 + k, 7)}/${hxA(g0 + 2, 7, 1)},0)`, grand > 0 ? v / grand : 0, st); }
+  rr('TOTAL EVAPORASI (CA + RP + SP)', `${hxA(g0, 7)}+${hxA(g0 + 1, 7)}+${hxA(g0 + 2, 7)}`, grand, S2);
+  for (let k = 0; k < 4; k++) { const st = k === 3 ? HX.tot('0.0%') : HX.tn('0.0%'); const v = k === 0 ? caOnly : k === 1 ? rpTotCA : k === 2 ? spTot : grand; sh.f(g0 + k, 9, `IF(${hxA(g0 + 3, 7, 1)}>0,${hxA(g0 + k, 7)}/${hxA(g0 + 3, 7, 1)},0)`, grand > 0 ? v / grand : 0, st); }
   r++;
   sh.note(r, 1, lastC, 'Sel biru = masukan dari aplikasi (status aktif evaporasi, luas permukaan SP dari dimensi manual/DXF). Evaporasi SP hanya dihitung bila seluruh SP pada unit berstatus Aktif dan luas permukaan > 0. Luas A (ha) mengikuti sheet Runoff.');
   return { sheet: sh, ref: { L, evs, tot, spTot, grand } };
@@ -20356,13 +20524,16 @@ function hxBuildRunoff(fq, idf, eva, roc, tcRef) {
   const aCH = pr('CH rencana harian', null, chG, HX.inp(NF.d2), 'mm/hari', isI ? 'Tidak dipakai pada metode intensitas' : 'Masukan menu Runoff');
   let aT = null;
   if (isI && !sep) aT = pr('Durasi hujan global (t)', null, isNaN(ic.tHour) ? 0 : ic.tHour, HX.inp(NF.d4), 'jam', 'Dari menu Runoff (manual atau Tc)');
+  const rainOnX = isI && (typeof roRainActive === 'function') && roRainActive() && !isNaN(roRainDurHour());
+  let aRain = null;
+  if (rainOnX) aRain = pr('Lama hujan untuk konversi m³/hari', null, roRainDurHour(), HX.inp(NF.d4), 'jam', 'Input pengguna (menu Runoff); I tetap dihitung pada Tc. CH efektif = I × lama hujan');
   const aE = pr('Laju evaporasi aktual', `${ES}!${hxA(L.aktR, 4, 1)}`, akt, HX.key(NF.d6), 'm³/m²/hari', 'Dari sheet Evaporasi CA-SP');
   r++;
   // ── 2 per CA
   sh.sec(r, '2.  Perhitungan per daerah tangkapan (CA)', lastC); r++;
   const band = (c1, c2, t) => { for (let c = c1; c <= c2; c++) sh.c(r, c, c === c1 ? t : '', HX.th); if (c2 > c1) sh.m(r, c1, c2); };
   band(1, 4, 'Identitas'); band(5, 9, 'Parameter hidrologi'); band(10, 14, 'Debit dan evaporasi (m³/hari)'); band(15, 15, 'Debit puncak'); band(16, 16, 'Alokasi'); sh.h(r, 28); r++;
-  ['No', 'Daerah tangkapan', 'Unit pengolahan', 'Grup', 'C', 'A (ha)', 'Tc (jam)', 'I (mm/jam)', isI ? 'I × t (mm)' : 'CH (mm/hari)', 'Q limpasan', 'Evaporasi CA', 'Q neto CA', 'Air tanah', 'Q akhir CA', 'Qp (m³/detik)', 'Porsi Evaporasi SP']
+  ['No', 'Daerah tangkapan', 'Unit pengolahan', 'Grup', 'C', 'A (ha)', 'Tc (jam)', 'I (mm/jam)', isI ? 'I × t (mm)' : 'CH (mm/hari)', 'Q limpasan', 'Evaporasi CA + RP', 'Q neto CA', 'Air tanah', 'Q akhir CA', 'Qp (m³/detik)', 'Porsi Evaporasi SP']
     .forEach((t, i) => sh.c(r, 1 + i, t, i >= 1 && i <= 3 ? HX.thl : HX.th));
   sh.h(r, 32); r++;
   const d1 = r, d2 = r + nCA - 1;
@@ -20374,11 +20545,11 @@ function hxBuildRunoff(fq, idf, eva, roc, tcRef) {
     let tc = NaN, I = NaN, CH;
     let tcRow = null;
     if (!(isI && !sep) && tcRef && tcRef.out) { const it = tcRef.sep ? tcRef.out[roRows.indexOf(row)] : tcRef.out[0]; if (it && !isNaN(it.tcH) && it.tcH > 0) tcRow = it; }
-    if (sep) { tc = roCalcTcForRow(row); I = roCalcIFromTc(tc); CH = (!isNaN(I) && I > 0 && !isNaN(tc) && tc > 0) ? I * tc : 0; }
+    if (sep) { tc = roCalcTcForRow(row); I = roCalcIFromTc(tc); CH = roChEqFromTc(I, tc); }
     else if (isI) { tc = tcGlobal; I = ic.I; CH = (!isNaN(ic.chEquivalent) && ic.chEquivalent > 0) ? ic.chEquivalent : chG; }
     else CH = chG;
     if (!isI && tcRow) { tc = tcRow.tcH; I = tcRow.I; }
-    const Q = c * CH * a * 10, E = on ? akt * a * 10000 : 0, N = Math.max(0, Q - E);
+    const Q = c * CH * a * 10, E = (on ? akt * a * 10000 : 0) + (roc.rp.byRow[row.id] || 0), N = Math.max(0, Q - E);
     const gw = (gwData[row.id] && gwData[row.id].active) ? (parseID(gwData[row.id].q) || 0) : 0;
     const qp = (!isNaN(I) && I > 0) ? c * I * a / 360 : NaN;
     return { row, c, a, tc, I, CH, Q, E, N, gw, A: N + gw, qp, tcRow, unit: roc.unitName(row), grp: roc.grpName(row) };
@@ -20399,7 +20570,7 @@ function hxBuildRunoff(fq, idf, eva, roc, tcRef) {
       if (sep) sh.c(r, 7, isNaN(x.tc) ? 0 : x.tc, HX.inp(NF.d4)); else sh.f(r, 7, aT, isNaN(x.tc) ? 0 : x.tc, HX.tn(NF.d4));
       sh.f(r, 8, `IF(${hxA(r, 7)}>0,(${aR}/24)*(24/${hxA(r, 7)})^(2/3),0)`, isNaN(x.I) ? 0 : x.I, HX.tn(NF.d2));
     }
-    if (isI) sh.f(r, 9, `${hxA(r, 8)}*${hxA(r, 7)}`, x.CH, HX.tn(NF.d2)); else sh.f(r, 9, aCH, x.CH, HX.tn(NF.d2));
+    if (isI) sh.f(r, 9, `${hxA(r, 8)}*${rainOnX ? aRain : hxA(r, 7)}`, x.CH, HX.tn(NF.d2)); else sh.f(r, 9, aCH, x.CH, HX.tn(NF.d2));
     sh.f(r, 10, `${hxA(r, 5)}*${hxA(r, 9)}*${hxA(r, 6)}*10`, x.Q, HX.tn(NF.d2));
     sh.f(r, 11, `${ES}!${hxA(L.caS + i, 7)}`, x.E, HX.tn(NF.d2));
     sh.f(r, 12, `MAX(0,${hxA(r, 10)}-${hxA(r, 11)})`, x.N, HX.tn(NF.d2));
@@ -20429,7 +20600,7 @@ function hxBuildRunoff(fq, idf, eva, roc, tcRef) {
     const o = { cnt: xs.length, a: xs.reduce((q, x) => q + x.a, 0), Q: xs.reduce((q, x) => q + x.Q, 0), E: xs.reduce((q, x) => q + x.E, 0), gw: xs.reduce((q, x) => q + x.gw, 0), esp };
     o.nc = Math.max(0, o.Q - o.E); o.ng = o.nc + o.gw; o.ns = Math.max(0, o.ng - o.esp); o.fin = o.ns; o.tot = o.E + o.esp; return o;
   };
-  const heads = (first, last) => ['No', first, '', 'Jml CA', 'A (ha)', 'Q limpasan', 'Evaporasi CA', 'Q neto CA', 'Air tanah', 'Q neto + air tanah', 'Evaporasi SP' + (first === 'Grup' ? ' (alokasi)' : ''), 'Q neto setelah Evaporasi SP', 'Debit akhir', '% dari total', 'Total evaporasi', last];
+  const heads = (first, last) => ['No', first, '', 'Jml CA', 'A (ha)', 'Q limpasan', 'Evaporasi CA + RP', 'Q neto CA', 'Air tanah', 'Q neto + air tanah', 'Evaporasi SP' + (first === 'Grup' ? ' (alokasi)' : ''), 'Q neto setelah Evaporasi SP', 'Debit akhir', '% dari total', 'Total evaporasi', last];
   // tabel generik: keyCol = kolom kunci pada tabel 2 (3 = unit, 4 = grup)
   const mkTable = (title, first, last, names, keyCol, getEsp, extra) => {
     sh.sec(r, title, lastC); r++;
@@ -21233,7 +21404,7 @@ function hxBuildWtpDesain() {
   const lastC = widths.length;
   const sh = new HSheet('WTP Summary', widths, { orient: 'landscape', doc: 'Analisis Desain' });
   const modeTxt = isI ? (sep ? 'Intensitas, Tc per daerah tangkapan' : 'Intensitas, durasi global') : 'Curah hujan rencana (CH)';
-  sh.head('RINGKASAN PER LOKASI PENGOLAHAN — NERACA DEBIT', 'Debit akhir = (Q limpasan − Evaporasi CA + Air tanah) − Evaporasi permukaan Sediment Pond  ·  mengikuti Rekap Akhir pada aplikasi', lastC);
+  sh.head('RINGKASAN PER LOKASI PENGOLAHAN — NERACA DEBIT', 'Debit akhir = (Q limpasan − Evaporasi CA dan RP + Air tanah) − Evaporasi permukaan Sediment Pond  ·  mengikuti Rekap Akhir pada aplikasi', lastC);
   let r = 4;
   sh.sec(r, '1.  Parameter', lastC); r++;
   const prm = (label, v, st, unit, note, f) => { sh.c(r, 1, label, HX.lab).c(r, 2, '', HX.lab).c(r, 3, '', HX.lab).m(r, 1, 3); sh.c(r, 4, v, st).c(r, 5, '', st).m(r, 4, 5); sh.c(r, 6, unit || '', HX.unit); sh.c(r, 7, note || '', { sz: 9, fc: HXC.gray }); sh.m(r, 7, lastC); r++; return hxA(r - 1, 4, 1); };
@@ -21241,17 +21412,17 @@ function hxBuildWtpDesain() {
   const aE = prm('Laju evaporasi aktual', akt, HX.inp(NF.d6), 'm³/m²/hari', 'Dari menu Evaporasi');
   r++;
   sh.sec(r, '2.  Rekapitulasi per unit pengolahan', lastC); r++;
-  ['No', 'Unit pengolahan', 'Jml CA', 'A (ha)', 'Q limpasan', 'Evaporasi CA', 'Q neto CA', 'Air tanah', 'Q neto + air tanah', 'Evaporasi SP', 'Q neto setelah Evaporasi SP', 'Debit akhir', '% dari total', 'Total evaporasi', 'Luas SP (m²)', 'Status SP']
+  ['No', 'Unit pengolahan', 'Jml CA', 'A (ha)', 'Q limpasan', 'Evaporasi CA + RP', 'Q neto CA', 'Air tanah', 'Q neto + air tanah', 'Evaporasi SP', 'Q neto setelah Evaporasi SP', 'Debit akhir', '% dari total', 'Total evaporasi', 'Luas SP (m²)', 'Status SP']
     .forEach((t, i) => sh.c(r, 1 + i, t, i === 1 ? HX.thl : HX.th));
   sh.h(r, 44); r++;
   // data per CA (sama dengan buildRekap)
   const rowsV = rows.map(row => {
     const c = parseID(row.c) || 0, a = parseID(row.a) || 0;
     let CH;
-    if (sep) { const tc = roCalcTcForRow(row), I = roCalcIFromTc(tc); CH = (!isNaN(I) && I > 0 && !isNaN(tc) && tc > 0) ? I * tc : 0; }
+    if (sep) { const tc = roCalcTcForRow(row), I = roCalcIFromTc(tc); CH = roChEqFromTc(I, tc); }
     else if (isI) CH = (!isNaN(ic.chEquivalent) && ic.chEquivalent > 0) ? ic.chEquivalent : chG;
     else CH = chG;
-    const Q = c * CH * a * 10, E = row.evaActive !== false ? akt * a * 10000 : 0;
+    const Q = c * CH * a * 10, E = (row.evaActive !== false ? akt * a * 10000 : 0) + (roc.rp.byRow[row.id] || 0);
     const gw = (gwData[row.id] && gwData[row.id].active) ? (parseID(gwData[row.id].q) || 0) : 0;
     return { a, Q, E, gw, unit: roc.unitName(row) };
   });
@@ -21850,7 +22021,7 @@ function getEvaData() {
 
 async function generateWordReport() {
   const hasRA = raStats != null && raData.length > 0;
-  const hasRO = roRows.length > 0 && parseFloat(getCH()) > 0;
+  const hasRO = roRows.length > 0 && (parseFloat(getCH()) > 0 || roIsSepMode());
   if (!hasRA && !hasRO) { showToast('❌ Belum ada data.','error'); return; }
 
   const JSZip = window.JSZipBundle;
@@ -21870,7 +22041,7 @@ async function generateWordReport() {
     const validRO=roRows.filter(r=>parseID(r.a)>0);
     let totalQ=0,totalEva=0;
     const catchRows=validRO.map(r=>{
-      const c=parseID(r.c)||0,a=parseID(r.a)||0,q=c*ch*a*10,eva=(r.evaActive!==false)?aktual*a*10000:0;
+      const c=parseID(r.c)||0,a=parseID(r.a)||0,q=c*roRowCh(r)*a*10,eva=(r.evaActive!==false)?aktual*a*10000:0;
       totalQ+=q;totalEva+=eva;
       const wtpName=r.wtpId?(wtpList.find(w=>w.id===r.wtpId)||{name:'Tidak Dialokasikan'}).name:'Tidak Dialokasikan';
       const gw=gwData[r.id]?.active?(parseID(gwData[r.id]?.q)||0):0;
@@ -23335,6 +23506,98 @@ function evaSpData(rate) {
     return { w, us, aM2, nDxf, manA, on, vol: on ? rate * aM2 : 0 };
   });
 }
+// ── Evaporasi permukaan Retention Pond (per Lokasi Penampungan; luas dari dimensi kolam di menu Retention Pond) ──
+// Konsep sama dengan Sediment Pond, tetapi terjadi SEBELUM air masuk ke Sediment Pond:
+// volume menguap di RP mengurangi debit catchment yang dialirkan ke lokasi penampungan tsb.
+function rpUnitSurfaceArea(u) {
+  let man = 0, dxf = 0, nDxf = 0;
+  ((u.design && u.design.comps) || []).forEach(c => {
+    if (c.inputMode === 'area') man += (c.shape === 'frustum' ? parseID(c.Aatas) : parseID(c.Amanual)) || 0;
+    else if (c.shape === 'cube') man += (parseID(c.P) || 0) * (parseID(c.L) || 0);
+    else {   // frustum: luas permukaan = luas atas (Patas × Latas), bila kosong memakai P × L
+      const P = parseID(c.P) || 0, L = parseID(c.L) || 0;
+      man += (parseID(c.Patas) || P) * (parseID(c.Latas) || L);
+    }
+  });
+  const lst = (typeof rpDxfEnsureArray === 'function') ? rpDxfEnsureArray(u) : [];
+  lst.forEach(r => {
+    const ivs = r.intervals || [];
+    const a = (r.meta && r.meta.At) || (ivs.length ? (ivs[ivs.length - 1].A2 || ivs[ivs.length - 1].A1 || 0) : 0) || r.topArea || 0;
+    if (a > 0) { dxf += a; nDxf++; }
+  });
+  return { area: man + dxf, man, dxf, nDxf };
+}
+function evaRpData(rate) {
+  const pl = (typeof pondList !== 'undefined') ? pondList : [];
+  if (typeof rpUnitLinkPond === 'function') rpUnitLinkPond();
+  return pl.map(p => {
+    const us = (typeof rpUnits !== 'undefined' ? rpUnits : []).filter(u => u.pondLocId === p.id);
+    const sa = us.map(rpUnitSurfaceArea), aM2 = sa.reduce((q, x) => q + x.area, 0), nDxf = sa.reduce((q, x) => q + x.nDxf, 0), manA = sa.reduce((q, x) => q + x.man, 0);
+    const on = us.length > 0 && aM2 > 0 && us.every(u => u.evaOn === true);
+    return { p, us, aM2, nDxf, manA, on, vol: on ? rate * aM2 : 0 };
+  });
+}
+// Bagikan volume evaporasi RP ke catchment yang mengalir ke lokasi penampungan tsb (proporsional luas catchment).
+// Hasil: { byRow:{rowId:m³/hari}, byPond:{pondId:vol}, total, areaM2 }
+function evaRpShares(rate) {
+  const out = { byRow: {}, byPond: {}, total: 0, areaM2: 0 };
+  let data = []; try { data = evaRpData(rate); } catch (e) { return out; }
+  const rows = (typeof roRows !== 'undefined' ? roRows : []).filter(r => parseID(r.a) > 0);
+  data.forEach(d => {
+    if (!(d.vol > 0)) return;
+    const rs = rows.filter(r => r.pondLocId === d.p.id), tA = rs.reduce((q, r) => q + (parseID(r.a) || 0), 0);
+    if (!rs.length || !(tA > 0)) return;     // tidak ada catchment yang mengalir ke lokasi ini
+    out.byPond[d.p.id] = d.vol; out.total += d.vol; out.areaM2 += d.aM2;
+    rs.forEach(r => { out.byRow[r.id] = (out.byRow[r.id] || 0) + d.vol * (parseID(r.a) || 0) / tA; });
+  });
+  return out;
+}
+function evaRpToggle(pid) {
+  const us = (typeof rpUnits !== 'undefined' ? rpUnits : []).filter(u => u.pondLocId === pid);
+  if (!us.length) return;
+  const nv = !us.every(u => u.evaOn === true);
+  us.forEach(u => { u.evaOn = nv; });
+  if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
+  const aktual = evaCurrAktual();
+  if (aktual !== null) evaCatchmentTable(aktual);
+}
+function evaRpRender(rate, data, sh) {
+  const el = document.getElementById('eva-rp-wrap'); if (!el) return;
+  if (!data.length) { el.innerHTML = ''; return; }
+  const total = data.reduce((s, d) => s + d.vol, 0), nOn = data.filter(d => d.on).length;
+  const esc = t => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const C = '#7c3aed';
+  el.innerHTML = `
+    <div style="font-size:15px;font-weight:800;color:var(--text);margin:4px 0 4px;display:flex;align-items:center;gap:10px">
+      <span style="width:12px;height:12px;border-radius:50%;background:${C};display:inline-block;box-shadow:0 0 8px rgba(124,58,237,0.5)"></span>
+      Evaporasi Permukaan Retention Pond
+    </div>
+    <div style="font-size:11.5px;color:var(--muted);margin:0 0 12px">Daftar mengikuti Lokasi Penampungan Air Limbah. Luas permukaan (luas atas) otomatis diambil dari menu Retention Pond: dimensi kompartemen dan/atau kolam hasil DXF. Penguapan terjadi <b>sebelum</b> air masuk ke Sediment Pond, sehingga debit yang masuk ke Sediment Pond berkurang sebesar volume ini (dibagi ke catchment menurut luasnya).</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px">
+    ${data.map(d => {
+      const has = d.us.length > 0, okA = d.aM2 > 0, ha = d.aM2 / 10000;
+      const nCatch = (typeof roRows !== 'undefined' ? roRows : []).filter(r => r.pondLocId === d.p.id && parseID(r.a) > 0).length;
+      const btn = has && okA
+        ? `<button onclick="evaRpToggle(${d.p.id})" style="flex-shrink:0;padding:5px 10px;border:none;border-radius:20px;cursor:pointer;font-size:11px;font-weight:700;color:#fff;background:${d.on ? '#27ae60' : '#95a5a6'}">${d.on ? '✓ Evaporasi ON' : '✗ Tidak Aktif'}</button>` : '';
+      const tile = (lab, val, unit) => `<div style="background:${d.on ? 'rgba(124,58,237,0.08)' : 'var(--blue-soft)'};border-radius:8px;padding:9px 11px"><div style="font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;margin-bottom:3px">${lab}</div><div style="font-family:var(--mono);font-size:16px;font-weight:700;color:var(--text)">${val}</div><div style="font-size:10px;color:var(--muted)">${unit}</div></div>`;
+      return `<div style="background:var(--card);border:1px solid var(--border);border-top:4px solid ${d.on ? C : '#bdc3c7'};border-radius:14px;padding:18px;opacity:${d.on ? 1 : (has && okA ? 0.7 : 0.55)}">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:12px">
+          <div style="min-width:0"><div style="font-size:13px;font-weight:700;color:var(--text)">💧 ${esc(d.p.name)}</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:1px">Permukaan Retention Pond${d.nDxf ? ' · DXF ' + d.nDxf + ' kolam' : ''}${d.manA > 0 ? ' · dimensi manual' : ''}</div></div>${btn}
+        </div>
+        ${!has ? `<div style="font-size:12px;color:var(--muted);font-style:italic">Belum ada Retention Pond untuk lokasi ini. Buat di menu Retention Pond dan pilih lokasi ini.</div>`
+        : !okA ? `<div style="font-size:12px;color:#e67e22;font-style:italic">Luas permukaan belum terbaca. Isi dimensi kompartemen atau unggah DXF pada Retention Pond.</div>`
+        : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">${tile('Luas Permukaan', fN(ha, 2), 'hektare (ha)')}${tile('Luas (m²)', fN(d.aM2, 0), 'meter persegi')}</div>
+          ${d.on ? `<div style="font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">💧 Volume Air Menguap</div>
+            <div style="display:flex;align-items:baseline;gap:6px"><div style="font-family:var(--mono);font-size:22px;font-weight:800;color:${C}">${fSmart(d.vol)}</div><div style="font-size:12px;color:var(--muted)">m³/hari</div></div>
+            <div style="font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:3px">= ${fSmart(d.vol * 1000)} liter/hari</div>
+            <div style="font-size:11px;color:${nCatch ? 'var(--muted)' : '#e67e22'};margin-top:6px">${nCatch ? 'Mengurangi debit dari ' + nCatch + ' catchment sebelum masuk Sediment Pond' : 'Belum ada catchment yang memilih lokasi ini, sehingga belum mengurangi debit'}</div>`
+          : `<div style="font-size:12px;color:var(--muted);font-style:italic">Klik toggle untuk memasukkan penguapan permukaan kolam ini.</div>`}`}
+      </div>`;
+    }).join('')}
+    </div>
+    ${nOn ? `<div style="margin-top:12px;font-size:12px;color:var(--muted)">Subtotal penguapan permukaan retention pond: <b style="font-family:var(--mono);color:${C}">${fSmart(total)} m³/hari</b> (${nOn} lokasi aktif)</div>` : ''}`;
+}
 function evaSpToggle(wid) {
   const us = (typeof spUnits !== 'undefined' ? spUnits : []).filter(u => u.wtpId === wid);
   if (!us.length) return;
@@ -23415,7 +23678,10 @@ function evaCatchmentTable(aktualM3perM2perHari) {
 
   emptyEl.style.display = 'none';
   tableEl.style.display = 'block';
-  const spData = evaSpData(aktualM3perM2perHari), pondTotal = spData.reduce((q, d) => q + d.vol, 0);
+  const spData = evaSpData(aktualM3perM2perHari), spTotal = spData.reduce((q, d) => q + d.vol, 0);
+  const rpData = evaRpData(aktualM3perM2perHari), rpTotal = rpData.reduce((q, d) => q + d.vol, 0);
+  const pondTotal = spTotal + rpTotal;
+  evaRpRender(aktualM3perM2perHari, rpData);
   evaSpRender(aktualM3perM2perHari, spData);
 
   // Rate info bar
@@ -23634,7 +23900,7 @@ function evaCatchmentTable(aktualM3perM2perHari) {
   const grandAll = grandTotal + pondTotal;
   if (totalEl)  totalEl.textContent  = fSmart(grandAll);
   if (literEl)  literEl.textContent  = `= ${fSmart(grandAll * 1000)} liter/hari`;
-  if (noteEl)   noteEl.textContent   = `${activeCount} dari ${validRows.length} catchment aktif  ·  Total luas ${fN(totalA,2)} ha` + (pondTotal > 0 ? `  ·  + permukaan sediment pond ${fSmart(pondTotal)} m³/hari` : '');
+  if (noteEl)   noteEl.textContent   = `${activeCount} dari ${validRows.length} catchment aktif  ·  Total luas ${fN(totalA,2)} ha` + (rpTotal > 0 ? `  ·  + permukaan retention pond ${fSmart(rpTotal)} m³/hari` : '') + (spTotal > 0 ? `  ·  + permukaan sediment pond ${fSmart(spTotal)} m³/hari` : '');
 }
 
 // ══════════════════════════════════════════════
@@ -24361,6 +24627,9 @@ function collectState() {
       durSource: (typeof roDurSource !== 'undefined') ? roDurSource : 'manual',
       iDurManual: getV('ro-i-dur-manual'),
       iDurUnit:   getV('ro-i-dur-unit') || 'menit',
+      rainMode:   (typeof roRainMode !== 'undefined') ? roRainMode : 'tc',
+      rainDur:    getV('ro-rainq-dur'),
+      rainUnit:   getV('ro-rain-unit') || 'jam',
       wtpList:   wtpList.map(w => ({ id: w.id, name: w.name })),
       pondList:  pondList.map(p => ({ id: p.id, name: p.name })),
       pondId,
@@ -24565,6 +24834,10 @@ function restoreState(state) {
         if (el) el.value = ro.iDurManual;
       }
       { const _u = document.getElementById('ro-i-dur-unit'); if (_u) { _u.value = RO_DUR_HOURS[ro.iDurUnit] ? ro.iDurUnit : 'menit'; _u.dataset.prev = _u.value; } if (typeof roDurUnitUI === 'function') roDurUnitUI(); }
+      roRainMode = (ro.rainMode === 'input') ? 'input' : 'tc';
+      { const _e = document.getElementById('ro-rainq-dur'); if (_e) _e.value = ro.rainDur || ''; }
+      { const _u = document.getElementById('ro-rain-unit'); if (_u) { _u.value = RO_DUR_HOURS[ro.rainUnit] ? ro.rainUnit : 'jam'; _u.dataset.prev = _u.value; } }
+      if (typeof roRainUI === 'function') roRainUI();
       if (ro.calcMode && typeof roSetCalcMode === 'function') {
         roSetCalcMode(ro.calcMode);
       }
@@ -24865,20 +25138,23 @@ function _getWTPData() {
     const q = parseID(m.q) || 0;
     wtpData[m.id] = { id: m.id, name: m.name, rows: [], manual: true, totalQ: q, totalEva: 0, totalNeto: q, totalGW: 0, totalAkhir: q };
   });
+  const rpSh = evaRpShares(aktual);      // evaporasi Retention Pond: terjadi sebelum air masuk Sediment Pond
   roRows.forEach(r => {
     const c   = parseID(r.c) || 0;
     const aHa = parseID(r.a) || 0;
     const aM2 = aHa * 10000;
-    const q   = c * ch * aHa * 10;
+    const q   = c * roRowCh(r) * aHa * 10;
     const eva = (r.evaActive !== false) ? aktual * aM2 : 0;
-    const neto= Math.max(0, q - eva);
+    const rpE = Math.min(rpSh.byRow[r.id] || 0, Math.max(0, q - eva));
+    const neto= Math.max(0, q - eva - rpE);
     // Groundwater — sama persis dengan logika di buildRekap() agar selaras dengan Rekap Akhir
     const gw    = (gwData[r.id]?.active) ? (parseID(gwData[r.id]?.q) || 0) : 0;
     const akhir = neto + gw;
     const key = r.wtpId && wtpData[r.wtpId] ? r.wtpId : 'none';
-    wtpData[key].rows.push({ name: r.name || `Area ${r.id}`, q, eva, neto, gw, akhir, aHa });
+    wtpData[key].rows.push({ name: r.name || `Area ${r.id}`, q, eva, rpEva: rpE, neto, gw, akhir, aHa });
     wtpData[key].totalQ      += q;
-    wtpData[key].totalEva    += eva;
+    wtpData[key].totalEva    += eva + rpE;
+    wtpData[key].totalRpEva   = (wtpData[key].totalRpEva || 0) + rpE;
     wtpData[key].totalNeto   += neto;
     wtpData[key].totalGW     += gw;
     wtpData[key].totalAkhir  += akhir;
@@ -25431,7 +25707,7 @@ function spUnitHTML(u) {
   const aktual = evaCurrAktual() || 0;
   u.catchments.forEach(c => {
     if (c.type === 'runoff') {
-      roCatchRefresh(c);
+      roCatchRefresh(c, 'sp');
     }
   });
   const totalQ = u.catchments.filter(c => c.active).reduce((s, c) => s + c.q, 0);
@@ -26235,6 +26511,7 @@ function buildRekap() {
   // ── Build per-catchment data — replikasi logika roRecalcAll() ──
   const validRO = roRows.filter(r => parseID(r.a) > 0);
   let totalQ = 0, totalEva = 0, totalArea = 0;
+  const rpShares = evaRpShares(aktual);   // evaporasi Retention Pond (dikurangkan sebelum debit masuk Sediment Pond)
 
   const catchRows = validRO.map(r => {
     const c = parseID(r.c) || 0;
@@ -26245,7 +26522,7 @@ function buildRekap() {
       // Mode I + Tc per area: hitung Tc & I masing-masing
       const tcHour = (typeof roCalcTcForRow === 'function') ? roCalcTcForRow(r) : NaN;
       const I      = (typeof roCalcIFromTc  === 'function') ? roCalcIFromTc(tcHour) : NaN;
-      chRow = (!isNaN(I) && I > 0 && !isNaN(tcHour) && tcHour > 0) ? I * tcHour : 0;
+      chRow = roChEqFromTc(I, tcHour);
     } else if (roMode === 'i' && !isSep) {
       chRow = chGlobalI; // Mode I global (CH ekuivalen dari intensitas)
     } else {
@@ -26253,7 +26530,8 @@ function buildRekap() {
     }
     const q   = c * chRow * a * 10;
     const eva = (r.evaActive !== false) ? aktual * a * 10000 : 0;
-    const neto = Math.max(0, q - eva);
+    const rpEva = Math.min(rpShares.byRow[r.id] || 0, Math.max(0, q - eva));     // evaporasi Retention Pond (sebelum Sediment Pond)
+    const neto = Math.max(0, q - eva - rpEva);
     const gw  = (gwData[r.id]?.active) ? (parseID(gwData[r.id]?.q) || 0) : 0;
     const akhir = neto + gw;
     const wtpName = r.wtpId
@@ -26269,7 +26547,7 @@ function buildRekap() {
     if (isSepTc) { iRow = (typeof roCalcIFromTc === 'function' && typeof roCalcTcForRow === 'function') ? roCalcIFromTc(roCalcTcForRow(r)) : NaN; }
     else { iRow = iCalcGlobal.I; }
     const qp = (!isNaN(iRow) && iRow > 0) ? c * iRow * a / 360 : NaN;
-    return { name: r.name || 'Area ' + r.id, c, a, q, eva, neto, gw, akhir, wtpName, groupName, iRow, qp };
+    return { name: r.name || 'Area ' + r.id, c, a, q, eva, rpEva, neto, gw, akhir, wtpName, groupName, iRow, qp };
   });
 
   const totalEvaCatch = totalEva;
@@ -26278,8 +26556,9 @@ function buildRekap() {
   // ── Hitung per WTP ──
   const wtpMap = {};
   catchRows.forEach(r => {
-    if (!wtpMap[r.wtpName]) wtpMap[r.wtpName] = { rows:[], totalA:0, totalQ:0, totalEva:0, totalNeto:0, totalGW:0, totalAkhir:0, pondEva:0 };
+    if (!wtpMap[r.wtpName]) wtpMap[r.wtpName] = { rows:[], totalA:0, totalQ:0, totalEva:0, totalNeto:0, totalGW:0, totalAkhir:0, pondEva:0, spEva:0, rpEva:0 };
     const g = wtpMap[r.wtpName];
+    g.rpEva += r.rpEva || 0;
     g.rows.push(r); g.totalA+=r.a; g.totalQ+=r.q; g.totalEva+=r.eva;
     g.totalNeto+=r.neto; g.totalGW+=r.gw; g.totalAkhir+=r.akhir;
   });
@@ -26291,13 +26570,20 @@ function buildRekap() {
     evaSpData(aktual).forEach(d => {
       const g = wtpMap[d.w.name];
       if (g && d.vol > 0) {
-        g.pondEva = d.vol; g.totalEva += d.vol;
+        g.pondEva = d.vol; g.spEva = d.vol; g.totalEva += d.vol;
         g.totalNeto = Math.max(0, g.totalNeto - d.vol);
         g.totalAkhir = g.totalNeto + g.totalGW;
         pondEvaTotal += d.vol; pondEvaAreaM2 += d.aM2;
       }
     });
   } catch (e) {}
+  // ── Evaporasi permukaan Retention Pond: sudah dikurangkan per catchment (debit neto), di sini hanya dicatat per lokasi ──
+  const spEvaOnly = pondEvaTotal;
+  let rpEvaTotal = 0;
+  Object.values(wtpMap).forEach(g => {
+    if (g.rpEva > 0) { g.pondEva += g.rpEva; g.totalEva += g.rpEva; rpEvaTotal += g.rpEva; }
+  });
+  pondEvaTotal += rpEvaTotal;           // kolom "Evaporasi Kolam" pada tabel = SP + RP
   totalEva += pondEvaTotal;
   const totalNeto = Math.max(0, totalQ - totalEva);
   const totalAkhir = totalNeto + totalGW;
@@ -26312,13 +26598,18 @@ function buildRekap() {
     g.totalNeto+=r.neto; g.totalGW+=r.gw; g.totalAkhir+=r.akhir;
   });
   // Alokasi evaporasi SP ke grup runoff: proporsional terhadap luas catchment tiap grup di dalam lokasi yang sama
-  Object.values(grupMap).forEach(g => { g.pondEvaG = 0; });
+  Object.values(grupMap).forEach(g => { g.pondEvaG = 0; g.spEvaG = 0; g.rpEvaG = 0; });
   Object.values(wtpMap).forEach(w => {
-    if (!(w.pondEva > 0) || !(w.totalA > 0)) return;
-    w.rows.forEach(r => { const gg = grupMap[r.groupName]; if (gg) gg.pondEvaG += w.pondEva * r.a / w.totalA; });
+    w.rows.forEach(r => {
+      const gg = grupMap[r.groupName]; if (!gg) return;
+      if (w.spEva > 0 && w.totalA > 0) gg.spEvaG += w.spEva * r.a / w.totalA;
+      gg.rpEvaG += r.rpEva || 0;
+    });
   });
   Object.values(grupMap).forEach(g => {
-    if (g.pondEvaG > 0) { g.totalEva += g.pondEvaG; g.totalNeto = Math.max(0, g.totalNeto - g.pondEvaG); g.totalAkhir = g.totalNeto + g.totalGW; }
+    g.pondEvaG = g.spEvaG + g.rpEvaG;
+    // evaporasi RP sudah mengurangi debit neto per catchment; hanya porsi SP yang dikurangkan di sini
+    if (g.pondEvaG > 0) { g.totalEva += g.pondEvaG; g.totalNeto = Math.max(0, g.totalNeto - g.spEvaG); g.totalAkhir = g.totalNeto + g.totalGW; }
   });
   // Urutkan sesuai urutan grup yang didefinisikan di Runoff, lalu "(Tanpa Grup)" di akhir
   const grupNames = [
@@ -26338,7 +26629,7 @@ function buildRekap() {
   const kpiChSubEl   = document.getElementById('rekap-ch-sub');
   if (roMode === 'i') {
     if (kpiChLabelEl) kpiChLabelEl.textContent = isSep ? 'Rujukan I (per Tc area)' : 'Rujukan Intensitas (I)';
-    if (kpiChSubEl)   kpiChSubEl.textContent   = isSep ? 'Mode I · Tc terpisah per area' : `Mode I · T=${kalaT} thn · t=${durSrc==='tc'?'Tc':'manual'}`;
+    if (kpiChSubEl)   kpiChSubEl.textContent   = isSep ? 'Mode I · Tc terpisah per area' : `Mode I · T=${kalaT} thn · t=${durSrc==='tc'?(roRainActive()?'lama hujan input':'Tc'):'manual'}`;
     // Untuk mode I-sep, tampilkan rata-rata CH ekuivalen; untuk I-global tampilkan chGlobal
     const chDisplay = isSep
       ? (validRO.length > 0 ? (totalQ / validRO.reduce((s,r)=>{ const c=parseID(r.c)||0,a=parseID(r.a)||0; return s+(c*a*10||0); },0)) || 0 : 0)
@@ -26526,7 +26817,8 @@ function buildRekap() {
     const neracaItems = [
       { label:'(+) Q Limpasan Kotor',     val:totalQ,     pct: 100,                             color:'#2563eb', plus:true },
       { label:'(−) Evaporasi Catchment',  val:totalEvaCatch, pct: totalQ>0?totalEvaCatch/totalQ*100:0, color:'#f39c12', minus:true },
-      ...(pondEvaTotal > 0 ? [{ label:'(−) Evaporasi Sediment Pond', val:pondEvaTotal, pct: totalQ>0?pondEvaTotal/totalQ*100:0, color:'#e67e22', minus:true }] : []),
+      ...(rpEvaTotal > 0 ? [{ label:'(−) Evaporasi Retention Pond', val:rpEvaTotal, pct: totalQ>0?rpEvaTotal/totalQ*100:0, color:'#7c3aed', minus:true }] : []),
+      ...(spEvaOnly > 0 ? [{ label:'(−) Evaporasi Sediment Pond', val:spEvaOnly, pct: totalQ>0?spEvaOnly/totalQ*100:0, color:'#e67e22', minus:true }] : []),
       { label:'(=) Q Neto Limpasan',      val:totalNeto,  pct: totalQ>0?totalNeto/totalQ*100:0, color:'#27ae60', bold:true },
       { label:'(+) Groundwater Aktif',    val:totalGW,    pct: totalQ>0?totalGW/totalQ*100:0,   color:'#059669', plus:true },
       { label:'(=) DEBIT AKHIR KE UNIT PENGOLAHAN',  val:totalAkhir, pct: totalQ>0?totalAkhir/totalQ*100:0,color:'#7c3aed', bold:true, highlight:true },
@@ -26590,7 +26882,8 @@ function buildRekap() {
     { k:'Suhu (T)',                        v: f2r(Tc)+' °C',                         note:'Input Evaporasi' },
     { k:'Kelembaban Relatif (RH)',         v: f2r(RH)+' %',                          note:'Input Evaporasi' },
     { k:'Laju Evaporasi Aktual',           v: aktual ? f4r(aktual)+' m³/m²/hari' : '—', note:'Irving Langmuir' },
-    { k:'Evaporasi Sediment Pond',         v: pondEvaTotal > 0 ? f2r(pondEvaTotal)+' m³/hari' : 'Tidak aktif', note: pondEvaTotal > 0 ? 'Luas permukaan '+f2r(pondEvaAreaM2)+' m²' : 'Aktifkan di menu Evaporasi' },
+    { k:'Evaporasi Retention Pond',        v: rpEvaTotal > 0 ? f2r(rpEvaTotal)+' m³/hari' : 'Tidak aktif', note: rpEvaTotal > 0 ? 'Luas permukaan '+f2r(rpShares.areaM2)+' m² · sebelum Sediment Pond' : 'Aktifkan di menu Evaporasi' },
+    { k:'Evaporasi Sediment Pond',         v: spEvaOnly > 0 ? f2r(spEvaOnly)+' m³/hari' : 'Tidak aktif', note: spEvaOnly > 0 ? 'Luas permukaan '+f2r(pondEvaAreaM2)+' m²' : 'Aktifkan di menu Evaporasi' },
     { k:'Jumlah Catchment Area',           v: validRO.length+' area',               note:'Runoff valid' },
     { k:'Total Luas Catchment',            v: f2r(totalArea)+' ha',                  note:'Σ area aktif' },
     { k:'Jumlah Unit Pengolahan/Lokasi',           v: wtpList.length ? wtpList.length+' lokasi' : '—', note:'Terdaftar' },
@@ -26777,7 +27070,7 @@ function buildLaporan() {
 
   const catchRows = validRO.map(r => {
     const c=parseID(r.c)||0, a=parseID(r.a)||0;
-    const q=c*ch*a*10, eva=(r.evaActive!==false)?aktual*a*10000:0;
+    const q=c*roRowCh(r)*a*10, eva=(r.evaActive!==false)?aktual*a*10000:0;
     const neto=Math.max(0,q-eva), gw=(gwData[r.id]?.active)?(parseID(gwData[r.id]?.q)||0):0;
     const akhir=neto+gw;
     const wtpName=r.wtpId?(wtpList.find(w=>w.id===r.wtpId)||{name:'Tidak Dialokasikan'}).name:'Tidak Dialokasikan';
@@ -27144,7 +27437,7 @@ function gsmCollect() {
     let chRow;
     if (isSep) {
       const tcH = roCalcTcForRow(r), I0 = roCalcIFromTc(tcH);
-      chRow = (!isNaN(I0) && I0 > 0 && !isNaN(tcH) && tcH > 0) ? I0 * tcH : 0;
+      chRow = roChEqFromTc(I0, tcH);
     } else if (roMode === 'i') chRow = chGlobalI; else chRow = chGlobal;
     if (D.R24 > 0) chRow = raMononobeI(D.R24, 24) * 24; // I(24 jam) × 24 jam
     const q = c * chRow * a * 10;
@@ -32712,7 +33005,7 @@ function rpToggleCatch(uid,idx,val) {
 }
 
 // ── Helper: hitung Q akhir catchment runoff (eva + GW, aware qMethod) ──
-function rpCalcCatchQ(r, qMethod) {
+function rpCalcCatchQ(r, qMethod, noCaEva) {
   const aktual = evaCurrAktual() || 0;
   const cv = parseID(r.c) || 0, a = parseID(r.a) || 0;
   let chEq = 0;
@@ -32720,7 +33013,7 @@ function rpCalcCatchQ(r, qMethod) {
     if (typeof roIsSepMode === 'function' && roIsSepMode()) {
       const tcH = (typeof roCalcTcForRow === 'function') ? roCalcTcForRow(r) : NaN;
       const I   = (typeof roCalcIFromTc  === 'function') ? roCalcIFromTc(tcH) : NaN;
-      chEq = (!isNaN(I) && I > 0 && !isNaN(tcH)) ? I * tcH : 0;
+      chEq = roChEqFromTc(I, tcH);
     } else {
       const iRes = (typeof roGetIntensityCalc === 'function') ? roGetIntensityCalc() : null;
       chEq = (iRes && !isNaN(iRes.chEquivalent)) ? iRes.chEquivalent : 0;
@@ -32732,7 +33025,7 @@ function rpCalcCatchQ(r, qMethod) {
     ) || 0;
   }
   const q    = cv * chEq * a * 10;
-  const eva  = r.evaActive !== false ? aktual * a * 10000 : 0;
+  const eva  = (r.evaActive !== false && !noCaEva) ? aktual * a * 10000 : 0;
   const neto = Math.max(0, q - eva);
   const gw   = (typeof gwData !== 'undefined' && gwData[r.id]?.active)
                ? (parseID(gwData[r.id]?.q) || 0) : 0;
@@ -33629,6 +33922,21 @@ if(typeof _rpOrigRestoreState === 'function') {
      • Pulau     : cincin di dalam cincin pada elevasi sama = lubang (luas dikurangi)
      • Kolam     : dipisah lewat hirarki kontainmen (kontur dalam ⊂ kontur luar), bukan jarak centroid
    Semua fungsi murni (tanpa DOM) sehingga bisa diuji di Node.                                   */
+/* garis 'hampir datar': Z-nya naik-turun ≤ 0,15 m dan ujung atasnya persis di elevasi sebuah kontur datar lain
+   (mis. busur kontur yang digambar 26,397 → 26,5 padahal levelnya 26,5) → dibaca datar di level itu. */
+const DXF_NEAR_DZ = 0.15;
+function dxfNearFlatSet(paths) {
+  const set = new Set();
+  paths.forEach(p => { if (!p.pts || p.pts.length < 2) return; let a = Infinity, b = -Infinity; for (const q of p.pts) { if (q[2] < a) a = q[2]; if (q[2] > b) b = q[2]; } if (b - a <= 0.05) set.add(Math.round(((a + b) / 2) * 100)); });
+  return set;
+}
+function dxfNearFlatLevel(p, set) {
+  if (!set || !set.size || !p.pts || p.pts.length < 2) return null;
+  let a = Infinity, b = -Infinity; for (const q of p.pts) { if (q[2] < a) a = q[2]; if (q[2] > b) b = q[2]; }
+  if (b - a <= 0.05 || b - a > DXF_NEAR_DZ) return null;
+  const k = Math.round(b * 100); for (let d = -1; d <= 1; d++) if (set.has(k + d)) return (k + d) / 100;
+  return null;
+}
 const DXF_Z_FLAT_TOL  = 0.05;          // selisih Z maksimum dalam 1 entitas agar dianggap kontur datar (m)
 const DXF_Z_MERGE_TOL = 0.02;          // Z yang selisihnya ≤ ini dianggap elevasi yang sama (m)
 const DXF_ARC_STEP    = Math.PI / 90;  // diskretisasi busur: 2°
@@ -34515,7 +34823,8 @@ function dxfAnalyze(text, mode) {
             // Jalur baru dipakai bila ia membaca SEMUA kolam jalur lama (luas puncak sama) dan menemukan kolam TAMBAHAN yang terlewat
             const A = dxfAnalyzeCore(text, false);
             if (A.ponds && A.ponds.length > L.ponds.length &&
-                L.ponds.every(lp => A.ponds.some(ap => Math.abs(ap.topArea - lp.topArea) <= 0.02 * Math.max(lp.topArea, 1))) &&
+                L.ponds.every(lp => A.ponds.some(ap => Math.abs(ap.topArea - lp.topArea) <= 0.02 * Math.max(lp.topArea, 1) ||
+                  (() => { const lv = o => new Set(Object.keys(o.contours).map(k => Math.round(Number(k) * 10) / 10)); const a = lv(ap); return Array.from(lv(lp)).every(z => a.has(z)); })())) &&
                 dxfPondsSaneBad(A) === 0) {
               A.warnings = (A.warnings || []).concat(`${A.ponds.length - L.ponds.length} kolam tambahan terbaca (kolam berdasar landai/bersekat yang terlewat pembacaan standar).`);
               return A;
@@ -34541,10 +34850,12 @@ function dxfAnalyzeCore(text, useBound) {
   let raw = null; try { raw = dxfBuildRaw(ex.paths); } catch (e) { console.warn('dxfBuildRaw', e); }
 
   // 1) Pisahkan jalur datar (kontur) dari jalur miring
-  let items = [], sloped = 0, gentle = 0; const bndCands = [];
+  let items = [], sloped = 0, gentle = 0, snapped = 0; const bndCands = []; const nfSet = dxfNearFlatSet(ex.paths);
   for (const p of ex.paths) {
     let zmin = Infinity, zmax = -Infinity, zs = 0;
     for (const q of p.pts) { if (q[2] < zmin) zmin = q[2]; if (q[2] > zmax) zmax = q[2]; zs += q[2]; }
+    const nfl = (zmax - zmin > DXF_Z_FLAT_TOL) ? dxfNearFlatLevel(p, nfSet) : null;
+    if (nfl != null) { snapped++; items.push({ z: nfl, pts: p.pts.map(q => [q[0], q[1]]), closed: p.closed, layer: p.layer, n: 1 }); continue; }
     if (zmax - zmin > DXF_Z_FLAT_TOL) {
       // Dasar kolam bergradien landai (mis. lantai miring ke outlet): cincin TERTUTUP dengan Δz kecil
       // dibanding kelilingnya dianggap datar pada Z rata-rata, bukan ramp.
@@ -34572,6 +34883,7 @@ function dxfAnalyzeCore(text, useBound) {
       }
     }
   }
+  if (snapped) warnings.push(`${snapped} garis hampir datar (Z naik-turun ≤ 0,15 m di sekitar level kontur) dibaca datar pada level itu.`);
   if (gentle) warnings.push(`${gentle} kontur dasar bergradien landai dibaca datar pada Z rata-rata (mis. lantai kolam miring ke outlet).`);
   if (sloped) warnings.push(`${sloped} garis miring (Z tidak konstan, mis. ramp/saluran) diabaikan.`);
   Object.keys(ex.stats.unsupported).forEach(k => warnings.push(`${ex.stats.unsupported[k]}× ${k} tidak dibaca (EXPLODE dulu di CAD bila berisi kontur).`));
@@ -35214,18 +35526,30 @@ function dxfWallPairs(pa, pb) {
   const cap = pl => { if (pl.length <= 350) return pl; const st = Math.ceil(pl.length / 350); return pl.filter((_, j) => j % st === 0); };
   pa = cap(pa); pb = cap(pb);
   const mA = dxfPolyAbsArea(pa) >= dxfPolyAbsArea(pb), M = mA ? pa : pb, O = mA ? pb : pa, pairs = [];
-  M.forEach((m, k) => { const c = dxfClosest(O, m[0], m[1]); pairs.push({ s: k, m, o: c.pt }); });
-  O.forEach(o => { const c = dxfClosest(M, o[0], o[1]); pairs.push({ s: c.s, m: c.pt, o }); });
+  // Sisi penutup buatan (garis lurus sangat panjang hasil menutup kontur terbuka) ditandai agar tidak dibuatkan bidang talud
+  let bx0 = Infinity, bx1 = -Infinity, by0 = Infinity, by1 = -Infinity;
+  M.concat(O).forEach(q => { if (q[0] < bx0) bx0 = q[0]; if (q[0] > bx1) bx1 = q[0]; if (q[1] < by0) by0 = q[1]; if (q[1] > by1) by1 = q[1]; });
+  const diagP = Math.hypot(bx1 - bx0, by1 - by0);
+  const longEdges = R => {
+    const n = R.length, fl = new Array(n).fill(false); if (n < 12) return fl;
+    const L = R.map((a, i) => { const b = R[(i + 1) % n]; return Math.hypot(a[0] - b[0], a[1] - b[1]); });
+    const med = L.slice().sort((a, b) => a - b)[n >> 1], thr = Math.max(0.2 * diagP, 8 * med);
+    L.forEach((l, i) => { if (l > thr) fl[i] = true; });
+    return fl;
+  };
+  const lgM = longEdges(M), lgO = longEdges(O);
+  M.forEach((m, k) => { const c = dxfClosest(O, m[0], m[1]); pairs.push({ s: k, m, o: c.pt, ch: lgM[k] || lgO[Math.min(O.length - 1, Math.floor(c.s))] }); });
+  O.forEach((o, k) => { const c = dxfClosest(M, o[0], o[1]); pairs.push({ s: c.s, m: c.pt, o, ch: lgO[k] || lgM[Math.min(M.length - 1, Math.floor(c.s))] }); });
   pairs.sort((x, y) => x.s - y.s);
-  const A = [], B = [];
-  pairs.forEach(pr => { A.push(mA ? pr.m : pr.o); B.push(mA ? pr.o : pr.m); });
+  const A = [], B = [], CH = [];
+  pairs.forEach(pr => { A.push(mA ? pr.m : pr.o); B.push(mA ? pr.o : pr.m); CH.push(!!pr.ch); });
   const n = A.length, th = [], ok = [];
   for (let j = 0; j < n; j++) {
     const j2 = (j + 1) % n;
     const ox = ((B[j][0] + B[j2][0]) - (A[j][0] + A[j2][0])) / 2, oy = ((B[j][1] + B[j2][1]) - (A[j][1] + A[j2][1])) / 2, off = Math.hypot(ox, oy);
     const dA = Math.hypot(A[j][0] - A[j2][0], A[j][1] - A[j2][1]), dB = Math.hypot(B[j][0] - B[j2][0], B[j][1] - B[j2][1]);
     th.push(off > 1e-6 ? Math.atan2(oy, ox) : Math.atan2(A[j2][0] - A[j][0], -(A[j2][1] - A[j][1])));
-    ok.push(dA < 4 * dB + 3 * off + 1e-6 && dB < 4 * dA + 3 * off + 1e-6);
+    ok.push(!CH[j] && dA < 4 * dB + 3 * off + 1e-6 && dB < 4 * dA + 3 * off + 1e-6);
   }
   return n >= 4 ? { A, B, th, ok } : null;
 }
@@ -35361,6 +35685,207 @@ function dxfHslRgb(h, s, l) {
   return [255 * f(0), 255 * f(8), 255 * f(4)];
 }
 function dxfNiceZ(h, n) { const st = [0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10, 20]; for (let i = 0; i < st.length; i++) if (h / st[i] <= (n || 10)) return st[i]; return 50; }
+/* true bila cincin punya sisi penutup buatan (garis lurus sangat panjang) → isiannya digambar pudar */
+/* buang objek 'saluran / ramp' antar kolam: kumpulan garis pendek terpisah (tidak tertutup, tidak panjang) yang berada jauh dari
+   kontur kolam. Hanya untuk TAMPILAN (tidak memengaruhi volume). */
+function dxfRawClean(raw) {
+  if (!raw || !raw.flat) return raw;
+  if (raw._clean) return raw._clean;
+  let out = raw;
+  try {
+    const items = []; raw.flat.forEach((c, i) => items.push({ k: 'f', i, c })); raw.slope.forEach((c, i) => items.push({ k: 's', i, c }));
+    if (items.length >= 2 && items.length <= 300) {
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      items.forEach(it => { let a = Infinity, b = -Infinity, c = Infinity, d = -Infinity; it.c.pts.forEach(q => { if (q[0] < a) a = q[0]; if (q[0] > b) b = q[0]; if (q[1] < c) c = q[1]; if (q[1] > d) d = q[1]; }); it.bb = [a, c, b, d]; if (a < x0) x0 = a; if (b > x1) x1 = b; if (c < y0) y0 = c; if (d > y1) y1 = d; });
+      const diag = Math.hypot(x1 - x0, y1 - y0) || 1, G = 2.5, par = items.map((_, i) => i);
+      const find = a => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; };
+      const near = (A, B) => { if (A.bb[0] > B.bb[2] + G || B.bb[0] > A.bb[2] + G || A.bb[1] > B.bb[3] + G || B.bb[1] > A.bb[3] + G) return false;
+        const G2 = G * G; for (let i = 0; i < A.c.pts.length; i++) { const p = A.c.pts[i]; for (let j = 0; j < B.c.pts.length; j++) { const q = B.c.pts[j], dx = p[0] - q[0], dy = p[1] - q[1]; if (dx * dx + dy * dy <= G2) return true; } } return false; };
+      for (let a = 0; a < items.length; a++) for (let b = a + 1; b < items.length; b++) if (find(a) !== find(b) && near(items[a], items[b])) par[find(a)] = find(b);
+      const cl = new Map(); items.forEach((it, i) => { const r = find(i); if (!cl.has(r)) cl.set(r, []); cl.get(r).push(it); });
+      const drop = new Set();
+      cl.forEach(L => {
+        let a = Infinity, b = -Infinity, c = Infinity, d = -Infinity, big = false, closed = false;
+        L.forEach(it => { a = Math.min(a, it.bb[0]); b = Math.max(b, it.bb[2]); c = Math.min(c, it.bb[1]); d = Math.max(d, it.bb[3]); if (it.c.pts.length >= 40) big = true; if (it.c.cl) closed = true; });
+        if (!big && !closed && Math.hypot(b - a, d - c) < 0.25 * diag) L.forEach(it => drop.add(it));
+      });
+      items.forEach(it => { if (!it.c.cl && it.c.pts.length <= 3) { let L = 0; for (let i = 1; i < it.c.pts.length; i++) L += Math.hypot(it.c.pts[i][0] - it.c.pts[i - 1][0], it.c.pts[i][1] - it.c.pts[i - 1][1]); if (L < 0.12 * diag) drop.add(it); } });   // potongan garis 2–3 titik = serpihan tepi saluran
+      if (drop.size) {
+        out = { flat: raw.flat.filter((c, i) => !drop.has(items[i])), slope: raw.slope.filter((c, i) => !drop.has(items[raw.flat.length + i])), day: raw.day };
+        if (!out.flat.length) out = raw;
+        out._dropped = drop.size;
+      }
+    }
+  } catch (e) { out = raw; }
+  raw._clean = out; if (out !== raw) out._clean = out;
+  return out;
+}
+/* topeng hasil 'opening' (erosi lalu dilasi) pada cincin puncak: bagian sempit (lidah / saluran) hilang, badan kolam utuh */
+function dxfOpenMask(rings, r) {
+  const R = (rings || []).filter(g => g && g.length >= 3); if (!R.length) return null;
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  R.forEach(pts => pts.forEach(q => { if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; }));
+  const c = Math.max(0.5, Math.max(x1 - x0, y1 - y0) / 220), nx = Math.ceil((x1 - x0) / c) + 3, ny = Math.ceil((y1 - y0) / c) + 3, X0 = x0 - c, Y0 = y0 - c;
+  const m = new Uint8Array(nx * ny);
+  for (let iy = 0; iy < ny; iy++) { const y = Y0 + (iy + 0.5) * c, xs = [];
+    R.forEach(pts => { const n = pts.length; for (let i = 0, j = n - 1; i < n; j = i++) { const a = pts[i], b = pts[j]; if ((a[1] > y) !== (b[1] > y)) xs.push(a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1])); } });
+    xs.sort((a, b) => a - b); for (let k = 0; k + 1 < xs.length; k += 2) { const i0 = Math.max(0, Math.ceil((xs[k] - X0) / c - 0.5)), i1 = Math.min(nx - 1, Math.floor((xs[k + 1] - X0) / c - 0.5)); for (let i = i0; i <= i1; i++) m[iy * nx + i] = 1; } }
+  const INF = 1e9, SQ = Math.SQRT2;
+  const dt = zero => { const d = new Float32Array(nx * ny); for (let i = 0; i < d.length; i++) d[i] = zero[i] ? 0 : INF;
+    for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { const k = y * nx + x; let v = d[k]; if (x > 0) v = Math.min(v, d[k - 1] + 1); if (y > 0) { v = Math.min(v, d[k - nx] + 1); if (x > 0) v = Math.min(v, d[k - nx - 1] + SQ); if (x < nx - 1) v = Math.min(v, d[k - nx + 1] + SQ); } d[k] = v; }
+    for (let y = ny - 1; y >= 0; y--) for (let x = nx - 1; x >= 0; x--) { const k = y * nx + x; let v = d[k]; if (x < nx - 1) v = Math.min(v, d[k + 1] + 1); if (y < ny - 1) { v = Math.min(v, d[k + nx] + 1); if (x < nx - 1) v = Math.min(v, d[k + nx + 1] + SQ); if (x > 0) v = Math.min(v, d[k + nx - 1] + SQ); } d[k] = v; }
+    return d; };
+  const outside = new Uint8Array(m.length); for (let i = 0; i < m.length; i++) outside[i] = m[i] ? 0 : 1;
+  const din = dt(outside), rc = r / c, er = new Uint8Array(m.length); for (let i = 0; i < m.length; i++) er[i] = (m[i] && din[i] >= rc) ? 1 : 0;
+  const dd = dt(er), op = new Uint8Array(m.length); for (let i = 0; i < m.length; i++) op[i] = (m[i] && dd[i] <= rc) ? 1 : 0;
+  return { X0, Y0, c, nx, ny, op, has: (x, y) => { const ix = Math.floor((x - X0) / c), iy = Math.floor((y - Y0) / c); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const u = ix + a, v = iy + b; if (u >= 0 && v >= 0 && u < nx && v < ny && op[v * nx + u]) return true; } return false; },
+    hasStrict: (x, y) => { const ix = Math.floor((x - X0) / c), iy = Math.floor((y - Y0) / c); return ix >= 0 && iy >= 0 && ix < nx && iy < ny && !!op[iy * nx + ix]; } };
+}
+/* ── Permukaan TIN (segitiga Delaunay dari semua titik DXF), seperti SandGIS ──
+   Dipakai hanya untuk TAMPILAN peta situasi. Volume tetap dari perhitungan kolam. */
+function dxfTin(raw) {
+  if (!raw || !raw.flat || !raw.flat.length) return null;
+  if (raw._tin !== undefined) return raw._tin;
+  let res = null; const rawIn = raw; raw = dxfRawClean(raw);
+  try {
+    const src = [];
+    // titik tambahan di sepanjang garis (≤ ~1,5 m) supaya sisi segitiga mengikuti garis kontur → pita lereng rapi
+    const dense = (pts, cl) => { const n = pts.length; for (let i = 0; i < n; i++) { const a = pts[i]; src.push(a); const b = (i + 1 < n) ? pts[i + 1] : (cl ? pts[0] : null); if (!b) continue; const L = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.floor(L / 1.5); for (let k = 1; k <= m; k++) { const u = k / (m + 1); src.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + ((b[2] == null ? a[2] : b[2]) - a[2]) * u]); } } };
+    raw.flat.forEach(c => dense(c.pts, c.cl));
+    raw.slope.forEach(c => c.pts.forEach(q => src.push(q)));   // garis lereng & batas galian: titik aslinya saja (hindari segitiga jarum)
+    if (raw.day) { raw.day.pts.forEach(q => src.push(q)); (raw.day.extra || []).forEach(e => e.pts.forEach(q => src.push(q))); }
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    src.forEach(q => { if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; });
+    const diag = Math.hypot(x1 - x0, y1 - y0) || 1;
+    let cell = Math.max(0.1, diag / 1800), pts = [];
+    for (let it = 0; it < 6; it++) {   // buang titik kembar / terlalu rapat, batasi ≤ 5000 titik
+      const seen = new Map(); pts = [];
+      src.forEach(q => { const key = Math.round(q[0] / cell) + '_' + Math.round(q[1] / cell); if (!seen.has(key)) { seen.set(key, 1); pts.push(q); } });
+      if (pts.length <= 7000) break; cell *= 1.5;
+    }
+    if (pts.length < 3) return (rawIn._tin = null);
+    pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const n = pts.length, X = new Float64Array(n + 3), Y = new Float64Array(n + 3);
+    for (let i = 0; i < n; i++) { X[i] = pts[i][0] - x0; Y[i] = pts[i][1] - y0; }
+    const M = diag * 20;   // segitiga super
+    X[n] = -M; Y[n] = -M; X[n + 1] = M * 3; Y[n + 1] = -M; X[n + 2] = 0; Y[n + 2] = M * 3;
+    let T = [[n, n + 1, n + 2]];
+    const cc = t => {   // pusat & kuadrat jari-jari lingkaran luar
+      const ax = X[t[0]], ay = Y[t[0]], bx = X[t[1]], by = Y[t[1]], cx = X[t[2]], cy = Y[t[2]];
+      const d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by)) || 1e-12;
+      const ux = ((ax * ax + ay * ay) * (by - cy) + (bx * bx + by * by) * (cy - ay) + (cx * cx + cy * cy) * (ay - by)) / d;
+      const uy = ((ax * ax + ay * ay) * (cx - bx) + (bx * bx + by * by) * (ax - cx) + (cx * cx + cy * cy) * (bx - ax)) / d;
+      t.cx = ux; t.cy = uy; t.r2 = (ax - ux) * (ax - ux) + (ay - uy) * (ay - uy);
+    };
+    cc(T[0]);
+    for (let i = 0; i < n; i++) {
+      const px = X[i], py = Y[i], keep = [], edges = new Map();
+      for (let k = 0; k < T.length; k++) {
+        const t = T[k], dx = px - t.cx, dy = py - t.cy;
+        if (dx * dx + dy * dy <= t.r2 * (1 + 1e-12)) {
+          for (let e = 0; e < 3; e++) { const a = t[e], b = t[(e + 1) % 3], key = a < b ? a + '_' + b : b + '_' + a; edges.set(key, edges.has(key) ? null : [a, b]); }
+        } else keep.push(t);
+      }
+      edges.forEach(e => { if (e) { const t = [e[0], e[1], i]; cc(t); keep.push(t); } });
+      T = keep;
+    }
+    let tris = T.filter(t => t[0] < n && t[1] < n && t[2] < n);
+    // pangkas: di luar batas galian (jika ada poligon tertutup), kalau tidak, buang segitiga bersisi sangat panjang
+    let day = raw.day && raw.day.pts && raw.day.pts.length > 3 && raw.day.cl !== false && !(raw.day.extra && raw.day.extra.length) ? raw.day.pts : null;
+    // poligon batas hanya dipakai bila benar-benar melingkupi kontur datar (≥90% titik); kalau hanya melingkupi sebagian
+    // (mis. batas galian milik satu kolam dari dua kolam) justru membuang kolam lain → abaikan.
+    if (day) {
+      let tot = 0, inn = 0;
+      for (const c of raw.flat) for (let k = 0; k < c.pts.length; k += 3) { const q = c.pts[k]; tot++;
+        let ins = false; for (let i = 0, j = day.length - 1; i < day.length; j = i++) { const a = day[i], b = day[j]; if (((a[1] > q[1]) !== (b[1] > q[1])) && (q[0] < (b[0] - a[0]) * (q[1] - a[1]) / (b[1] - a[1]) + a[0])) ins = !ins; }
+        if (ins) inn++; }
+      if (tot && inn < 0.9 * tot) day = null;
+    }
+    const inPoly = (x, y) => { let ins = false; for (let i = 0, j = day.length - 1; i < day.length; j = i++) { const a = day[i], b = day[j]; if (((a[1] > y) !== (b[1] > y)) && (x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0])) ins = !ins; } return ins; };
+    tris = tris.filter(t => {
+      const a = pts[t[0]], b = pts[t[1]], c = pts[t[2]];
+      if (day) return inPoly((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3);
+      return Math.max(Math.hypot(a[0] - b[0], a[1] - b[1]), Math.hypot(b[0] - c[0], b[1] - c[1]), Math.hypot(a[0] - c[0], a[1] - c[1])) < 0.2 * diag;
+    });
+    res = { pts, tris: tris.map(t => [t[0], t[1], t[2]]), clipped: !!day };
+  } catch (e) { res = null; }
+  return (rawIn._tin = res);
+}
+/* segitiga TIN milik sebuah kolam. Tiap segitiga diberikan ke kolam TERDEKAT (di dalam cincin puncak = jarak 0;
+   jarak dihitung ke sisi kontur asli, bukan garis penutup buatan) → garis pemisah antar-kolam otomatis miring
+   mengikuti bentuk, tidak harus tegak/mendatar. Hanya segitiga dalam / dekat cincin kolam ini yang dipakai. */
+function dxfTinNear(T, d) {
+  if (d._tinSub) return d._tinSub;
+  const peers = (d.tinPeers && d.tinPeers.length) ? d.tinPeers : [{ all: d.polys[d.nE - 1] || [], top: d.polys[d.nE - 1] || [] }], me = d.tinSelf >= 0 ? d.tinSelf : 0;
+  const prep = peers.map(pr => {
+    const R = (pr.all || []).filter(g => g && g.length >= 3); let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    R.forEach(pts => pts.forEach(q => { if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; }));
+    const diag = Math.hypot(x1 - x0, y1 - y0) || 1, segs = [];
+    R.forEach(pts => { const n = pts.length, Ls = pts.map((a, i) => { const b = pts[(i + 1) % n]; return Math.hypot(a[0] - b[0], a[1] - b[1]); });
+      const med = Ls.slice().sort((a, b) => a - b)[n >> 1] || 1, thr = n >= 12 ? Math.max(0.2 * diag, 8 * med) : Infinity;
+      for (let i = 0; i < n; i++) if (Ls[i] <= thr) segs.push([pts[i], pts[(i + 1) % n]]); });   // sisi penutup buatan dibuang
+    return { R, segs, x0, x1, y0, y1, diag, top: pr.top, topAll: pr.topAll || pr.top };
+  });
+  const dseg = (px, py, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy; let t = l2 ? ((px - a[0]) * dx + (py - a[1]) * dy) / l2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t; const ex = a[0] + t * dx - px, ey = a[1] + t * dy - py; return ex * ex + ey * ey; };
+  const inRings = (R, x, y) => { for (let a = 0; a < R.length; a++) { const pts = R[a], n = pts.length; let ins = false; for (let i = 0, j = n - 1; i < n; j = i++) { const pi = pts[i], pj = pts[j]; if (((pi[1] > y) !== (pj[1] > y)) && (x < (pj[0] - pi[0]) * (y - pi[1]) / (pj[1] - pi[1]) + pi[0])) ins = !ins; } if (ins) return true; } return false; };   // gabungan (union) cincin, bukan paritas ganjil-genap
+  const edgeD = (P_, x, y) => { let m = Infinity; for (let i = 0; i < P_.segs.length; i++) { const q = dseg(x, y, P_.segs[i][0], P_.segs[i][1]); if (q < m) m = q; } return Math.sqrt(m); };
+  const mine = prep[me], sub = [];
+  d._tinAllowed = null;
+  // wilayah kolam = semua segitiga permukaan yang paling dekat ke kolam ini (tanpa topeng / filter tambahan)
+  // → gambar per kolam persis potongan dari peta situasi; batas antar-kolam = garis tengah (miring, mengikuti bentuk)
+  T.tris.forEach(t => {
+    const a = T.pts[t[0]], b = T.pts[t[1]], c = T.pts[t[2]], x = (a[0] + b[0] + c[0]) / 3, y = (a[1] + b[1] + c[1]) / 3;
+    if (prep.length === 1) { if (x >= mine.x0 - 0.5 * mine.diag && x <= mine.x1 + 0.5 * mine.diag && y >= mine.y0 - 0.5 * mine.diag && y <= mine.y1 + 0.5 * mine.diag) sub.push(t); return; }
+    const ins = prep.map(P_ => inRings(P_.R, x, y)), inN = ins.filter(Boolean).length;
+    let best = -1, bs = Infinity;
+    prep.forEach((P_, k) => { const sc = (inN === 1 ? (ins[k] ? 0 : 1e9) : 0) + edgeD(P_, x, y); if (sc < bs) { bs = sc; best = k; } });
+    if (best !== me) return;
+    if (!ins[me]) {   // di luar cincin: buang segitiga 'jarum' di tepi batas galian
+      const l1 = Math.hypot(a[0] - b[0], a[1] - b[1]), l2 = Math.hypot(b[0] - c[0], b[1] - c[1]), l3 = Math.hypot(a[0] - c[0], a[1] - c[1]), lm = Math.max(l1, l2, l3) || 1;
+      const ar = 0.5 * Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]));
+      if (lm > 8 && ar / (lm * lm) < 0.05) return;
+      if (lm > 0.1 * mine.diag || edgeD(mine, x, y) > 0.04 * mine.diag) return;   // jauh dari kolam / terlalu besar → bukan bagian kolam ini
+    }
+    sub.push(t);
+  });
+  return (d._tinSub = sub);
+}
+/* gambar permukaan TIN sebagai segitiga berarsir (pencahayaan + warna menurut elevasi) */
+function dxfTinSVG(d, v, P, fast, tris0) {
+  const T = dxfTin(d.raw || d.tinRaw); if (!T) return null;
+  const TR = tris0 || T.tris, zr = (d.zmax - d.zmin) || 1, ze = v.zex, f = n => n.toFixed(1);
+  const L = [-0.45, 0.55, 0.70], ll = Math.hypot(L[0], L[1], L[2]); L[0] /= ll; L[1] /= ll; L[2] /= ll;
+  // normal per titik (rata-rata berbobot luas) → pencahayaan halus, tanpa guratan dari segitiga memanjang
+  const np = T.pts.length, NX = new Float64Array(np), NY = new Float64Array(np), NZ = new Float64Array(np);
+  TR.forEach(t => {
+    const a = T.pts[t[0]], b = T.pts[t[1]], c = T.pts[t[2]];
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = (b[2] - a[2]) * ze, wx = c[0] - a[0], wy = c[1] - a[1], wz = (c[2] - a[2]) * ze;
+    let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+    for (let k = 0; k < 3; k++) { NX[t[k]] += nx; NY[t[k]] += ny; NZ[t[k]] += nz; }
+  });
+  const lamV = i => { const l = Math.hypot(NX[i], NY[i], NZ[i]) || 1; return Math.max(0, (NX[i] * L[0] + NY[i] * L[1] + NZ[i] * L[2]) / l); };
+  const out = [];
+  TR.forEach(t => {
+    const a = T.pts[t[0]], b = T.pts[t[1]], c = T.pts[t[2]];
+    const lam = (lamV(t[0]) + lamV(t[1]) + lamV(t[2])) / 3, sh = 0.72 + 0.40 * lam;
+    const zm = (a[2] + b[2] + c[2]) / 3, tt = Math.max(0, Math.min(1, (zm - d.zmin) / zr));
+    const r = (24 + 105 * tt) * sh, g = (150 + 75 * tt) * sh, bl = (112 + 48 * tt) * sh;
+    const pa = P(a[0], a[1], a[2]), pb = P(b[0], b[1], b[2]), pc = P(c[0], c[1], c[2]);
+    const col = 'rgb(' + Math.round(Math.min(255, r)) + ',' + Math.round(Math.min(255, g)) + ',' + Math.round(Math.min(255, bl)) + ')';
+    out.push([(pa[2] + pb[2] + pc[2]) / 3, `<path d="M${f(pa[0])},${f(pa[1])}L${f(pb[0])},${f(pb[1])}L${f(pc[0])},${f(pc[1])}Z" fill="${col}" stroke="${col}" stroke-width="0.6" stroke-linejoin="round"/>`]);
+  });
+  out.sort((m, n) => m[0] - n[0]);
+  return out.map(o => o[1]).join('');
+}
+
+function dxfRingChordy(pts) {
+  const n = pts.length; if (!pts || n < 12) return false;
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  pts.forEach(q => { if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; });
+  const diag = Math.hypot(x1 - x0, y1 - y0), L = pts.map((a, i) => { const b = pts[(i + 1) % n]; return Math.hypot(a[0] - b[0], a[1] - b[1]); });
+  const med = L.slice().sort((a, b) => a - b)[n >> 1], thr = Math.max(0.2 * diag, 8 * med);
+  return L.some(l => l > thr);
+}
 /* cincin tertutup penuh untuk isian (tanpa pemotongan chord): dasar & teras selalu terisi lengkap */
 function dxfRingFill(pts, fast, proj) {
   const n = pts.length, stp = Math.max(1, Math.ceil(n / (fast ? 400 : 4000))); let d = '';
@@ -35441,7 +35966,7 @@ function dxfSceneSVG(v, fast) {
   // dasar kolam (bidang datar: bayangan tetap)
   let floor = '';
   const fc = dxfRgb(dxfRamp(0), 0.72 + 0.38 * 0.7071 + 0.08);
-  (d.polys[0] || []).forEach(pts => { floor += `<path d="${dxfRingFill(pts, fast, q => P(q[0], q[1], d.en[0]))}" fill="${fc}" stroke="none"/>`; });
+  (d.polys[0] || []).forEach(pts => { floor += `<path d="${dxfRingFill(pts, fast, q => P(q[0], q[1], d.en[0]))}" fill="${fc}"${dxfRingChordy(pts) ? ' fill-opacity="0.3"' : ''} stroke="none"/>`; });
   // bidang tanah di elevasi puncak (sekat & tanggul tampak sebagai tanah, bukan latar kosong)
   let ground = '';
   { let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
@@ -35453,7 +35978,7 @@ function dxfSceneSVG(v, fast) {
   let terr = '';
   for (let i = nE - 1; i >= 1; i--) {
     const c = dxfRgb(dxfRamp(tz(i)), 0.72 + 0.38 * 0.7071 + 0.08);
-    (d.polys[i] || []).forEach(pts => { terr += `<path d="${dxfRingFill(pts, fast, q => P(q[0], q[1], d.en[i]))}" fill="${c}" stroke="none"/>`; });
+    (d.polys[i] || []).forEach(pts => { terr += `<path d="${dxfRingFill(pts, fast, q => P(q[0], q[1], d.en[i]))}" fill="${c}"${dxfRingChordy(pts) ? ' fill-opacity="0.3"' : ''} stroke="none"/>`; });
   }
 
   // talud: diurutkan jauh → dekat
@@ -35462,6 +35987,10 @@ function dxfSceneSVG(v, fast) {
   quads.sort((m, n) => m[0] - n[0]);
   const wallStr = quads.map(q => q[1]).join('');
 
+  let tinP = null;
+  if (d.tinRaw && !v.noTin) { try { const T = dxfTin(d.tinRaw), sub = T && dxfTinNear(T, d); if (sub && sub.length > 20) tinP = dxfTinSVG(d, v, P, fast, sub); } catch (e) { tinP = null; } }
+  const alw = (tinP != null && d._tinAllowed) ? d._tinAllowed : null;
+
   // garis kontur DXF + label elevasi
   let lines = '', labels = '';
   const placed = [], rightMost = new Array(nE).fill(null);
@@ -35469,7 +35998,15 @@ function dxfSceneSVG(v, fast) {
     const z = d.en[ei], top = ei === nE - 1, bot = ei === 0;
     const stc = top ? 'var(--text)' : dxfRgb(dxfRamp(tz(ei)), 0.55), swd = top ? 1.6 : bot ? 1.2 : 0.9;
     L.forEach(pts => {
-      const dstr = dxfRingD(pts, fast, q => P(q[0], q[1], z), s => { if (!rightMost[ei] || s[0] > rightMost[ei][0]) rightMost[ei] = s; }, dg);
+      const trk = s => { if (!rightMost[ei] || s[0] > rightMost[ei][0]) rightMost[ei] = s; };
+      let dstr;
+      const keep = alw ? pts.map(q => alw(q[0], q[1])) : null;
+      if (keep && keep.some(k => !k)) {   // sembunyikan bagian cincin yang berada di lidah / saluran (di luar badan kolam)
+        const n = pts.length, frs = []; let cur = [];
+        let st = keep.findIndex(k => !k); for (let t = 1; t <= n; t++) { const i = (st + t) % n; if (keep[i]) cur.push(pts[i]); else { if (cur.length > 1) frs.push(cur); cur = []; } }
+        if (cur.length > 1) frs.push(cur);
+        dstr = frs.map(fr => dxfRingD(fr.concat(n >= 12 ? [] : []), fast, q => P(q[0], q[1], z), trk, dg).replace(/Z$/, '')).join('');
+      } else dstr = dxfRingD(pts, fast, q => P(q[0], q[1], z), trk, dg);
       lines += `<path d="${dstr}" fill="none" stroke="${stc}" stroke-width="${swd}" stroke-linejoin="round"${top ? ' stroke-opacity="0.85"' : ''}/>`;
     });
   });
@@ -35505,7 +36042,7 @@ function dxfSceneSVG(v, fast) {
 
   return `<defs><clipPath id="${cid}"><rect x="0" y="${TOP}" width="${W}" height="${plotH}"/></clipPath></defs>
     <text x="14" y="21" font-size="12" font-weight="600" fill="var(--text)" font-family="${DXF_FONT}">Preview Kontur DXF</text>
-    <g clip-path="url(#${cid})">${ground}${terr}${wallStr}${floor}${lines}${labels}</g>
+    <g clip-path="url(#${cid})">${tinP != null ? tinP : ground + terr + wallStr + floor}${lines}${labels}</g>
     ${scaleBar}${north}${legend}
     <text x="${W / 2}" y="${H - 8}" font-size="10" fill="var(--muted)" font-family="${DXF_FONT}" text-anchor="middle">${info}</text>`;
 }
@@ -35543,8 +36080,10 @@ function dxfCmd(id, cmd, val) {
   else if (cmd === 'side') { v.az = 0; v.ph = 90; }
   else if (cmd === 'mode') { v.mode = val; }
   else if (cmd === 'zex') { v.zex = Math.max(1, +val || 1); }
+  else if (cmd === 'aux') { v.showAux = !v.showAux; }
   if (tb) {
     tb.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.getAttribute('data-mode') === v.mode));
+    tb.querySelectorAll('[data-aux]').forEach(b => b.classList.toggle('on', !!v.showAux));
     const zl = tb.querySelector('[data-zlab]'); if (zl) zl.textContent = '×' + (+v.zex).toFixed(1).replace(/\.0$/, '');
     const zs = tb.querySelector('input[type=range]'); if (zs && +zs.value !== v.zex) zs.value = v.zex;
   }
@@ -35565,6 +36104,7 @@ function dxfToolbarHTML(v, big) {
     <span title="Pembesaran skala vertikal (kolam yang dangkal tampak lebih jelas)">Z <span data-zlab>×${(+v.zex).toFixed(1).replace(/\.0$/, '')}</span></span>
     <input type="range" min="1" max="15" step="0.5" value="${v.zex}" oninput="dxfCmd('${id}','zex',this.value)" style="width:${big ? 110 : 70}px;vertical-align:middle">
     ${v.ctx ? `<span class="dxf3d-sep"></span><button type="button" class="dxf3d-btn${v.anim && v.anim.on ? ' on' : ''}" data-abtn0 title="Simulasi aliran dan pengendapan" onclick="dxfAnimToggle('${id}')">${dxfaIc('drop', 14)}<span>Animasi</span></button>` : ''}
+    ${(v.d && v.d.raw) ? `<span class="dxf3d-sep"></span><button type="button" class="dxf3d-btn${v.showAux ? ' on' : ''}" data-aux title="Tampilkan garis kaki lereng &amp; batas galian dari DXF" onclick="dxfCmd('${id}','aux')"><span>Garis lereng</span></button>` : ''}
     ${big ? '' : `<span class="dxf3d-sep"></span><button type="button" class="dxf3d-btn" title="Perbesar (layar penuh)" onclick="dxfOpenPreview('${id}')">${dxfaIc('expand', 14)}</button>`}
   </div>`;
 }
@@ -35599,11 +36139,20 @@ function pcFitBig(v) {
   if (v.anim) v.anim.dirty = true;
 }
 
-function dxfPreviewSVG(contours, elevs, areas, ctx) {
+function dxfPreviewSVG(contours, elevs, areas, ctx, r, all) {
   if (!elevs || elevs.length === 0) return '';
   dxfEnsureCSS();
   const d = dxfBuildData(contours, elevs);
   if (!d) return '';
+  try {   // geometri mentah file ini → permukaan TIN menerus (bila tersedia)
+    const sid = r && r.srcId; let raw = sid && window._dxfRaw ? window._dxfRaw[sid] : null;
+    if (!raw && r && r.rawGeo) { raw = dxfRawUnpack(r.rawGeo); if (raw && sid) (window._dxfRaw = window._dxfRaw || {})[sid] = raw; }
+    if (raw && raw.flat && raw.flat.length) {
+      d.tinRaw = raw;
+      const peers = (all || [r]).filter(x => x && x.contours && x.srcId === r.srcId && (x.meta || (typeof dxfEnrich === 'function' && dxfEnrich(x).meta)));
+      d.tinPeers = peers.map(x => ({ all: [].concat.apply([], (x.elevs || []).map(z => x.contours[z] || [])), top: x.contours[Math.max.apply(null, x.elevs)] || [], topAll: [].concat.apply([], (x.elevs || []).filter(z => Math.abs(z - Math.max.apply(null, x.elevs)) < 0.05).map(z => x.contours[z] || [])) })); d.tinSelf = Math.max(0, peers.indexOf(r));
+    }
+  } catch (e) {}
   return dxfViewerHTML(dxfNewView(d, ctx ? { ctx } : null), false);
 }
 function dxfEnsureCSS() {
@@ -35789,9 +36338,9 @@ function dxfSiteScene(v, fast) {
     const base = pd.rgb, colF = t => [base[0] * (0.8 + 0.28 * t), base[1] * (0.8 + 0.28 * t), base[2] * (0.8 + 0.28 * t)];
     const fr = (pts, z) => dxfRingFill(pts, fast, q => P(q[0], q[1], z)), zr0 = (dd.zmax - dd.zmin) || 1;
     for (let i = nE - 1; i >= 1; i--) {
-      (dd.polys[i] || []).forEach(pts => { floors += `<path d="${fr(pts, dd.en[i])}" fill="${dxfRgb(colF((dd.en[i] - dd.zmin) / zr0), 1.0)}"${goto}/>`; });
+      (dd.polys[i] || []).forEach(pts => { floors += `<path d="${fr(pts, dd.en[i])}" fill="${dxfRgb(colF((dd.en[i] - dd.zmin) / zr0), 1.0)}"${dxfRingChordy(pts) ? ' fill-opacity="0.3"' : ''}${goto}/>`; });
     }
-    (dd.polys[0] || []).forEach(pts => { const fb = colF(0); floors2 += `<path d="${fr(pts, dd.en[0])}" fill="${dxfRgb([fb[0] * 0.55 + 40, fb[1] * 0.55 + 62, fb[2] * 0.55 + 86], 0.95)}"${goto}/>`; });
+    (dd.polys[0] || []).forEach(pts => { const fb = colF(0); floors2 += `<path d="${fr(pts, dd.en[0])}" fill="${dxfRgb([fb[0] * 0.55 + 40, fb[1] * 0.55 + 62, fb[2] * 0.55 + 86], 0.95)}"${dxfRingChordy(pts) ? ' fill-opacity="0.3"' : ''}${goto}/>`; });
     dxfFaces(dd, v, P, quads, fast, colF, goto, [dd.zmin, dd.zmax]);
     if (!d.raw) {
       (dd.polys[nE - 1] || []).forEach(pts => { lines += `<path d="${ring(pts, dd.en[nE - 1], dg)}" fill="none" stroke="${dxfRgb(base, 0.5)}" stroke-width="1.5" stroke-linejoin="round"/>`; });
@@ -35800,18 +36349,26 @@ function dxfSiteScene(v, fast) {
     marks += mark(pd, P(pd.cx, pd.cy, pd.zt), !d.raw);
   });
   if (d.raw) {
-    const R = d.raw, zr = (d.zmax - d.zmin) || 1;
+    const R = dxfRawClean(d.raw), zr = (d.zmax - d.zmin) || 1;
     const path = (pts, cl) => { let t = ''; const stp = fast ? Math.max(1, Math.ceil(pts.length / 500)) : 1; for (let j = 0; j < pts.length; j += stp) { const q = P(pts[j][0], pts[j][1], pts[j][2]); t += (j ? 'L' : 'M') + f(q[0]) + ',' + f(q[1]); } return t + (cl ? 'Z' : ''); };
-    if (R.day) lines += `<path d="${path(R.day.pts, R.day.cl !== false)}" fill="none" stroke="#b7791f" stroke-width="1.1" stroke-dasharray="6 3" opacity="0.9"/>`;
-    if (R.day && R.day.extra) R.day.extra.forEach(e => { lines += `<path d="${path(e.pts, false)}" fill="none" stroke="#b7791f" stroke-width="1.1" stroke-dasharray="6 3" opacity="0.9"/>`; });
+    if (R.day && v.showAux) lines += `<path d="${path(R.day.pts, R.day.cl !== false)}" fill="none" stroke="#b7791f" stroke-width="1.1" stroke-dasharray="6 3" opacity="0.9"/>`;
+    if (R.day && R.day.extra && v.showAux) R.day.extra.forEach(e => { lines += `<path d="${path(e.pts, false)}" fill="none" stroke="#b7791f" stroke-width="1.1" stroke-dasharray="6 3" opacity="0.9"/>`; });
     R.flat.slice().sort((m, n) => m.z - n.z).forEach(c => {
       const tt = (c.z - d.zmin) / zr;
-      lines += `<path d="${path(c.pts, c.cl)}" fill="none" stroke="${dxfRgb(dxfRamp(tt), 0.55)}" stroke-width="${fast ? 0.7 : 0.9}" stroke-linejoin="round"/>`;
+      lines += `<path d="${path(c.pts, c.cl)}" fill="none" stroke="${(!v.noTin && dxfTin(d.raw)) ? '#f2e35c' : dxfRgb(dxfRamp(tt), 0.55)}" stroke-width="${fast ? 0.7 : 0.9}" stroke-linejoin="round"${(!v.noTin && dxfTin(d.raw)) ? ' opacity="0.8"' : ''}/>`;
     });
-    R.slope.forEach(c => { lines += `<path d="${path(c.pts, false)}" fill="none" stroke="#9b4d5c" stroke-width="0.8" opacity="0.75"/>`; });
+    if (v.showAux) R.slope.forEach(c => { lines += `<path d="${path(c.pts, false)}" fill="none" stroke="#9b4d5c" stroke-width="0.8" opacity="0.75"/>`; });
   }
   quads.sort((m, n) => m[0] - n[0]);
-
+  // permukaan menerus (TIN) seperti SandGIS; bila gagal dibangun → jatuh ke gambar per-kolam
+  let tinS = null, tinEdge = '';
+  if (d.raw && !v.noTin) {
+    tinS = dxfTinSVG(d, v, P, fast);
+    if (tinS != null && d.raw.day && d.raw.day.pts && d.raw.day.cl !== false && !(d.raw.day.extra && d.raw.day.extra.length)) {
+      let t = ''; d.raw.day.pts.forEach((q, j) => { const w = P(q[0], q[1], q[2]); t += (j ? 'L' : 'M') + f(w[0]) + ',' + f(w[1]); });
+      tinEdge = `<path d="${t}Z" fill="none" stroke="#7b3b55" stroke-width="1" stroke-linejoin="round" opacity="0.8"/>`;
+    }
+  }
   // skala batang, panah utara, info
   const nice = [0.5, 1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000];
   let barM = nice[0]; nice.forEach(n => { if (n * k <= 130) barM = n; });
@@ -35822,7 +36379,7 @@ function dxfSiteScene(v, fast) {
   const info = `Koordinat UTM [m]  |  azimut ${Math.round(((v.az % 360) + 360) % 360)}°  |  elevasi pandang ${Math.round(v.ph)}°  |  skala vertikal ×${(+v.zex).toFixed(1).replace(/\.0$/, '').replace('.', ',')}`;
 
   return `<defs><clipPath id="${cid}"><rect x="${PL}" y="${PT}" width="${plotW}" height="${plotH}"/></clipPath></defs>
-    <g clip-path="url(#${cid})">${grid}${floors}${quads.map(q => q[1]).join('')}${floors2}${lines}${marks}</g>
+    <g clip-path="url(#${cid})">${grid}${tinS != null ? tinS : floors + quads.map(q => q[1]).join('') + floors2}${tinS != null ? tinEdge : ''}${lines}${marks}</g>
     ${glab}${scale}${north}
     <text x="${PL + 4}" y="${PT + 10}" font-size="9.5" fill="var(--muted)" font-family="${DXF_FONT}">${info}</text>`;
 }
@@ -38083,7 +38640,7 @@ function rpDxfRenderResult(uid) {
   const grandTotal = list.reduce((s,r)=>s+(r.totalVol||0), 0);
 
   const cardsHtml = list.map((r, idx) => {
-    const svgStr = r.contours ? dxfPreviewSVG(r.contours, r.elevs, r.areas, { kind: 'rp', uid, idx }) : '';
+    const svgStr = r.contours ? dxfPreviewSVG(r.contours, r.elevs, r.areas, { kind: 'rp', uid, idx }, r, list) : '';
     const tableStr = dxfIntervalTableHTML(r.intervals, r.totalVol, `${uid}-${idx}`);
     const ivs = r.intervals;
     const htTotal = ivs.length ? (ivs[ivs.length-1].z2 - ivs[0].z1).toFixed(1) : '—';
@@ -38339,7 +38896,7 @@ function spDxfRenderResult(uid) {
   const grandTotal = list.reduce((s,r)=>s+(r.totalVol||0), 0);
 
   const cardsHtml = list.map((r, idx) => {
-    const svgStr = r.contours ? dxfPreviewSVG(r.contours, r.elevs, r.areas, { kind: 'sp', uid, idx }) : '';
+    const svgStr = r.contours ? dxfPreviewSVG(r.contours, r.elevs, r.areas, { kind: 'sp', uid, idx }, r, list) : '';
     const tableStr = dxfIntervalTableHTML(r.intervals, r.totalVol, `sp${uid}-${idx}`);
     const ivs = r.intervals;
     const htTotal = ivs.length ? (ivs[ivs.length-1].z2 - ivs[0].z1).toFixed(1) : '—';
@@ -39033,7 +39590,8 @@ if(typeof _origRestoreSpDxf === 'function') {
 
   /* ── PISAH / GABUNG kolam (manual, satu ketuk) ── */
   var SPL=null;   // {kind,uid,idx,ax,pos,min,max,sug}
-  function splitRange(r,ax){var k=ax==='x'?0:1,a=1e18,b=-1e18; r.elevs.forEach(function(z){(r.contours[z]||[]).forEach(function(p){p.forEach(function(q){if(q[k]<a)a=q[k]; if(q[k]>b)b=q[k];});});}); return [a,b];}
+  function splitRange(r,ax){if(ax==='o'){var nv=splitNrm(),a0=1e18,b0=-1e18; r.elevs.forEach(function(z){(r.contours[z]||[]).forEach(function(p){p.forEach(function(q){var v=nv[0]*q[0]+nv[1]*q[1]; if(v<a0)a0=v; if(v>b0)b0=v;});});}); return [a0,b0];}
+    var k=ax==='x'?0:1,a=1e18,b=-1e18; r.elevs.forEach(function(z){(r.contours[z]||[]).forEach(function(p){p.forEach(function(q){if(q[k]<a)a=q[k]; if(q[k]>b)b=q[k];});});}); return [a,b];}
   function splitBtn(kind,uid,i,r){
     var st='padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;border-radius:6px;';
     if(r.splitId&&r.splitOrig) return '<button onclick="dxfPondUnsplit(\''+kind+'\','+uid+','+i+')" title="Satukan kembali dengan pasangannya" style="'+st+'border:1px solid #d98a14;background:rgba(217,138,20,0.12);color:#d98a14"><i class=ki-undo></i>Gabung</button>';
@@ -39041,7 +39599,7 @@ if(typeof _origRestoreSpDxf === 'function') {
     return '<button onclick="dxfSplitOpen(\''+kind+'\','+uid+','+i+')" title="Pisah kolam ini menjadi 2" style="'+st+'border:1px solid #1F7A8C;background:'+(on?'#1F7A8C':'rgba(31,122,140,0.10)')+';color:'+(on?'#fff':'var(--blue2,#1F7A8C)')+'"><i class=ki-scissors></i>Pisah</button>';
   }
   var SP_A='#14a59a', SP_B='#e8890c';
-  function splitNames(){return SPL.ax==='x'?['kanan','kiri']:['atas','bawah'];}
+  function splitNames(){return SPL.ax==='o'?['sisi A','sisi B']:SPL.ax==='x'?['kanan','kiri']:['atas','bawah'];}
   function splitPartVol(r,pos,ax,north){
     var c={}; r.elevs.forEach(function(z){var rs=[]; (r.contours[z]||[]).forEach(function(p){var q=clipHalf(p,pos,north,ax); if(q.length>=3&&shoelaceArea(q)>1) rs.push(q);}); if(rs.length) c[z]=rs;});
     if(Object.keys(c).length<2) return null; var v=dxfComputeVolume(c); return v.totalVol>0?v.totalVol:null;
@@ -39058,7 +39616,7 @@ if(typeof _origRestoreSpDxf === 'function') {
     return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;max-width:'+W+'px;height:auto;border:1px solid var(--border);border-radius:8px;background:#f4f8fd;touch-action:none;cursor:crosshair;flex:0 0 auto" id="dxf-split-svg" onpointerdown="dxfSplitDrag(event)" onpointermove="if(event.buttons||event.pointerType===\'touch\')dxfSplitDrag(event)">'+
       '<defs><clipPath id="dxf-split-clip"><path d="'+d+'" clip-rule="evenodd"/></clipPath></defs>'+
       '<path d="'+d+'" fill="#ffffff" fill-rule="evenodd"/>'+
-      '<g clip-path="url(#dxf-split-clip)"><rect id="dxf-split-ra" x="0" y="0" width="0" height="0" fill="'+SP_A+'" fill-opacity="0.38"/><rect id="dxf-split-rb" x="0" y="0" width="0" height="0" fill="'+SP_B+'" fill-opacity="0.38"/></g>'+
+      '<g clip-path="url(#dxf-split-clip)"><rect id="dxf-split-ra" x="0" y="0" width="0" height="0" fill="'+SP_A+'" fill-opacity="0.38"/><rect id="dxf-split-rb" x="0" y="0" width="0" height="0" fill="'+SP_B+'" fill-opacity="0.38"/><polygon id="dxf-split-pa" points="" fill="'+SP_A+'" fill-opacity="0.38"/><polygon id="dxf-split-pb" points="" fill="'+SP_B+'" fill-opacity="0.38"/></g>'+
       '<path d="'+d+'" fill="none" stroke="#0A2E4D" stroke-width="1.8" fill-rule="evenodd"/>'+
       '<path d="'+db+'" fill="none" stroke="#0A2E4D" stroke-width="1" stroke-dasharray="4 3"/>'+cand+
       '<line id="dxf-split-line" x1="0" y1="0" x2="0" y2="0" stroke="#e03131" stroke-width="2.8" stroke-dasharray="7 4"/>'+
@@ -39067,7 +39625,20 @@ if(typeof _origRestoreSpDxf === 'function') {
   function splitDraw(){
     if(!SPL||!SPL.tx) return; var ln=document.getElementById('dxf-split-line'); if(!ln) return;
     var t1=document.getElementById('dxf-split-t1'), t2=document.getElementById('dxf-split-t2'), ra=document.getElementById('dxf-split-ra'), rb=document.getElementById('dxf-split-rb'), nm=splitNames(), W=SPL.W, H=SPL.H;
-    if(SPL.ax==='x'){var x=SPL.tx(SPL.pos); ln.setAttribute('x1',x);ln.setAttribute('x2',x);ln.setAttribute('y1',4);ln.setAttribute('y2',H-4);
+    var pa=document.getElementById('dxf-split-pa'), pb=document.getElementById('dxf-split-pb');
+    if(pa) pa.setAttribute('points',''); if(pb) pb.setAttribute('points','');
+    if(SPL.ax==='o'&&SPL.pv){
+      var an=SPL_ANG*Math.PI/180, dv=[Math.cos(an),Math.sin(an)], nv=splitNrm(), bb2=getList(SPL.kind,SPL.uid)[SPL.idx].meta.bb, LL=3*Math.max(bb2.maxX-bb2.minX,bb2.maxY-bb2.minY,1);
+      var pt=function(x,y){return SPL.tx(x).toFixed(1)+','+SPL.ty(y).toFixed(1);};
+      var A1=[SPL.pv[0]-dv[0]*LL,SPL.pv[1]-dv[1]*LL], A2=[SPL.pv[0]+dv[0]*LL,SPL.pv[1]+dv[1]*LL];
+      ln.setAttribute('x1',SPL.tx(A1[0]));ln.setAttribute('y1',SPL.ty(A1[1]));ln.setAttribute('x2',SPL.tx(A2[0]));ln.setAttribute('y2',SPL.ty(A2[1]));
+      ra.setAttribute('width',0);ra.setAttribute('height',0);rb.setAttribute('width',0);rb.setAttribute('height',0);
+      if(pa) pa.setAttribute('points',pt(A1[0],A1[1])+' '+pt(A2[0],A2[1])+' '+pt(A2[0]+nv[0]*LL,A2[1]+nv[1]*LL)+' '+pt(A1[0]+nv[0]*LL,A1[1]+nv[1]*LL));
+      if(pb) pb.setAttribute('points',pt(A1[0],A1[1])+' '+pt(A2[0],A2[1])+' '+pt(A2[0]-nv[0]*LL,A2[1]-nv[1]*LL)+' '+pt(A1[0]-nv[0]*LL,A1[1]-nv[1]*LL));
+      var cx2=SPL.tx(SPL.pv[0]), cy2=SPL.ty(SPL.pv[1]);
+      t1.setAttribute('x',Math.max(4,Math.min(W-60,cx2+nv[0]*60-20)));t1.setAttribute('y',Math.max(14,Math.min(H-6,cy2-nv[1]*60)));t1.textContent=nm[0];
+      t2.setAttribute('x',Math.max(4,Math.min(W-60,cx2-nv[0]*60-20)));t2.setAttribute('y',Math.max(14,Math.min(H-6,cy2+nv[1]*60)));t2.textContent=nm[1];}
+    else if(SPL.ax==='x'){var x=SPL.tx(SPL.pos); ln.setAttribute('x1',x);ln.setAttribute('x2',x);ln.setAttribute('y1',4);ln.setAttribute('y2',H-4);
       ra.setAttribute('x',x);ra.setAttribute('y',0);ra.setAttribute('width',Math.max(0,W-x));ra.setAttribute('height',H); rb.setAttribute('x',0);rb.setAttribute('y',0);rb.setAttribute('width',Math.max(0,x));rb.setAttribute('height',H);
       t1.setAttribute('x',Math.min(W-60,x+6));t1.setAttribute('y',16);t1.textContent=nm[0]; t2.setAttribute('x',Math.max(4,x-8-nm[1].length*7));t2.setAttribute('y',16);t2.textContent=nm[1];}
     else{var y=SPL.ty(SPL.pos); ln.setAttribute('y1',y);ln.setAttribute('y2',y);ln.setAttribute('x1',4);ln.setAttribute('x2',W-26);
@@ -39099,7 +39670,7 @@ if(typeof _origRestoreSpDxf === 'function') {
       '<div style="display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start;justify-content:center">'+
       '<div style="flex:0 1 300px;min-width:0;width:100%;max-width:300px">'+splitMini(r)+'<div style="font-size:11px;color:var(--muted);margin-top:5px">Ketuk / seret di gambar untuk menggeser garis merah.</div></div>'+
       '<div style="flex:1 1 300px;min-width:0;max-width:460px">'+
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><span style="font-size:11.5px;color:var(--muted)">Arah potong:</span>'+axb('y','━ Mendatar')+axb('x','┃ Tegak')+'</div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><span style="font-size:11.5px;color:var(--muted)">Arah potong:</span>'+axb('y','━ Mendatar')+axb('x','┃ Tegak')+axb('o','╱ Miring')+'</div>'+(SPL.ax==='o'?'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:11.5px"><span style="color:var(--muted)">Sudut garis:</span><input type="range" min="-90" max="90" step="1" value="'+(SPL.ang||0)+'" oninput="dxfSplitAngle(this.value)" style="flex:1;min-width:120px"><b id="dxf-split-angv" style="font-family:var(--mono);min-width:38px">'+(SPL.ang||0)+'°</b><button onclick="dxfSplitNeck()" title="Cari garis potong di bagian kolam yang paling sempit" style="'+bt+'border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)"><i class=ki-bulb></i>Saran otomatis</button></div>':'')+
       '<div id="dxf-split-info" style="display:flex;gap:8px;flex-wrap:wrap"></div>'+
       '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">'+qb('dxfSplitEqual()','<i class=ki-scale></i>Bagi sama volume','Cari garis yang membagi volume menjadi dua bagian sama besar')+qb('dxfSplitMid()','<i class=ki-columns></i>Tepat di tengah','Garis di tengah-tengah kolam')+'</div>'+
       cands+
@@ -39113,9 +39684,12 @@ if(typeof _origRestoreSpDxf === 'function') {
       '</div></div></div>';
   }
   function splitSetAxis(ax){var r=getList(SPL.kind,SPL.uid)[SPL.idx], rg=splitRange(r,ax), pad=(rg[1]-rg[0])*0.02;
+    if(ax==='o'){ if(SPL.ang==null){var nk=splitNeck(r); if(nk){SPL.ang=nk.ang; SPL.pv=nk.pv;} else {SPL.ang=30; SPL.pv=[(r.meta.bb.minX+r.meta.bb.maxX)/2,(r.meta.bb.minY+r.meta.bb.maxY)/2];}}
+      SPL_ANG=SPL.ang; rg=splitRange(r,'o'); pad=(rg[1]-rg[0])*0.02; if(!SPL.pv) SPL.pv=[(r.meta.bb.minX+r.meta.bb.maxX)/2,(r.meta.bb.minY+r.meta.bb.maxY)/2]; }
     SPL.ax=ax; SPL.min=Math.round((rg[0]+pad)*10)/10; SPL.max=Math.round((rg[1]-pad)*10)/10;
     SPL.sug=(ax==='y')?dxfSuggestCut(r):null; SPL.cands=(ax==='y')?dxfCutCandidates(r).filter(function(y){return y>SPL.min&&y<SPL.max;}):[];
-    SPL.pos=(SPL.sug!=null&&SPL.sug>SPL.min&&SPL.sug<SPL.max)?SPL.sug:Math.round((rg[0]+rg[1])/2*10)/10;}
+    SPL.pos=(SPL.sug!=null&&SPL.sug>SPL.min&&SPL.sug<SPL.max)?SPL.sug:Math.round((rg[0]+rg[1])/2*10)/10;
+    if(ax==='o'){var nv0=splitNrm(); SPL.pos=Math.min(SPL.max,Math.max(SPL.min,Math.round((nv0[0]*SPL.pv[0]+nv0[1]*SPL.pv[1])*10)/10));}}
   window.dxfSplitOpen=function(kind,uid,idx){
     var list=getList(kind,uid); if(!list||!list[idx]) return;
     if(SPL&&SPL.kind===kind&&SPL.uid===uid&&SPL.idx===idx){SPL=null; rerender(kind,uid); return;}
@@ -39123,14 +39697,47 @@ if(typeof _origRestoreSpDxf === 'function') {
     setTimeout(function(){var e=document.getElementById('dxf-split-panel'); if(e&&e.scrollIntoView) e.scrollIntoView({behavior:'smooth',block:'nearest'});},80);
   };
   window.dxfSplitAxis=function(ax){ if(!SPL) return; splitSetAxis(ax); rerender(SPL.kind,SPL.uid); };
-  window.dxfSplitMove=function(v){ if(!SPL) return; v=parseFloat(v); if(isNaN(v)) return; SPL.pos=Math.min(SPL.max,Math.max(SPL.min,Math.round(v*10)/10)); splitDraw(); };
+  window.dxfSplitMove=function(v){ if(!SPL) return; v=parseFloat(v); if(isNaN(v)) return; var old=SPL.pos; SPL.pos=Math.min(SPL.max,Math.max(SPL.min,Math.round(v*10)/10));
+    if(SPL.ax==='o'&&SPL.pv){var nv=splitNrm(), dlt=SPL.pos-(nv[0]*SPL.pv[0]+nv[1]*SPL.pv[1]); SPL.pv=[SPL.pv[0]+nv[0]*dlt,SPL.pv[1]+nv[1]*dlt];}
+    splitDraw(); };
   window.dxfSplitDrag=function(ev){ if(!SPL) return; var svg=document.getElementById('dxf-split-svg'); if(!svg) return; ev.preventDefault();
     var bx=svg.getBoundingClientRect(), px=(ev.clientX-bx.left)/bx.width*SPL.W, py=(ev.clientY-bx.top)/bx.height*SPL.H;
     var r=getList(SPL.kind,SPL.uid)[SPL.idx], bb=r.meta.bb;
     var x0=SPL.tx(bb.minX), x1=SPL.tx(bb.maxX), y0=SPL.ty(bb.minY), y1=SPL.ty(bb.maxY);
-    var v=(SPL.ax==='x')?bb.minX+(px-x0)/(x1-x0)*(bb.maxX-bb.minX):bb.minY+(py-y0)/(y1-y0)*(bb.maxY-bb.minY);
+    var v;
+    if(SPL.ax==='o'){var gx=bb.minX+(px-x0)/(x1-x0)*(bb.maxX-bb.minX), gy=bb.minY+(py-y0)/(y1-y0)*(bb.maxY-bb.minY), nv=splitNrm();
+      SPL.pv=[gx,gy]; v=nv[0]*gx+nv[1]*gy; var oldp=SPL.pos; SPL.pos=Math.min(SPL.max,Math.max(SPL.min,Math.round(v*10)/10)); splitDraw(); return;}
+    v=(SPL.ax==='x')?bb.minX+(px-x0)/(x1-x0)*(bb.maxX-bb.minX):bb.minY+(py-y0)/(y1-y0)*(bb.maxY-bb.minY);
     if(SPL.ax==='y'&&SPL.cands) SPL.cands.forEach(function(c){ if(Math.abs(SPL.ty(c)-py)<7) v=c; });  /* tarik ke ujung sekat terdekat */
     dxfSplitMove(v); };
+  /* 'leher' tersempit kolam: garis potong (sudut & posisi bebas) dengan penampang terpendek di antara dua bagian yang
+     sama-sama berarti (≥20% luas puncak) → saran pembagian untuk kolam berkelok/miring */
+  function splitNeck(r){
+    var m=r.meta||dxfEnrich(r).meta, top=(m&&r.contours[m.zt])||[]; if(!top.length) return null;
+    var tot=0; top.forEach(function(p){tot+=Math.abs(shoelaceArea(p));}); if(!(tot>0)) return null;
+    var best=null, keep=SPL_ANG;
+    for(var ang=-85;ang<=90;ang+=5){
+      var a=ang*Math.PI/180, nv=[-Math.sin(a),Math.cos(a)], dv=[Math.cos(a),Math.sin(a)], lo=1e18, hi=-1e18;
+      top.forEach(function(p){p.forEach(function(q){var v=nv[0]*q[0]+nv[1]*q[1]; if(v<lo)lo=v; if(v>hi)hi=v;});});
+      for(var k=0;k<=60;k++){
+        var pos=lo+(hi-lo)*(0.15+0.70*k/60), xs=[];
+        top.forEach(function(p){var n=p.length; for(var i=0;i<n;i++){var A=p[i],B=p[(i+1)%n],fa=nv[0]*A[0]+nv[1]*A[1]-pos,fb=nv[0]*B[0]+nv[1]*B[1]-pos;
+          if((fa<=0)!==(fb<=0)){var t=fa/(fa-fb); var qx=A[0]+t*(B[0]-A[0]), qy=A[1]+t*(B[1]-A[1]); xs.push([dv[0]*qx+dv[1]*qy,qx,qy]);}}});
+        if(xs.length<2) continue; xs.sort(function(u,w){return u[0]-w[0];});
+        var len=0,sx=0,sy=0,c=0; for(var j=0;j+1<xs.length;j+=2){len+=xs[j+1][0]-xs[j][0]; sx+=(xs[j][1]+xs[j+1][1])/2; sy+=(xs[j][2]+xs[j+1][2])/2; c++;}
+        if(!(len>0)||(best&&len>=best.len)) continue;
+        SPL_ANG=ang; var A1=0,B1=0; top.forEach(function(p){var u=clipHalf(p,pos,true,'o'),w=clipHalf(p,pos,false,'o'); if(u.length>=3)A1+=Math.abs(shoelaceArea(u)); if(w.length>=3)B1+=Math.abs(shoelaceArea(w));});
+        if(A1>=0.2*tot&&B1>=0.2*tot) best={len:len,ang:ang,pos:pos,pv:[sx/c,sy/c]};
+      }}
+    SPL_ANG=keep; return best;
+  }
+  window.dxfSplitAngle=function(v){ if(!SPL||SPL.ax!=='o') return; v=parseFloat(v); if(isNaN(v)) return; v=Math.max(-90,Math.min(90,Math.round(v)));
+    SPL.ang=v; SPL_ANG=v; var r=getList(SPL.kind,SPL.uid)[SPL.idx], rg=splitRange(r,'o'), pad=(rg[1]-rg[0])*0.02;
+    SPL.min=Math.round((rg[0]+pad)*10)/10; SPL.max=Math.round((rg[1]-pad)*10)/10; var nv=splitNrm();
+    SPL.pos=Math.min(SPL.max,Math.max(SPL.min,Math.round((nv[0]*SPL.pv[0]+nv[1]*SPL.pv[1])*10)/10));
+    var sl=document.getElementById('dxf-split-range'); if(sl){sl.min=SPL.min; sl.max=SPL.max;} var al=document.getElementById('dxf-split-angv'); if(al) al.textContent=v+'°'; splitDraw(); };
+  window.dxfSplitNeck=function(){ if(!SPL) return; var r=getList(SPL.kind,SPL.uid)[SPL.idx], nk=splitNeck(r); if(!nk){ if(typeof showToast==='function') showToast('Tidak ditemukan leher kolam yang jelas — geser garis manual','info'); return; }
+    SPL.ang=nk.ang; SPL.pv=nk.pv; SPL.ax='o'; rerender(SPL.kind,SPL.uid); window.dxfSplitAngle(nk.ang); };
   window.dxfSplitCand=function(i){ if(!SPL||!SPL.cands||SPL.cands[i]==null) return; dxfSplitMove(SPL.cands[i]); };
   window.dxfSplitMid=function(){ if(!SPL) return; dxfSplitMove((SPL.min+SPL.max)/2); };
   window.dxfSplitEqual=function(){ if(!SPL) return; dxfSplitMove(splitEqual()); };
@@ -39196,7 +39803,15 @@ if(typeof _origRestoreSpDxf === 'function') {
     r.name=String(val||'').trim()||('Kolam '+(idx+1)); r.fileName=r.name+(r.srcFile?' — '+r.srcFile:'');
     rerender(kind,uid);
   };
+  var SPL_ANG=0;   /* sudut garis potong miring (derajat dari sumbu E, berlawanan arah jarum jam) */
+  function splitNrm(){var a=SPL_ANG*Math.PI/180; return [-Math.sin(a),Math.cos(a)];}
   function clipHalf(pts,N,north,ax){
+    if(ax==='o'){var nv=splitNrm(), out2=[], n2=pts.length;
+      var ff=function(q){return nv[0]*q[0]+nv[1]*q[1]-N;};
+      for(var i2=0;i2<n2;i2++){var a2=pts[i2],b2=pts[(i2+1)%n2],fa=ff(a2),fb=ff(b2),ia2=north?fa>=0:fa<=0,ib2=north?fb>=0:fb<=0;
+        if(ia2) out2.push(a2);
+        if(ia2!==ib2){var t2=fa/(fa-fb); out2.push([a2[0]+t2*(b2[0]-a2[0]),a2[1]+t2*(b2[1]-a2[1])]);}}
+      return out2;}
     var k=(ax==='x')?0:1, o=1-k;
     var out=[],n=pts.length; function inside(p){return north?p[k]>=N:p[k]<=N;}
     for(var i=0;i<n;i++){var a=pts[i],b=pts[(i+1)%n],ia=inside(a),ib=inside(b);
@@ -39214,7 +39829,7 @@ if(typeof _origRestoreSpDxf === 'function') {
     return parts.map(function(c,k){
       var v=dxfComputeVolume(c); if(!v.intervals||!v.intervals.length) return null;
       v.contours=c; v.srcId=r.srcId; v.srcFile=r.srcFile; v.splitId=sid; v.splitOrig=r;
-      v.name=(names&&names[k])||(base+(ax==='x'?(k===0?' (kanan)':' (kiri)'):(k===0?' (atas)':' (bawah)'))); v.fileName=v.name+(r.srcFile?' — '+r.srcFile:''); dxfEnrich(v); return v;});
+      v.name=(names&&names[k])||(base+(ax==='o'?(k===0?' (sisi A)':' (sisi B)'):ax==='x'?(k===0?' (kanan)':' (kiri)'):(k===0?' (atas)':' (bawah)'))); v.fileName=v.name+(r.srcFile?' — '+r.srcFile:''); dxfEnrich(v); return v;});
   };
   /* cari garis potong otomatis: Northing tempat penampang kolam tiba-tiba menyempit
      (ujung sekat/baffle serpentine terbawah). Hanya untuk bentuk berliku. */
