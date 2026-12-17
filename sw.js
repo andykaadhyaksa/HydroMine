@@ -1,6 +1,6 @@
 /* Hydrosan service worker — app shell offline + cache library CDN */
 importScripts('share-handler.js');   /* penerima file dari menu "Bagikan" Android (Web Share Target) */
-const VER = 'hydrosan-v188';
+const VER = 'hydrosan-v190';
 const SHARE = 'hydrosan-shared-v1';  /* harus sama dengan HM_SHARE_CACHE di share-handler.js */
 const SHELL = ['./', './index.html', './manifest.json', './share-handler.js', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {

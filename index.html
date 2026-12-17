@@ -7639,10 +7639,10 @@ body.scen-on .page.active{padding-top:16px}
             <th style="color:var(--text);text-align:center">C</th>
             <th style="color:#2fb5e1;text-align:right">I (tc)<br>(mm/jam)</th>
             <th style="color:#2fb5e1;text-align:right">A<br>(ha)</th>
-            <th style="color:#2fb5e1;text-align:right">Debit Harian<br>(m³/hari)</th>
+            <th style="color:#2fb5e1;text-align:right">Debit Puncak (Qp)<br>(m³/detik)</th>
             <th style="color:#059669;text-align:right">Air Tanah<br>(m³/hari)</th>
             <th style="color:#f39c12;text-align:right">Evaporasi CA<br>(m³/hari)</th>
-            <th style="color:#2fb5e1;text-align:right">Debit Puncak (Qp)<br>(m³/detik)</th>
+            <th style="color:#2fb5e1;text-align:right">Debit Harian<br>(m³/hari)</th>
             <th style="color:#e67e22;text-align:right">Evaporasi Kolam<br>RP + SP (m³/hari)</th>
             <th style="color:#7c3aed;text-align:right" class="col-final">⚡ Total Debit Harian<br>(m³/hari)</th>
           </tr>
@@ -20497,7 +20497,7 @@ function hxBuildEvaCS(eva, roc, roD1) {
 
 function hxBuildRunoff(fq, idf, eva, roc, tcRef) {
   const IS = hxQ(idf.ref.sheet), ES = hxQ(HX_EVACS);
-  const widths = [5, 24, 22, 16, 9, 13, 12, 13, 12, 14, 13, 14, 13, 11, 13, 13];
+  const widths = [5, 24, 22, 16, 9, 13, 12, 13, 12, 14, 13, 14, 13, 11, 13, 13, 17];
   const sh = new HSheet('Runoff', widths, { orient: 'landscape' });
   const lastC = widths.length;
   const { akt, mode, sep, chG, ic, rows } = roc;
@@ -20532,8 +20532,8 @@ function hxBuildRunoff(fq, idf, eva, roc, tcRef) {
   // ── 2 per CA
   sh.sec(r, '2.  Perhitungan per daerah tangkapan (CA)', lastC); r++;
   const band = (c1, c2, t) => { for (let c = c1; c <= c2; c++) sh.c(r, c, c === c1 ? t : '', HX.th); if (c2 > c1) sh.m(r, c1, c2); };
-  band(1, 4, 'Identitas'); band(5, 9, 'Parameter hidrologi'); band(10, 14, 'Debit dan evaporasi (m³/hari)'); band(15, 15, 'Debit puncak'); band(16, 16, 'Alokasi'); sh.h(r, 28); r++;
-  ['No', 'Daerah tangkapan', 'Unit pengolahan', 'Grup', 'C', 'A (ha)', 'Tc (jam)', 'I (mm/jam)', isI ? 'I × t (mm)' : 'CH (mm/hari)', 'Q limpasan', 'Evaporasi CA + RP', 'Q neto CA', 'Air tanah', 'Q akhir CA', 'Qp (m³/detik)', 'Porsi Evaporasi SP']
+  band(1, 4, 'Identitas'); band(5, 9, 'Parameter hidrologi'); band(10, 14, 'Debit dan evaporasi (m³/hari)'); band(15, 15, 'Debit puncak'); band(16, 17, 'Alokasi dan debit akhir'); sh.h(r, 28); r++;
+  ['No', 'Daerah tangkapan', 'Unit pengolahan', 'Grup', 'C', 'A (ha)', 'Tc (jam)', 'I (mm/jam)', isI ? 'I × t (mm)' : 'CH (mm/hari)', 'Q limpasan', 'Evaporasi CA + RP', 'Q neto CA', 'Air tanah', 'Q akhir CA', 'Qp (m³/detik)', 'Porsi Evaporasi SP', 'Debit akhir CA (setelah evaporasi SP)']
     .forEach((t, i) => sh.c(r, 1 + i, t, i >= 1 && i <= 3 ? HX.thl : HX.th));
   sh.h(r, 32); r++;
   const d1 = r, d2 = r + nCA - 1;
@@ -20556,7 +20556,7 @@ function hxBuildRunoff(fq, idf, eva, roc, tcRef) {
   });
   const unitSp = {}; roc.sp.forEach(d => { unitSp[d.w.name] = { vol: d.on ? akt * d.aM2 : 0 }; });
   const unitA = {}; rowsV.forEach(x => { unitA[x.unit] = (unitA[x.unit] || 0) + x.a; });
-  rowsV.forEach(x => { x.por = (unitSp[x.unit] && unitSp[x.unit].vol > 0 && unitA[x.unit] > 0) ? unitSp[x.unit].vol * x.a / unitA[x.unit] : 0; });
+  rowsV.forEach(x => { x.por = (unitSp[x.unit] && unitSp[x.unit].vol > 0 && unitA[x.unit] > 0) ? unitSp[x.unit].vol * x.a / unitA[x.unit] : 0; x.fin = Math.max(0, x.A - x.por); });
   const dash = { bd: 'all', h: 'center', fc: HXC.gray };
   rowsV.forEach((x, i) => {
     sh.c(r, 1, i + 1, HX.tdc).c(r, 2, x.row.name || 'Area ' + x.row.id, HX.inpt).c(r, 3, x.unit, HX.td).c(r, 4, x.grp, HX.td);
@@ -20578,14 +20578,15 @@ function hxBuildRunoff(fq, idf, eva, roc, tcRef) {
     sh.f(r, 14, `${hxA(r, 12)}+${hxA(r, 13)}`, x.A, HX.key(NF.d2));
     if (isI || x.tcRow) sh.f(r, 15, `${hxA(r, 5)}*${hxA(r, 8)}*${hxA(r, 6)}/360`, isNaN(x.qp) ? 0 : x.qp, HX.tn(NF.d4)); else sh.c(r, 15, '—', dash);
     if (nU) sh.f(r, 16, `IFERROR(SUMIF(${spN},${hxA(r, 3)},${spE})*${hxA(r, 6)}/SUMIF(${rng(3)},${hxA(r, 3)},${rng(6)}),0)`, x.por, HX.tn(NF.d2)); else sh.c(r, 16, 0, HX.tn(NF.d2));
+    sh.f(r, 17, `MAX(0,${hxA(r, 14)}-${hxA(r, 16)})`, x.fin, HX.key(NF.d2));
     r++;
   });
   const sum = k => rowsV.reduce((q, x) => q + (isNaN(x[k]) ? 0 : x[k]), 0);
-  const T = { a: sum('a'), Q: sum('Q'), E: sum('E'), N: sum('N'), gw: sum('gw'), A: sum('A'), qp: sum('qp'), por: sum('por') };
+  const T = { a: sum('a'), Q: sum('Q'), E: sum('E'), N: sum('N'), gw: sum('gw'), A: sum('A'), qp: sum('qp'), por: sum('por'), fin: sum('fin') };
   const rT = r;
   sh.c(r, 1, 'TOTAL', HX.totl); for (let c = 2; c <= 5; c++) sh.c(r, c, '', HX.totl); sh.m(r, 1, 5);
   sh.f(r, 6, `SUM(${rng(6)})`, T.a, HX.tot(NF.d2)); for (let c = 7; c <= 9; c++) sh.c(r, c, '', HX.totl);
-  [[10, T.Q], [11, T.E], [12, T.N], [13, T.gw], [14, T.A], [16, T.por]].forEach(q => sh.f(r, q[0], `SUM(${rng(q[0])})`, q[1], HX.tot(NF.d2)));
+  [[10, T.Q], [11, T.E], [12, T.N], [13, T.gw], [14, T.A], [16, T.por], [17, T.fin]].forEach(q => sh.f(r, q[0], `SUM(${rng(q[0])})`, q[1], HX.tot(NF.d2)));
   const hasQp = isI || rowsV.some(x => x.tcRow);
   if (hasQp) sh.f(r, 15, `SUM(${rng(15)})`, T.qp, HX.tot(NF.d4)); else sh.c(r, 15, '', HX.totl);
   r += 2;
@@ -26241,7 +26242,7 @@ function spUnitRekapRender() {
       dimBodyRows += `<tr style="background:rgba(155,89,182,0.1)">
         <td style="${tdS()};padding-left:24px;font-size:12px;font-weight:600;color:#9b59b6">
           <span style="font-size:10px;background:rgba(155,89,182,0.25);color:#9b59b6;border-radius:3px;padding:1px 6px;margin-right:6px">DXF</span>
-          ${esc2(fname)}
+          ${esc2(dxfRekapLabel(r, di))}
           <span style="font-size:10.5px;font-weight:400;color:var(--muted);margin-left:8px">${ivs.length} interval</span>
         </td>
         <td style="${tdS('right')};font-family:var(--mono);font-size:12px;font-weight:700">${pDxf>0?fmt2(pDxf):'—'}</td>
@@ -26251,7 +26252,7 @@ function spUnitRekapRender() {
         <td style="${tdS('right')};font-family:var(--mono);font-size:12px">${aTopDxf>0?fmt2(aTopDxf):'—'}</td>
         <td style="${tdS('right')};font-family:var(--mono);font-size:12px;font-weight:700;color:#9b59b6">${totalDxf>0?fmt2(totalDxf):'—'}</td>
         <td style="${tdS()};font-size:10px;color:var(--muted)">${pSrc}</td>
-      </tr>`;
+      </tr>` + dxfRekapNetRow(u, r, '#9b59b6', fmt2, tdS);
 
       if (!ivs.length) {
         dimBodyRows += `<tr><td colspan="8" style="${tdS()};color:var(--muted);padding-left:44px;font-size:11px;font-style:italic">Tidak ada data interval</td></tr>`;
@@ -26726,10 +26727,10 @@ function buildRekap() {
           <td style="padding:9px 12px;font-weight:600;font-size:12.5px">${r.name}</td>
           ${td(f2r(r.c).replace(/,?0+$/,'') || f2r(r.c), 'text-align:center')}
           ${td(fI(r.iRow))}${td(f2r(r.a))}
-          ${td(f2r(r.q), 'color:#2563eb;font-weight:600')}
+          ${td(fQp(r.qp))}
           ${td(r.gw > 0 ? f2r(r.gw) : '0,00', 'color:#059669')}
           ${td(f2r(r.eva), 'color:#f39c12')}
-          ${td(fQp(r.qp))}
+          ${td(f2r(r.q), 'color:#2563eb;font-weight:600')}
           ${k === 0 ? `<td rowspan="${n + 1}" style="padding:9px 12px;text-align:center;vertical-align:middle;font-family:var(--mono);font-size:13px;font-weight:700;color:#e67e22;border-left:1px solid var(--border);border-right:1px solid var(--border)">${g.pondEva > 0 ? f2r(g.pondEva) : '—'}</td>` : ''}
           <td style="padding:9px 12px;text-align:right;background:rgba(124,58,237,0.06);font-family:var(--mono);font-size:13px;font-weight:700;color:#7c3aed">${f2r(tot)}</td>
         </tr>`;
@@ -26737,7 +26738,7 @@ function buildRekap() {
       const jTot = g.totalQ + g.totalGW - g.totalEva;  // totalEva sudah memuat evaporasi SP
       html += `<tr style="font-weight:800;background:rgba(124,58,237,0.04);border-bottom:2px solid var(--border)">
         <td colspan="4" style="padding:9px 12px;text-align:center">Jumlah</td>
-        ${td(f2r(g.totalA), 'font-weight:800')}${td(f2r(g.totalQ), 'font-weight:800;color:#2563eb')}${td(f2r(g.totalGW), 'font-weight:800;color:#059669')}${td(f2r(g.totalEva - g.pondEva), 'font-weight:800;color:#f39c12')}${td(sOk ? f2r(sQp) : '—', 'font-weight:800')}
+        ${td(f2r(g.totalA), 'font-weight:800')}${td(sOk ? f2r(sQp) : '—', 'font-weight:800')}${td(f2r(g.totalGW), 'font-weight:800;color:#059669')}${td(f2r(g.totalEva - g.pondEva), 'font-weight:800;color:#f39c12')}${td(f2r(g.totalQ), 'font-weight:800;color:#2563eb')}
         <td style="padding:9px 12px;text-align:right;background:rgba(124,58,237,0.09);font-family:var(--mono);font-size:14px;font-weight:800;color:#7c3aed">${f2r(jTot)}</td>
       </tr>`;
       gA += g.totalA; gQ += g.totalQ; gGW += g.totalGW; gEva += g.totalEva - g.pondEva; gTot += jTot; if (sOk) { gQp += sQp; qpOk = true; }
@@ -26747,7 +26748,7 @@ function buildRekap() {
     const tfoot = document.getElementById('rekap-ca-tfoot');
     tfoot.innerHTML = `<tr style="background:rgba(5,150,105,0.08);font-weight:800;border-top:2px solid var(--border)">
       <td colspan="4" style="padding:12px;text-align:center;font-size:12.5px;font-weight:800">TOTAL KESELURUHAN</td>
-      ${td(f2r(gA), 'font-weight:800')}${td(f2r(gQ), 'font-weight:800;color:#2563eb')}${td(f2r(gGW), 'font-weight:800;color:#059669')}${td(f2r(gEva), 'font-weight:800;color:#f39c12')}${td(qpOk ? f2r(gQp) : '—', 'font-weight:800')}
+      ${td(f2r(gA), 'font-weight:800')}${td(qpOk ? f2r(gQp) : '—', 'font-weight:800')}${td(f2r(gGW), 'font-weight:800;color:#059669')}${td(f2r(gEva), 'font-weight:800;color:#f39c12')}${td(f2r(gQ), 'font-weight:800;color:#2563eb')}
       ${td(pondEvaTotal > 0 ? f2r(pondEvaTotal) : '—', 'font-weight:800;color:#e67e22;text-align:center')}
       <td style="padding:12px;text-align:right;background:rgba(124,58,237,0.09);font-family:var(--mono);font-size:16px;font-weight:800;color:#7c3aed">${f2r(gTot)}<div style="font-size:10px;color:var(--muted);margin-top:2px">m³/hari</div></td>
     </tr>`;
@@ -33257,7 +33258,7 @@ function rpRenderRekap() {
       dimBodyRowsRP += `<tr style="background:rgba(39,174,96,0.1)">
         <td style="${tdS()};padding-left:24px;font-size:12px;font-weight:600;color:#27ae60">
           <span style="font-size:10px;background:rgba(39,174,96,0.25);color:#27ae60;border-radius:3px;padding:1px 6px;margin-right:6px">DXF</span>
-          ${esc2(fname)}
+          ${esc2(dxfRekapLabel(r, di))}
           <span style="font-size:10.5px;font-weight:400;color:var(--muted);margin-left:8px">${ivs.length} interval</span>
         </td>
         <td style="${tdS('right')};font-family:var(--mono);font-size:12px;font-weight:700">${pDxf>0?fmt2rp(pDxf):'—'}</td>
@@ -33267,7 +33268,7 @@ function rpRenderRekap() {
         <td style="${tdS('right')};font-family:var(--mono);font-size:12px">${aTopDxf>0?fmt2rp(aTopDxf):'—'}</td>
         <td style="${tdS('right')};font-family:var(--mono);font-size:12px;font-weight:700;color:#27ae60">${totalDxf>0?fmt2rp(totalDxf):'—'}</td>
         <td style="${tdS()};font-size:10px;color:var(--muted)">${pSrc}</td>
-      </tr>`;
+      </tr>` + dxfRekapNetRow(u, r, '#27ae60', fmt2rp, tdS);
       ivs.forEach((iv, ii) => {
         const isLast = ii === ivs.length-1;
         dimBodyRowsRP += `<tr style="background:${ii%2===0?'rgba(39,174,96,0.02)':'transparent'}${isLast?';border-bottom:1px solid rgba(39,174,96,0.15)':''}">
@@ -38558,6 +38559,20 @@ function dxfHintToggle(panelEl, hasDxf) {
   root.querySelectorAll('.comp-empty-hint').forEach(h => { h.style.display = hasDxf ? 'none' : ''; });
 }
 /* Freeboard & SF per kolam DXF: kosong = ikut nilai global unit (kotak Freeboard/SF); terisi = nilai sendiri */
+/* label & baris net untuk tabel Rekap: ikut nama/nomor terbaru + freeboard/SF (kolam > file > unit) */
+function dxfRekapLabel(r, di) {
+  const no = (r && r.num != null) ? r.num : null;
+  if (r && r.srcFile && r.name) return r.srcFile + ' — ' + (no != null && /^Kolam \d+$/.test(r.name) ? 'Kolam ' + no : r.name);
+  return (r && r.fileName) || ('DXF ' + (di + 1));
+}
+function dxfRekapNetRow(u, r, color, f, tdS) {
+  try {
+    const q = dxfPondAdj(u, r); if (!(q.fb > 0 || q.sf !== 1)) return '';
+    const vFb = q.fb > 0 ? window.dxfNetVolume(r, q.fb) : (r.totalVol || 0), vNet = vFb * q.sf;
+    const lab = 'Volume net' + (q.fb > 0 ? ' · freeboard ' + f(q.fb).replace(/,00$/, '') + ' m' : '') + (q.sf !== 1 ? ' · SF −' + f((1 - q.sf) * 100).replace(/,00$/, '') + '%' : '');
+    return `<tr style="background:rgba(20,165,154,0.08)"><td style="${tdS()};padding-left:44px;font-size:11.5px;font-weight:700;color:#14a59a">${lab}</td><td style="${tdS()}"></td><td style="${tdS()}"></td><td style="${tdS()}"></td><td style="${tdS()}"></td><td style="${tdS()}"></td><td style="${tdS('right')};font-family:var(--mono);font-size:12px;font-weight:800;color:#14a59a">${f(vNet)}</td><td style="${tdS()}"></td></tr>`;
+  } catch (e) { return ''; }
+}
 function dxfPondAdj(u, r) {
   const g0 = (window._fbSf ? window._fbSf(u) : { fb: 0, sf: 1 });
   const fa = (u && u.srcAdj && r) ? u.srcAdj[r.srcId || '_'] : null, un = (fa && fa.sfcU) || (u && u.sfcU);
@@ -39847,8 +39862,10 @@ if(typeof _origRestoreSpDxf === 'function') {
     if(!(tot>0)){ el.innerHTML=''; return; }
     var ok=tot>=vMin; el.innerHTML='<span style="font-size:10px;background:'+(ok?'#27ae60':'#e74c3c')+';color:#fff;border-radius:3px;padding:1px 5px"><i class='+(ok?'ki-check':'ki-x')+'></i>'+fmt(tot,2)+' m³</span>';
   }
+  var _rkT={};
+  function rekapSoon(kind){ if(_rkT[kind]) return; _rkT[kind]=setTimeout(function(){ _rkT[kind]=0; try{ if(kind==='sp'){ if(typeof spUnitRekapRender==='function') spUnitRekapRender(); } else if(typeof rpRenderRekap==='function') rpRenderRekap(); }catch(e){console.warn('rekap',e);} },0); }
   function wrapBadge(name,kind){var o=window[name]; if(typeof o!=='function'||o._hb) return;
-    window[name]=function(uid){var r=o.apply(this,arguments); try{headerBadge(kind,uid);}catch(e){console.warn('hbadge',e);} return r;}; window[name]._hb=true;}
+    window[name]=function(uid){var r=o.apply(this,arguments); try{headerBadge(kind,uid);}catch(e){console.warn('hbadge',e);} rekapSoon(kind); return r;}; window[name]._hb=true;}
   wrapBadge('spDxfUpdateBadge','sp'); wrapBadge('rpDxfUpdateBadge','rp');
 
   /* ── aksi ── */
