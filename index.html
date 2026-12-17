@@ -36270,7 +36270,7 @@ function dxfSiteBuild(group, pal, cardId, raw) {
     minX = Math.min(minX, bx0); maxX = Math.max(maxX, bx1); minY = Math.min(minY, by0); maxY = Math.max(maxY, by1);
     zmin = Math.min(zmin, dd.zmin); zmax = Math.max(zmax, dd.zmax);
     const col = pal[g.i % pal.length];
-    ponds.push({ i: g.i, name: r.name || ('Kolam ' + (g.i + 1)), col, hsl: dxfHexHsl(col), dd, cx: r.meta.cx, cy: r.meta.cy, zt: r.meta.zt, zb: r.meta.zb, id: cardId(g.i) });
+    ponds.push({ i: g.i, name: r.name || ('Kolam ' + (g.i + 1)), no: (r.num != null ? r.num : g.i + 1), col, hsl: dxfHexHsl(col), dd, cx: r.meta.cx, cy: r.meta.cy, zt: r.meta.zt, zb: r.meta.zb, id: cardId(g.i) });
   });
   if (!ponds.length) return null;
   if (raw && raw.flat && raw.flat.length && group.some(g => g.r && (g.r.srcRemoved || g.r.srcN == null))) raw = dxfFilterRawFor(raw, ponds);
@@ -36330,7 +36330,7 @@ function dxfSiteScene(v, fast) {
   const quads = [];
   const ring = (pts, z, dg) => dxfRingD(pts, fast, q => P(q[0], q[1], z), null, dg);
   const mark = (pd, c, withName) => `<g data-goto="${pd.id}" data-noac="1" style="cursor:pointer" font-family="${DXF_FONT}"><circle cx="${f(c[0])}" cy="${f(c[1])}" r="11" fill="var(--bg-secondary,#fff)" stroke="${dxfRgb(pd.rgb, 0.6)}" stroke-width="1.6"/>`
-    + `<text x="${f(c[0])}" y="${f(c[1] + 4)}" font-size="11.5" font-weight="700" fill="${dxfRgb(pd.rgb, 0.55)}" text-anchor="middle">${pd.i + 1}</text>`
+    + `<text x="${f(c[0])}" y="${f(c[1] + 4)}" font-size="11.5" font-weight="700" fill="${dxfRgb(pd.rgb, 0.55)}" text-anchor="middle">${pd.no != null ? pd.no : pd.i + 1}</text>`
     + (withName ? `<text x="${f(c[0])}" y="${f(c[1] + 24)}" font-size="10.5" font-weight="600" fill="var(--text)" stroke="var(--bg-secondary,#fff)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">${dxfEsc(pd.name)}</text>` : '') + '</g>';
   d.ponds.forEach(pd => { if (!pd.rgb) { const h = pd.hsl || [210, 50, 45]; pd.rgb = dxfHslRgb(h[0], Math.min(42, h[1] * 0.6), 58); } });
   d.ponds.forEach(pd => {
@@ -38559,14 +38559,19 @@ function dxfHintToggle(panelEl, hasDxf) {
 }
 /* Freeboard & SF per kolam DXF: kosong = ikut nilai global unit (kotak Freeboard/SF); terisi = nilai sendiri */
 function dxfPondAdj(u, r) {
-  const g = (window._fbSf ? window._fbSf(u) : { fb: 0, sf: 1 });
+  const g0 = (window._fbSf ? window._fbSf(u) : { fb: 0, sf: 1 });
+  const fa = (u && u.srcAdj && r) ? u.srcAdj[r.srcId || '_'] : null, un = (fa && fa.sfcU) || (u && u.sfcU);
+  const sfOfV = (v) => { let f = 1; if (v > 0) { const q = (un === 'pct') ? v / 100 : v; f = (q > 0 && q < 1) ? 1 - q : 1; } return f; };
+  const g = { fb: g0.fb, sf: g0.sf }; let fileOv = false;
+  if (fa && fa.fb != null && String(fa.fb).trim() !== '') { const v = parseID(fa.fb); if (!isNaN(v) && v >= 0) { g.fb = v; fileOv = true; } }
+  if (fa && fa.sfc != null && String(fa.sfc).trim() !== '') { const v = parseID(fa.sfc); if (!isNaN(v) && v >= 0) { g.sf = sfOfV(v); fileOv = true; } }
   let fb = g.fb, sf = g.sf, ovFb = false, ovSf = false;
   if (r && r.fb != null && String(r.fb).trim() !== '') { const v = parseID(r.fb); if (!isNaN(v) && v >= 0) { fb = v; ovFb = true; } }
   if (r && r.sfc != null && String(r.sfc).trim() !== '') {
     const v = parseID(r.sfc);
-    if (!isNaN(v) && v >= 0) { let f = 1; if (v > 0) { const q = (u && u.sfcU === 'pct') ? v / 100 : v; f = (q > 0 && q < 1) ? 1 - q : 1; } sf = f; ovSf = true; }
+    if (!isNaN(v) && v >= 0) { sf = sfOfV(v); ovSf = true; }
   }
-  return { fb, sf, ovFb, ovSf, gfb: g.fb, gsf: g.sf };
+  return { fb, sf, ovFb, ovSf, fileOv, gfb: g.fb, gsf: g.sf };
 }
 function dxfPondAdjSet(kind, uid, idx, key, val) {
   const u = (kind === 'sp' ? spUnits : rpUnits).find(x => x.id === uid); if (!u) return;
@@ -39533,7 +39538,7 @@ if(typeof _origRestoreSpDxf === 'function') {
          '<path d="'+d+'" fill="'+col+'" fill-opacity="0.20" stroke="'+col+'" stroke-width="2" stroke-linejoin="round" fill-rule="evenodd"/>'+
          '<path d="'+db+'" fill="'+col+'" fill-opacity="0.18" stroke="'+col+'" stroke-width="1.2" stroke-dasharray="4 3" fill-rule="evenodd"/>'+
          '<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="11" fill="'+col+'" stroke="#fff" stroke-width="2"/>'+
-         '<text x="'+cx.toFixed(1)+'" y="'+(cy+4).toFixed(1)+'" font-size="11" font-weight="700" fill="#fff" text-anchor="middle" font-family="sans-serif">'+(g.i+1)+'</text>'+
+         '<text x="'+cx.toFixed(1)+'" y="'+(cy+4).toFixed(1)+'" font-size="11" font-weight="700" fill="#fff" text-anchor="middle" font-family="sans-serif">'+(r.num!=null?r.num:g.i+1)+'</text>'+
          '<text x="'+cx.toFixed(1)+'" y="'+(cy+24).toFixed(1)+'" font-size="10.5" font-weight="700" fill="'+col+'" stroke="var(--bg-secondary,#fff)" stroke-width="3.5" paint-order="stroke" text-anchor="middle" font-family="sans-serif">'+esc(r.name||('Kolam '+(g.i+1)))+'</text>'+
          '</g>';
     });
@@ -39553,17 +39558,44 @@ if(typeof _origRestoreSpDxf === 'function') {
     catch(e){ console.error('siteViewer',e); }
     return siteSVG(g,kind,uid);
   }
-  function overviewHTML(kind,uid,list){
+  function fileBar(kind,uid,k,g,_u){
+    if(!_u) return '';
+    var fa=(_u.srcAdj&&_u.srcAdj[k])||{}, un=fa.sfcU||_u.sfcU, gross=0, nfb=0, net=0, adj=false;
+    g.forEach(function(x){var r=x.r,q=dxfPondAdj(_u,r), v=q.fb?dxfNetVolume(r,q.fb):(r.totalVol||0); gross+=(r.totalVol||0); nfb+=v; net+=v*q.sf; if(q.fb||q.sf!==1) adj=true;});
+    var sfEff=(function(){var v=parseID(fa.sfc); if(isNaN(v)||v<=0) return null; var q=(un==='pct')?v/100:v; return (q>0&&q<1)?1-q:null;})();
+    var chip=function(l,v,c){return '<span style="display:inline-flex;gap:5px;align-items:baseline;padding:3px 9px;border-radius:14px;border:1px solid var(--border);background:var(--bg);font-size:11px"><span style="color:var(--muted)">'+l+'</span><b style="font-family:var(--mono);color:'+(c||'var(--text)')+'">'+v+'</b></span>';};
+    var inS='padding:4px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font-family:var(--mono);text-align:right;';
+    var q0="'"+kind+"',"+uid+",'"+k+"'";
+    return '<div style="border:1px dashed var(--border);border-radius:8px;background:var(--bg-secondary);padding:8px 12px;margin-bottom:10px">'+
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">'+
+      '<span style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase">Pengaturan file ini</span>'+
+      '<label style="font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px"><i class=ki-wave></i>Freeboard<input type="text" inputmode="decimal" value="'+esc(fa.fb==null?'':fa.fb)+'" placeholder="0" onchange="dxfFileAdjSet('+q0+',\'fb\',this.value)" style="width:80px;'+inS+'"> m</label>'+
+      '<label style="font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px"><i class=ki-shield></i>SF<input type="text" inputmode="decimal" value="'+esc(fa.sfc==null?'':fa.sfc)+'" placeholder="0" onchange="dxfFileAdjSet('+q0+',\'sfc\',this.value)" style="width:70px;'+inS+'">'+
+      '<select onchange="dxfFileAdjSet('+q0+',\'sfcU\',this.value)" style="padding:4px 6px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text)"><option value="dec"'+(un==='pct'?'':' selected')+'>desimal</option><option value="pct"'+(un==='pct'?' selected':'')+'>%</option></select></label>'+
+      '<span style="display:flex;gap:6px;flex-wrap:wrap">'+chip('Volume gross',fmt(gross)+' m³')+(adj?chip('Setelah freeboard',fmt(nfb)+' m³'):'')+(sfEff!=null?chip('SF','− '+fmt((1-sfEff)*100,1)+'% (× '+fmt(sfEff,3)+')','#8e6bd8'):'')+chip('Volume net',fmt(net)+' m³','#14a59a')+(adj?chip('Selisih',fmt(gross-net)+' m³ ('+(gross>0?fmt((gross-net)/gross*100,1):'0')+'%)','#c47a12'):'')+'</span></div>'+
+      '<div style="font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.4">Berlaku untuk semua kolam dari file ini (menimpa pengaturan unit; nilai khusus per kolam tetap menimpa ini). Kosong = ikut pengaturan unit.</div></div>';
+  }
+  window.dxfFileAdjSet=function(kind,uid,k,key,val){
+    var u=(kind==='sp'?spUnits:rpUnits).find(function(x){return x.id===uid;}); if(!u) return;
+    u.srcAdj=u.srcAdj||{}; var a=u.srcAdj[k]=u.srcAdj[k]||{}, t=String(val==null?'':val).trim();
+    if(key==='sfcU') a.sfcU=(val==='pct')?'pct':'dec';
+    else { var v=parseID(t); if(t===''||isNaN(v)||v<0) delete a[key]; else a[key]=t; }
+    rerender(kind,uid);
+    try{ if(kind==='sp') spDxfUpdateBadge(uid); else { rpDxfUpdateBadge(uid); rpDesignUpdatePanel(uid); } }catch(e){}
+    try{ if(typeof scheduleSave==='function') scheduleSave(); }catch(e){}
+  };
+  function overviewParts(kind,uid,list){
     var _u=(kind==='sp'?spUnits:rpUnits).find(function(x){return x.id===uid;}), fb=_u?(parseID(_u.fb)||0):0; if(isNaN(fb)||fb<0) fb=0;
     var sfd=1; if(_u){var _sv=parseID(_u.sfc); if(!isNaN(_sv)&&_sv>0) {var _r=(_u.sfcU==='pct')?_sv/100:_sv; if(_r>0&&_r<1) sfd=1-_r;}}
-    var anyOvT=false; list.forEach(function(r){ if(r&&_u){var _q=dxfPondAdj(_u,r); if(_q.ovFb||_q.ovSf) anyOvT=true;} });
+    var anyOvT=false; list.forEach(function(r){ if(r&&_u){var _q=dxfPondAdj(_u,r); if(_q.ovFb||_q.ovSf||_q.fileOv) anyOvT=true;} });
     var groups={}, order=[];
     list.forEach(function(r,i){ if(!r.meta) return; var k=r.srcId||'_'; if(!groups[k]){groups[k]=[];order.push(k);} groups[k].push({r:r,i:i}); });
+    overviewParts._keys=order;
     return order.map(function(k){
       var g=groups[k]; if(g.length<1) return '';
       var rows=g.map(function(x){var r=x.r,m=r.meta,col=PAL[x.i%PAL.length],_pa=_u?dxfPondAdj(_u,r):{fb:fb,sf:sfd,ovFb:false,ovSf:false};
-        return '<tr><td style="padding:4px 6px"><span style="display:inline-flex;width:20px;height:20px;border-radius:50%;background:'+col+';color:#fff;text-shadow:0 0 2px rgba(10,46,77,.9),0 0 1px rgba(10,46,77,.9);box-shadow:0 0 0 1.5px var(--bg-primary,#fff),0 0 0 2.5px rgba(10,46,77,.55);font-size:11.5px;font-weight:800;align-items:center;justify-content:center">'+(x.i+1)+'</span></td>'+
-          '<td style="padding:4px 6px;font-weight:700">'+esc(r.name||('Kolam '+(x.i+1)))+'</td>'+
+        return '<tr><td style="padding:4px 6px"><span style="display:inline-flex;width:20px;height:20px;border-radius:50%;background:'+col+';color:#fff;text-shadow:0 0 2px rgba(10,46,77,.9),0 0 1px rgba(10,46,77,.9);box-shadow:0 0 0 1.5px var(--bg-primary,#fff),0 0 0 2.5px rgba(10,46,77,.55);font-size:11.5px;font-weight:800;align-items:center;justify-content:center">'+(r.num!=null?r.num:x.i+1)+'</span></td>'+
+          '<td style="padding:4px 6px;font-weight:700">'+esc(r.name||('Kolam '+(r.num!=null?r.num:x.i+1)))+'</td>'+
           '<td style="padding:4px 6px;white-space:nowrap">'+splitBtn(kind,uid,x.i,r)+'</td>'+
           '<td style="padding:4px 6px;text-align:right;font-family:var(--mono)">'+fmt(m.zb,2)+' – '+fmt(m.zt,2)+'</td>'+
           '<td style="padding:4px 6px;text-align:right;font-family:var(--mono)">'+fmt(m.At,0)+'</td>'+
@@ -39578,6 +39610,7 @@ if(typeof _origRestoreSpDxf === 'function') {
           '<span style="font-size:11px;color:var(--muted);margin-left:10px">'+g.length+' kolam terbaca · klik kolam untuk loncat ke rinciannya</span></div>'+
           '<span style="display:inline-flex;gap:6px"><button onclick="dxfDownloadSrc(\''+kind+'\','+uid+',\''+(g[0].r.srcId||'')+'\')" title="Unduh kembali file DXF yang diupload" style="padding:3px 10px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid #1F7A8C;border-radius:5px;background:rgba(31,122,140,0.10);color:var(--blue2,#1F7A8C)"><i class=ki-download></i>DXF asli</button>'+
           '<button onclick="dxfDownloadSite(this)" style="padding:3px 10px;font-size:11px;cursor:pointer;border:1px solid var(--border);border-radius:5px;background:transparent;color:var(--text)"><i class=ki-download></i>Unduh SVG</button></span></div>'+
+        fileBar(kind,uid,k,g,_u)+
         '<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start">'+
           '<div style="flex:1 1 340px;max-width:520px;min-width:300px">'+siteViewer(g,kind,uid)+'</div>'+
           '<div style="flex:1.5 1 380px;min-width:320px;overflow-x:auto"><table class="dxf-site-tbl" style="width:100%;border-collapse:collapse;font-size:11.5px"><thead><tr style="background:var(--bg-secondary)">'+
@@ -39585,7 +39618,7 @@ if(typeof _origRestoreSpDxf === 'function') {
             '<tr style="border-top:2px solid var(--border)"><td></td><td style="padding:5px 6px;font-weight:700">Σ</td><td></td><td></td><td></td><td style="padding:5px 6px;text-align:right;font-family:var(--mono);font-weight:700">'+fmt(tot,0)+'</td>'+((fb||sfd!==1||anyOvT)?'<td style="padding:5px 6px;text-align:right;font-family:var(--mono);font-weight:700;color:#14a59a">'+fmt(g.reduce(function(s,x){var q=_u?dxfPondAdj(_u,x.r):{fb:fb,sf:sfd}; return s+dxfNetVolume(x.r,q.fb)*q.sf;},0),0)+'</td>':'')+'<td></td></tr></tbody></table>'+
             '<div style="font-size:10.5px;color:var(--muted);margin-top:8px;line-height:1.5">Garis tegas = kontur puncak · garis putus = kontur dasar. DXF tidak menyimpan teks, jadi beri nama kolam di rincian masing-masing (mis. CELL-02, SP1A) mengikuti gambar PDF.</div></div>'+
         '</div>'+splitPanel(kind,uid,list,g)+'</div>';
-    }).join('');
+    });
   }
 
   /* ── PISAH / GABUNG kolam (manual, satu ketuk) ── */
@@ -39771,7 +39804,9 @@ if(typeof _origRestoreSpDxf === 'function') {
     var n0=m.bb.minY, n1=m.bb.maxY, sug=dxfSuggestCut(r), mid=sug!=null?sug:Math.round((n0+n1)/2);
     var undo=r.splitOrig?'<button onclick="dxfPondUnsplit(\''+kind+'\','+uid+','+idx+')" style="margin-left:8px;padding:3px 10px;font-size:11px;cursor:pointer;border:1px solid #d98a14;border-radius:5px;background:rgba(217,138,20,0.1);color:#d98a14"><i class=ki-undo></i>Batalkan pembagian</button>':'';
     return '<div class="dxf-extra" style="margin:-2px 0 12px;padding:10px 12px;border:1px dashed var(--border);border-radius:8px">'+
-      '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><label style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px">Nama kolam'+
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><label style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px" title="Nomor yang tampil di peta &amp; tabel; boleh diubah, mis. 2 atau 5">No.'+
+      '<input type="text" inputmode="numeric" value="'+(r.num!=null?r.num:idx+1)+'" onchange="dxfPondNum(\''+kind+'\','+uid+','+idx+',this.value)" style="padding:4px 6px;width:52px;text-align:center;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font-size:12px;font-weight:700"></label>'+
+      '<label style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px">Nama kolam'+
       '<input type="text" value="'+esc(r.name||'')+'" placeholder="mis. CELL-02 / SP1A" onchange="dxfPondRename(\''+kind+'\','+uid+','+idx+',this.value)" style="padding:4px 8px;width:190px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font-size:12px;font-weight:700"></label>'+undo+'<button onclick="dxfNamePreset(\''+kind+'\','+uid+')" title="Beri nama otomatis: SP1A, SP1B, CELL-02…05 menurut posisi (butuh 6 kolam)" style="margin-left:auto;padding:3px 10px;font-size:11px;cursor:pointer;border:1px solid var(--border);border-radius:5px;background:var(--bg-secondary);color:var(--text)"><i class=ki-tag></i>Nama sesuai PDF desain</button><button onclick="dxfDownloadPond(\''+kind+'\','+uid+','+idx+')" title="Unduh DXF berisi kontur kolam ini saja" style="padding:3px 10px;font-size:11px;cursor:pointer;border:1px solid var(--border);border-radius:5px;background:var(--bg-secondary);color:var(--text)"><i class=ki-download></i>DXF kolam ini</button></div>'+
       '<div style="display:flex;gap:6px;flex-wrap:wrap">'+chips+'</div>'+hint+
       '<details style="margin-top:8px"><summary style="cursor:pointer;font-size:11.5px;font-weight:600;color:var(--blue2,#1F7A8C)"><i class=ki-scissors></i>Bagi kolam ini menjadi 2 (garis potong lurus pada Northing tertentu)</summary>'+
@@ -39788,16 +39823,42 @@ if(typeof _origRestoreSpDxf === 'function') {
     var cards=[].slice.call(box.children).filter(function(e){return e.classList&&e.classList.contains('card');}).slice(0,list.length);
     cards.forEach(function(card,i){
       var r=list[i]; card.id='dxf-card-'+kind+'-'+uid+'-'+i;
-      var head=card.firstElementChild, sp=head&&head.querySelector('span'); if(sp&&r.name) sp.textContent='Kolam '+(i+1)+': '+r.name+(r.srcFile?'  ·  '+r.srcFile:'');
+      var head=card.firstElementChild, sp=head&&head.querySelector('span'); if(sp&&r.name) sp.textContent='Kolam '+(r.num!=null?r.num:i+1)+': '+r.name+(r.srcFile?'  ·  '+r.srcFile:'');
       var ex=extraHTML(kind,uid,i,r); if(ex&&head) head.insertAdjacentHTML('afterend',ex);
     });
-    var ov=overviewHTML(kind,uid,list); if(ov) box.insertAdjacentHTML('afterbegin',ov);
+    /* tata letak per file DXF: Peta Situasi file A → kolam-kolam file A → Peta Situasi file B → kolam-kolam file B */
+    var parts=overviewParts(kind,uid,list), keys=overviewParts._keys||[], frag=document.createDocumentFragment();
+    keys.forEach(function(k,gi){
+      if(parts[gi]){ var tmp=document.createElement('div'); tmp.innerHTML=parts[gi]; while(tmp.firstChild) frag.appendChild(tmp.firstChild); }
+      cards.forEach(function(card,i){ var r=list[i]; if(r&&(r.meta?(r.srcId||'_'):'')===k) frag.appendChild(card); });
+    });
+    cards.forEach(function(card,i){ if(!card.parentNode||card.parentNode===box) { if(!frag.contains(card)) frag.appendChild(card); } });
+    box.insertBefore(frag,box.firstChild);
   }
   function wrap(name,kind){var o=window[name]; if(typeof o!=='function'||o._dxfw) return;
     window[name]=function(uid){var r=o.apply(this,arguments); try{decorate(kind,uid);}catch(e){console.warn('dxf-detail',e);} return r;}; window[name]._dxfw=true;}
   wrap('spDxfRenderResult','sp'); wrap('rpDxfRenderResult','rp');
 
+  /* badge volume di sebelah tombol "Desain" = TOTAL semua kompartemen + semua file DXF dalam unit yang sama */
+  function headerBadge(kind,uid){
+    var u=(kind==='sp'?spUnits:rpUnits).find(function(x){return x.id===uid;}); if(!u) return; var el=document.getElementById((kind==='sp'?'spu-design-badge-':'rp-design-badge-')+uid); if(!el) return;
+    var tq=(u.catchments||[]).filter(function(c){return c.active;}).reduce(function(a,c){return a+c.q;},0), sf=parseID(u.sf)||1, rt=parseID(kind==='sp'?u.hrt:u.rt)||1, vMin=tq*sf*rt;
+    var tot=kind==='sp'?(spUnitGetVolArea(uid).vol||0):(rpGetTotalVol(u).vol||0);
+    if(!(tot>0)){ el.innerHTML=''; return; }
+    var ok=tot>=vMin; el.innerHTML='<span style="font-size:10px;background:'+(ok?'#27ae60':'#e74c3c')+';color:#fff;border-radius:3px;padding:1px 5px"><i class='+(ok?'ki-check':'ki-x')+'></i>'+fmt(tot,2)+' m³</span>';
+  }
+  function wrapBadge(name,kind){var o=window[name]; if(typeof o!=='function'||o._hb) return;
+    window[name]=function(uid){var r=o.apply(this,arguments); try{headerBadge(kind,uid);}catch(e){console.warn('hbadge',e);} return r;}; window[name]._hb=true;}
+  wrapBadge('spDxfUpdateBadge','sp'); wrapBadge('rpDxfUpdateBadge','rp');
+
   /* ── aksi ── */
+  window.dxfPondNum=function(kind,uid,idx,val){
+    var list=getList(kind,uid); if(!list||!list[idx]) return; var r=list[idx], n=parseInt(String(val).replace(/[^0-9]/g,''),10);
+    var old=(r.num!=null?r.num:idx+1), isDef=!r.name||/^Kolam \d+$/.test(r.name);
+    if(isNaN(n)||n<1) delete r.num; else r.num=n;
+    if(isDef){ r.name='Kolam '+(r.num!=null?r.num:idx+1); r.fileName=r.name+(r.srcFile?' — '+r.srcFile:''); }
+    rerender(kind,uid);
+  };
   window.dxfPondRename=function(kind,uid,idx,val){
     var list=getList(kind,uid); if(!list||!list[idx]) return; var r=list[idx];
     r.name=String(val||'').trim()||('Kolam '+(idx+1)); r.fileName=r.name+(r.srcFile?' — '+r.srcFile:'');
@@ -39931,7 +39992,7 @@ if(typeof _origRestoreSpDxf === 'function') {
   function rpCompsNet(u,fb){return ((u.design&&u.design.comps)||[]).reduce(function(s,c){return s+rpCompNet(c,fb);},0);}
   function dxfSum(list,fb){return list.reduce(function(s,r){return s+dxfNetVolume(r,fb);},0);}
   /* per kolam DXF: freeboard & SF sendiri bila diisi, selain itu ikut global unit */
-  function dxfAdjSums(u,list){var a=0,b=0,anyOv=false; list.forEach(function(r){var q=dxfPondAdj(u,r); var v=q.fb?dxfNetVolume(r,q.fb):(r.totalVol||0); a+=v; b+=v*q.sf; if(q.ovFb||q.ovSf) anyOv=true;}); return {netFb:a,net:b,anyOv:anyOv};}
+  function dxfAdjSums(u,list){var a=0,b=0,anyOv=false; list.forEach(function(r){var q=dxfPondAdj(u,r); var v=q.fb?dxfNetVolume(r,q.fb):(r.totalVol||0); a+=v; b+=v*q.sf; if(q.ovFb||q.ovSf||q.fileOv) anyOv=true;}); return {netFb:a,net:b,anyOv:anyOv};}
   function dxfGross(list){return list.reduce(function(s,r){return s+(r.totalVol||0);},0);}
 
   /* ── pembungkus getter volume (vol = NET; volGross = GROSS) ── */
